@@ -21,7 +21,7 @@ import {
 import { getT } from '../../data/i18n';
 import { localizeProfession } from '../../data/localization';
 import { InvestmentSheetCategory } from '../../engine/gameEngine';
-import { formatCurrency, formatShortLabel, formatYearMonth } from '../../engine/prng';
+import { formatCurrency } from '../../engine/prng';
 import {
   BusinessListing,
   CreditCardId,
@@ -246,8 +246,6 @@ export const GameShell: React.FC<GameShellProps> = ({
     'reports',
   ].includes(activeSection);
 
-  const formattedPeriod = formatYearMonth(game.year, game.month, lang);
-
   return (
     <div className="relative h-[100dvh] w-full overflow-hidden bg-[#182522] text-[#F5F1E8] flex flex-col lg:flex-row">
       <CrimsonAmbientBg />
@@ -263,9 +261,6 @@ export const GameShell: React.FC<GameShellProps> = ({
           >
             <CashflowLogo className="h-9 w-auto" language={lang} variant="light" />
           </button>
-          <span className="font-mono text-[11px] font-bold text-[#8CC7B0] bg-white/8 border border-white/12 px-2 py-0.5 rounded-md">
-            {formatShortLabel(game.year, game.month, lang)}
-          </span>
         </div>
 
         {/* Navigation Links */}
@@ -351,11 +346,21 @@ export const GameShell: React.FC<GameShellProps> = ({
                 </button>
 
                 <span className="hidden lg:inline font-display text-sm font-bold text-[#F5F1E8] truncate">
-                  {translatedProfessionName} · {formattedPeriod}
+                  {translatedProfessionName} · {t.yearLabel}{' '}
+                  {lang === 'bn'
+                    ? String(game.year).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)])
+                    : game.year}{' '}
+                  <span className="text-xs font-medium text-[#9ED5BE]">
+                    ({t.monthLabel}{' '}
+                    {lang === 'bn'
+                      ? String(game.month).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)])
+                      : game.month}
+                    )
+                  </span>
                 </span>
               </div>
 
-              {/* Center: Prominent Year X Header on Mobile */}
+              {/* Center: Prominent Year X (Month Y) Header on Mobile */}
               <div className="lg:hidden text-center">
                 <div className="font-year-heading text-[28px] sm:text-[32px] leading-none font-bold text-[#F5F1E8] whitespace-nowrap drop-shadow-[0_2px_8px_rgba(0,0,0,0.28)]">
                   <span>{t.yearLabel}</span>{' '}
@@ -363,6 +368,13 @@ export const GameShell: React.FC<GameShellProps> = ({
                     {lang === 'bn'
                       ? String(game.year).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)])
                       : game.year}
+                  </span>{' '}
+                  <span className="text-[13px] sm:text-[14px] font-normal text-[#A8C9BA] align-middle">
+                    ({t.monthLabel}{' '}
+                    {lang === 'bn'
+                      ? String(game.month).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)])
+                      : game.month}
+                    )
                   </span>
                 </div>
               </div>
@@ -680,7 +692,7 @@ export const GameShell: React.FC<GameShellProps> = ({
                 {translatedProfessionName}
               </h3>
               <div className="font-mono text-xs sm:text-sm font-semibold text-[#D4B47A] mt-0.5">
-                {formattedPeriod} · {formatCurrency(summary.cashAsset)}
+                {formatCurrency(summary.cashAsset)}
               </div>
             </div>
             <button

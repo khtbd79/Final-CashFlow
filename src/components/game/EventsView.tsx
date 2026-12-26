@@ -403,17 +403,17 @@ export const EventsView: React.FC<EventsViewProps> = ({
                 const monthsLeft = Math.max(1, evt.remainingMonths ?? (isAnnual ? 12 : 1));
                 const durationLabel = isSignature
                   ? isBn
-                    ? `প্রতি মাসের নিজস্ব সুযোগ · ${t.monthLabel} ${evt.turnGenerated}`
-                    : `Signature Monthly Opportunity · Mo ${evt.turnGenerated}`
+                    ? 'স্থায়ী নিজস্ব সুযোগ (স্বল্প পুঁজি · সামান্য ঝুঁকি)'
+                    : 'Permanent Signature Opportunity (Low Cost · Slight Risk)'
                   : evt.category === 'opportunity'
                     ? isAnnual
                       ? isBn
                         ? `বার্ষিক সুযোগ · ${monthsLeft} মাস বাকি`
                         : `Annual Opportunity · ${monthsLeft} mo left`
                       : isBn
-                        ? 'মাসিক সুযোগ · শুধুমাত্র এই মাস'
-                        : 'Monthly Opportunity · This Month'
-                    : `${categoryLabel} · ${t.monthLabel} ${evt.turnGenerated}`;
+                        ? 'চরিত্রভিত্তিক বিশেষ সুযোগ'
+                        : 'Character Opportunity'
+                    : categoryLabel;
 
                 return (
                   <article

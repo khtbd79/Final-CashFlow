@@ -29,6 +29,12 @@ function isTemplateEligible(
   maritalStatus: MaritalStatus,
   ctx?: TurnEventContext
 ): boolean {
+  if (t.professionIds && t.professionIds.length > 0) {
+    if (!ctx?.professionId || !t.professionIds.includes(ctx.professionId)) {
+      return false;
+    }
+  }
+
   if (turn <= 1) {
     return t.category === 'opportunity';
   }
@@ -111,14 +117,13 @@ export function buildCharacterSignatureOpportunityCard(
     Math.round(cash * 0.72 + Math.max(0, netWorth) * 0.28)
   );
   const growthRatio = moneyReference / startCash;
-  const investCost = Math.max(
-    100,
-    Math.round((cfg.baseCost * Math.pow(growthRatio, 0.92) * inflationMultiplier) / 50) * 50
-  );
+  const scaledCost = Math.round((cfg.baseCost * Math.pow(growthRatio, 0.45) * inflationMultiplier) / 25) * 25;
+  const investCost = Math.max(100, Math.min(1800, scaledCost));
   const minPayout = Math.round((investCost * (1 + cfg.minReturnPct / 100)) / 10) * 10;
   const maxPayout = Math.round((investCost * (1 + cfg.maxReturnPct / 100)) / 10) * 10;
   const minProfit = minPayout - investCost;
   const maxProfit = maxPayout - investCost;
+  const riskPct = Math.round((1 - cfg.winChance) * 100);
 
   return {
     id: uid(`evt_t${turn}_${cfg.templateId}`),
@@ -130,13 +135,13 @@ export function buildCharacterSignatureOpportunityCard(
     expiresAtTurn: turn,
     isCharacterSignature: true,
     title: cfg.titleEn,
-    description: `${cfg.descEn} (Invest ${formatCurrency(investCost)} · Expected net profit +${formatCurrency(minProfit)} to +${formatCurrency(maxProfit)}).`,
-    financialImpactSummary: `Invest ${formatCurrency(investCost)} · Expected Return ${formatCurrency(minPayout)} - ${formatCurrency(maxPayout)}`,
+    description: `${cfg.descEn} (Invest ${formatCurrency(investCost)} · Expected +${formatCurrency(minProfit)} to +${formatCurrency(maxProfit)} · Slight risk ${riskPct}%).`,
+    financialImpactSummary: `Invest ${formatCurrency(investCost)} · Return ${formatCurrency(minPayout)} - ${formatCurrency(maxPayout)} (${riskPct}% risk)`,
     choices: [
       {
         id: 'fund_signature',
         label: `Invest ${formatCurrency(investCost)}`,
-        description: `Expected return ${formatCurrency(minPayout)}–${formatCurrency(maxPayout)} in Turn Summary.`,
+        description: `Potential return ${formatCurrency(minPayout)}–${formatCurrency(maxPayout)} (${riskPct}% risk of minor loss).`,
         effectType: 'venture_opportunity',
         amount: investCost,
         secondaryAmount: maxPayout,
@@ -339,14 +344,18 @@ function buildEventCardFromTemplate(
     }
 
     case 'venture_opportunity': {
-      const investCost = Math.max(600, Math.round((randomInt(10, 24) * 100 * inflationMultiplier) / 100) * 100);
-      const maxPayout = Math.round((investCost * randomRange(2.2, 3.2)) / 100) * 100;
-      description = `Co-fund a small-batch board game release for ${formatCurrency(investCost)}. If retail sales take off, payouts reach up to ${formatCurrency(maxPayout)} at summary!`;
+      const baseCost = tpl.cashAmount ?? 900;
+      const investCost = Math.max(
+        350,
+        Math.round((baseCost * randomRange(0.85, 1.2) * inflationMultiplier) / 50) * 50
+      );
+      const maxPayout = Math.round((investCost * randomRange(1.9, 2.7)) / 50) * 50;
+      description = `${tpl.description} (Invest ${formatCurrency(investCost)} · Up to ${formatCurrency(maxPayout)} payout).`;
       impact = `Invest ${formatCurrency(investCost)} · Up to +${formatCurrency(maxPayout)} payout`;
       choices.push({
         id: 'fund_venture',
         label: `Invest ${formatCurrency(investCost)}`,
-        description: 'Pay upfront production cost — outcome revealed in Turn Summary.',
+        description: 'Pay upfront cost — instant profit or loss result credited to cash.',
         effectType: 'venture_opportunity',
         amount: investCost,
         secondaryAmount: maxPayout,
@@ -356,7 +365,7 @@ function buildEventCardFromTemplate(
       choices.push({
         id: 'decline',
         label: 'Pass',
-        description: 'Decline this publishing venture.',
+        description: 'Decline this opportunity.',
         effectType: 'dismiss',
         tone: 'neutral',
       });
@@ -364,14 +373,19 @@ function buildEventCardFromTemplate(
     }
 
     case 'speaking_opportunity': {
-      const travelCost = Math.max(500, Math.round((randomInt(9, 16) * 100 * inflationMultiplier) / 100) * 100);
-      const honorarium = Math.round((travelCost + randomInt(9, 17) * 100 * inflationMultiplier) / 100) * 100;
-      description = `You are invited to speak at a major healthcare and innovation conference. Deliver a presentation to earn ${formatCurrency(honorarium)}, while covering ${formatCurrency(travelCost)} in travel expenses.`;
+      const baseTravel = tpl.cashAmount ?? 900;
+      const baseHonorarium = tpl.secondaryAmount ?? 2400;
+      const travelCost = Math.max(
+        400,
+        Math.round((baseTravel * randomRange(0.85, 1.15) * inflationMultiplier) / 50) * 50
+      );
+      const honorarium = Math.round((baseHonorarium * randomRange(0.9, 1.18) * inflationMultiplier) / 50) * 50;
+      description = `${tpl.description} Earn ${formatCurrency(honorarium)}, covering ${formatCurrency(travelCost)} in travel expenses.`;
       impact = `Honorarium: ${formatCurrency(honorarium)} · Travel Expense: ${formatCurrency(travelCost)}`;
       choices.push({
         id: 'accept_conference',
         label: `Attend (${formatCurrency(travelCost)} travel → ${formatCurrency(honorarium)} fee)`,
-        description: 'Cover travel expenses now and collect honorarium in Turn Summary.',
+        description: 'Cover travel cost and receive instant speaker honorarium into cash.',
         effectType: 'speaking_opportunity',
         amount: travelCost,
         secondaryAmount: honorarium,
@@ -558,14 +572,15 @@ export function generateTurnEvents(
   inflationMultiplier = 1,
   ctx?: TurnEventContext
 ): GameEventCard[] {
+  const professionId = ctx?.professionId ?? 'office_clerk';
   const activeAnnualIds = new Set(ctx?.activeAnnualTemplateIds ?? []);
-  const exclude = new Set([...recentTemplateIds.slice(-4), ...activeAnnualIds]);
+  const exclude = new Set([...recentTemplateIds.slice(-3), ...activeAnnualIds]);
   const events: GameEventCard[] = [];
 
-  // 1. Always generate the character's guaranteed monthly signature opportunity (scales with money)
+  // 1. Always generate the character's permanent low-cost signature opportunity (with slight risk)
   events.push(
     buildCharacterSignatureOpportunityCard(
-      ctx?.professionId ?? 'teacher',
+      professionId,
       turn,
       ctx?.cash ?? 10000,
       ctx?.netWorth ?? 10000,
@@ -573,25 +588,55 @@ export function generateTurnEvents(
     )
   );
 
-  // 2. Keep up to 2 long-term (12-month) Annual Opportunities available so players can save & buy when ready
-  if (activeAnnualIds.size < 2) {
-    const shouldSpawnAnnual = turn <= 1 || activeAnnualIds.size === 0 || randomFloat() < 0.65;
-    if (shouldSpawnAnnual) {
-      const annualTpl = pickWeightedTemplate(exclude, turn, maritalStatus, ctx, 'annual');
-      if (annualTpl && !activeAnnualIds.has(annualTpl.id)) {
-        exclude.add(annualTpl.id);
-        events.push(buildEventCardFromTemplate(annualTpl, turn, market, inflationMultiplier));
+  // 2. Draw strictly from this character's own unique opportunity pool (never shared identical pools)
+  const charOpps = EVENT_POOL.filter(
+    (t) =>
+      t.category === 'opportunity' &&
+      Array.isArray(t.professionIds) &&
+      t.professionIds.includes(professionId)
+  );
+
+  if (charOpps.length > 0) {
+    const pickOrder = [...charOpps].sort(() => randomFloat() - 0.5);
+    const chosenOpps: EventTemplate[] = [];
+    for (const tpl of pickOrder) {
+      if (activeAnnualIds.has(tpl.id)) continue;
+      if (!exclude.has(tpl.id)) {
+        chosenOpps.push(tpl);
+        exclude.add(tpl.id);
       }
+      if (chosenOpps.length >= 2) break;
+    }
+    if (chosenOpps.length < 2) {
+      for (const tpl of pickOrder) {
+        if (activeAnnualIds.has(tpl.id)) continue;
+        if (chosenOpps.some((c) => c.id === tpl.id)) continue;
+        chosenOpps.push(tpl);
+        if (chosenOpps.length >= 2) break;
+      }
+    }
+    for (const tpl of chosenOpps) {
+      events.push(buildEventCardFromTemplate(tpl, turn, market, inflationMultiplier));
+    }
+  } else {
+    const fallbackOpp = pickWeightedTemplate(exclude, turn, maritalStatus, ctx, 'monthly');
+    if (fallbackOpp && fallbackOpp.category === 'opportunity') {
+      events.push(buildEventCardFromTemplate(fallbackOpp, turn, market, inflationMultiplier));
     }
   }
 
-  // 3. Add 1-2 monthly (1-month) opportunities / emergencies / life events that rotate every month
-  const monthlyCount = turn <= 1 ? 2 : randomFloat() < 0.55 ? 2 : 1;
-  for (let i = 0; i < monthlyCount; i++) {
-    const monthlyTpl = pickWeightedTemplate(exclude, turn, maritalStatus, ctx, 'monthly');
-    if (!monthlyTpl) continue;
-    exclude.add(monthlyTpl.id);
-    events.push(buildEventCardFromTemplate(monthlyTpl, turn, market, inflationMultiplier));
+  // 3. Occasional non-opportunity expense or life event starting from turn 3
+  if (turn >= 3 && randomFloat() < 0.42) {
+    const nonOppPool = EVENT_POOL.filter(
+      (t) =>
+        t.category !== 'opportunity' &&
+        isTemplateEligible(t, turn, maritalStatus, ctx) &&
+        !exclude.has(t.id)
+    );
+    if (nonOppPool.length > 0) {
+      const picked = pickWeightedFromPool(nonOppPool);
+      events.push(buildEventCardFromTemplate(picked, turn, market, inflationMultiplier));
+    }
   }
 
   return events;

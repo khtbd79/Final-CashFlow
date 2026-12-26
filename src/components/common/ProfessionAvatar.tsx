@@ -1,4 +1,5 @@
 import React from 'react';
+import actorImg from '../../assets/images/char_actor.webp';
 import bankerImg from '../../assets/images/char_banker_1795407453116.webp';
 import businessOwnerImg from '../../assets/images/char_business_owner_1795407486713.webp';
 import doctorImg from '../../assets/images/char_doctor_1795407452094.webp';
@@ -16,13 +17,14 @@ interface ProfessionAvatarProps {
 }
 
 const PROFESSION_PORTRAITS: Record<string, string> = {
-  teacher: teacherImg,
+  office_clerk: officeClerkImg,
   doctor: doctorImg,
+  actor: actorImg,
+  software_developer: softwareDevImg,
+  teacher: teacherImg,
   engineer: engineerImg,
   government_employee: govtEmployeeImg,
   business_owner: businessOwnerImg,
-  office_clerk: officeClerkImg,
-  software_developer: softwareDevImg,
   lawyer: lawyerImg,
   banker: bankerImg,
   freelancer: freelancerImg,
@@ -57,7 +59,7 @@ export const ProfessionAvatar: React.FC<ProfessionAvatarProps> = ({
   professionId,
   className = 'w-48 h-48',
 }) => {
-  const src = PROFESSION_PORTRAITS[professionId] ?? teacherImg;
+  const src = PROFESSION_PORTRAITS[professionId] ?? officeClerkImg;
 
   return (
     <img

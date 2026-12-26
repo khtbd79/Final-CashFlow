@@ -3,7 +3,7 @@ import { Award, ChevronDown, Info, Landmark, PiggyBank, Settings, TrendingUp } f
 import { getT } from '../../data/i18n';
 import { localizeProfession } from '../../data/localization';
 import { computeFinancialSummary } from '../../engine/finance';
-import { formatCurrency, formatYearMonth } from '../../engine/prng';
+import { formatCurrency } from '../../engine/prng';
 import { GameSettings, GameState, LanguageCode } from '../../types/game';
 import { CashflowLogo } from '../common/CashflowLogo';
 import { CrimsonAmbientBg } from '../common/CrimsonAmbientBg';
@@ -123,11 +123,10 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({
                       <span>{savedProfName}</span>
                       <span className="opacity-55">•</span>
                       <span>
-                        {formatYearMonth(
-                          activeSavedGame.year,
-                          activeSavedGame.month,
-                          settings.language
-                        )}
+                        {t.yearLabel}{' '}
+                        {settings.language === 'bn'
+                          ? String(activeSavedGame.year).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)])
+                          : activeSavedGame.year}
                       </span>
                       <span className="opacity-55">•</span>
                       <span className="font-mono font-semibold tabular-nums text-[#2C6B59]">

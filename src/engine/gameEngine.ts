@@ -3567,7 +3567,7 @@ export function resolveEventChoice(
           ? roundMoney(minPayout)
           : Math.round(randomRange(minPayout, maxPayout) / 10) * 10
         : sigCfg
-          ? investCost
+          ? Math.round((investCost * 0.75) / 10) * 10
           : 0;
       const netProfit = roundMoney(payout - investCost);
       const nextCash = roundMoney(afterInvestCash + payout);

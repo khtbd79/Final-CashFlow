@@ -68,6 +68,13 @@ export const PROFESSION_HAPPINESS_ITEMS: Record<string, HappinessItem[]> = {
     { id: 'clk_cruise', nameEn: 'River Cruise Trip', nameBn: 'নৌ-ভ্রমণ ও পারিবারিক দিন', cost: 820, happinessGain: 8 },
     { id: 'clk_home', nameEn: 'Living Room Refresh', nameBn: 'বসার ঘর সাজানো', cost: 1650, happinessGain: 10 },
   ],
+  actor: [
+    { id: 'act_premiere', nameEn: 'Film Premiere Night', nameBn: 'প্রিমিয়ার নাইট ও আড্ডা', cost: 220, happinessGain: 2 },
+    { id: 'act_wardrobe', nameEn: 'Designer Wardrobe Set', nameBn: 'ডিজাইনার পোশাক সংগ্রহ', cost: 580, happinessGain: 4 },
+    { id: 'act_studio', nameEn: 'Home Screening Room', nameBn: 'হোম স্ক্রিনিং রুম', cost: 1350, happinessGain: 6 },
+    { id: 'act_festival', nameEn: 'Film Festival Tour', nameBn: 'আন্তর্জাতিক চলচ্চিত্র উৎসব ভ্রমণ', cost: 2800, happinessGain: 8 },
+    { id: 'act_retreat', nameEn: 'Luxury Island Retreat', nameBn: 'বিলাসবহুল দ্বীপ ভ্রমণ', cost: 5100, happinessGain: 10 },
+  ],
   software_developer: [
     { id: 'dev_kb', nameEn: 'Custom Mechanical Keys', nameBn: 'কাস্টম মেকানিক্যাল কিবোর্ড', cost: 180, happinessGain: 2 },
     { id: 'dev_show', nameEn: 'Live Synth Concert', nameBn: 'কনসার্ট ও সাউন্ড শো', cost: 450, happinessGain: 4 },
@@ -328,6 +335,13 @@ export const PROFESSION_AFFINITIES: Record<string, ProfessionAffinity> = {
     fixedIncome: ['hy_savings', 't_bill_3m'],
     propertyTypes: ['residential', 'rental'],
     businessCategories: ['Local Services', 'Automated Retail'],
+  },
+  actor: {
+    stocks: ['RVRB', 'CLDF', 'GOLDM'],
+    crypto: ['BTCX', 'SOLX'],
+    fixedIncome: ['corp_bond_6m', 'hy_savings'],
+    propertyTypes: ['commercial', 'residential'],
+    businessCategories: ['Food & Beverage', 'Direct-to-Consumer', 'Wellness'],
   },
   software_developer: {
     stocks: ['NVDAX', 'CLDF'],
@@ -647,6 +661,26 @@ export const CHARACTER_VENTURES: Record<string, CharacterVenture[]> = {
       winChance: 0.53,
       minNetProfit: 1150,
       maxNetProfit: 2600,
+    },
+  ],
+  actor: [
+    {
+      id: 'actor_ad',
+      titleEn: 'Brand Commercial Shoot',
+      titleBn: 'ব্র্যান্ড বিজ্ঞাপনের শুটিং',
+      cost: 850,
+      winChance: 0.62,
+      minNetProfit: 1350,
+      maxNetProfit: 3400,
+    },
+    {
+      id: 'actor_series',
+      titleEn: 'Web Series Cameo Deal',
+      titleBn: 'ওয়েব সিরিজ ক্যামিও চুক্তি',
+      cost: 1200,
+      winChance: 0.56,
+      minNetProfit: 1900,
+      maxNetProfit: 4800,
     },
   ],
   software_developer: [
@@ -1064,6 +1098,13 @@ export const PROFESSION_EDUCATION_COURSES: Record<string, EducationCourse[]> = {
     { id: 'clk_edu_3', tier: 3, titleEn: 'Postgraduate Admin', titleBn: 'প্রশাসনে স্নাতকোত্তর ডিগ্রি', cost: 2100, minSalaryBoostPct: 10, maxSalaryBoostPct: 18 },
     { id: 'clk_edu_4', tier: 4, titleEn: 'Corporate Desk Exchange', titleBn: 'কর্মক্ষেত্র অভিজ্ঞতা বিনিময়', cost: 2800, minSalaryBoostPct: 12, maxSalaryBoostPct: 20 },
     { id: 'clk_edu_5', tier: 5, titleEn: 'Business MBA', titleBn: 'এমবিএ', cost: 3600, minSalaryBoostPct: 15, maxSalaryBoostPct: 24 },
+  ],
+  actor: [
+    { id: 'act_edu_1', tier: 1, titleEn: 'Voice & Acting Workshop', titleBn: 'অভিনয় ও ভয়েস ওয়ার্কশপ', cost: 1600, minSalaryBoostPct: 6, maxSalaryBoostPct: 12 },
+    { id: 'act_edu_2', tier: 2, titleEn: 'Screenwriting Diploma', titleBn: 'চিত্রনাট্য ডিপ্লোমা', cost: 2800, minSalaryBoostPct: 8, maxSalaryBoostPct: 15 },
+    { id: 'act_edu_3', tier: 3, titleEn: 'Film Direction Studies', titleBn: 'চলচ্চিত্র পরিচালনা উচ্চশিক্ষা', cost: 4200, minSalaryBoostPct: 10, maxSalaryBoostPct: 18 },
+    { id: 'act_edu_4', tier: 4, titleEn: 'Global Theatre Exchange', titleBn: 'আন্তর্জাতিক মঞ্চ বিনিময়', cost: 5600, minSalaryBoostPct: 12, maxSalaryBoostPct: 20 },
+    { id: 'act_edu_5', tier: 5, titleEn: 'Media Production MBA', titleBn: 'মিডিয়া প্রোডাকশন এমবিএ', cost: 7400, minSalaryBoostPct: 15, maxSalaryBoostPct: 24 },
   ],
   software_developer: [
     { id: 'dev_edu_1', tier: 1, titleEn: 'Cloud & AI Online Course', titleBn: 'ক্লাউড ও এআই কোর্স', cost: 1700, minSalaryBoostPct: 6, maxSalaryBoostPct: 12 },

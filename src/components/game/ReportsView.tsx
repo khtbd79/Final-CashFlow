@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { CalendarCheck, Search } from 'lucide-react';
 import { getT } from '../../data/i18n';
 import { localizeTransactionDate, localizeTransactionText } from '../../data/localization';
-import { formatCurrency, formatShortLabel, formatYearMonth } from '../../engine/prng';
+import { formatCurrency, formatShortLabel } from '../../engine/prng';
 import { FinancialSummary, GameState, LanguageCode, TransactionCategory } from '../../types/game';
 import { FinancialChart } from '../charts/FinancialChart';
 
@@ -82,12 +82,6 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                 {t.reports.lastMonthSummaryTitle}
               </div>
               <div className="text-xs sm:text-sm font-mono text-[#535F5B] truncate">
-                {formatYearMonth(
-                  game.lastTurnSummary.completedYear ?? game.lastTurnSummary.year,
-                  game.lastTurnSummary.completedMonth ?? game.lastTurnSummary.month,
-                  language
-                )}{' '}
-                · {t.monthLabel} {game.lastTurnSummary.completedTurn ?? game.lastTurnSummary.turn} ·{' '}
                 {formatCurrency(game.lastTurnSummary.netTurnCashChange, true)}
               </div>
             </div>
@@ -135,7 +129,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
             {game.currentTurn}
           </div>
           <div className="text-xs text-[#535F5B] mt-1 truncate">
-            {t.yearLabel} {game.year} · {t.monthLabel} {game.month}
+            {t.yearLabel} {game.year}
           </div>
         </div>
 

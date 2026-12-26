@@ -304,6 +304,70 @@ const EVENT_BN: Record<
     description: 'আপনাকে একটি গুরুত্বপূর্ণ স্বাস্থ্যসেবা বিষয়ক অনুষ্ঠানে বক্তৃতা দেওয়ার জন্য আমন্ত্রণ জানানো হয়েছে। বক্তৃতার পারিশ্রমিক অর্জনের জন্য একটি উপস্থাপনা দিন, তবে যাতায়াত খরচের কথাও মাথায় রাখবেন।',
     impact: 'বক্তার পারিশ্রমিক ও ভ্রমণ খরচ',
   },
+  // Office Clerk (চাকুরীজীবি)
+  opp_clk_copy_center: {
+    title: 'অফিস ডকুমেন্ট ফরম্যাটিং কাজ',
+    description: 'পাশের একটি অফিসের জরুরি ফাইলিং, টাইপিং ও প্রেজেন্টেশন সাজানোর সাপ্তাহিক কাজ এসেছে।',
+    impact: 'তাৎক্ষণিক অতিরিক্ত নগদ আয়',
+  },
+  opp_clk_tiffin_batch: {
+    title: 'অফিস টিফিন সরবরাহ উদ্যোগ',
+    description: 'পাশের অফিসের সহকর্মীদের জন্য ঘরোয়া টিফিন সরবরাহ করুন। চাহিদা ভালো, তবে সামান্য ঝুঁকি রয়েছে।',
+    impact: 'অল্প বিনিয়োগে ভালো লাভের সম্ভাবনা',
+  },
+  opp_clk_excel_kit: {
+    title: 'হিসাব ও হাজিরা শিট প্যাকেজ',
+    description: 'আপনার তৈরি খরচ ও হাজিরার এক্সেল টেমপ্লেট ছোট দোকানগুলোতে লাইসেন্স করে মাসিক রয়্যালটি আয় করুন।',
+    impact: 'স্থায়ী মাসিক রয়্যালটি আয়',
+  },
+  // Doctor (ডাক্তার)
+  opp_doc_telemed: {
+    title: 'সন্ধ্যাকালীন টেলিমেডিসিন ডিউটি',
+    description: 'অনলাইন ক্লিনিক নেটওয়ার্কে সন্ধ্যাকালীন ভিডিও পরামর্শ স্লটে দায়িত্ব পালন করে অতিরিক্ত ফি নিন।',
+    impact: 'তাৎক্ষণিক কনসাল্টেশন ফি',
+  },
+  opp_doc_lab_share: {
+    title: 'ডায়াগনস্টিক স্ক্রিনিং ব্যাচ',
+    description: 'স্থানীয় ডায়াগনস্টিক ল্যাবের সাথে মৌসুমি রক্ত পরীক্ষা কিট ব্যাচে যৌথ বিনিয়োগ করুন।',
+    impact: 'ভালো মুনাফার সুযোগ (সামান্য ঝুঁকিসহ)',
+  },
+  opp_doc_health_conf: {
+    title: 'মেডিকেল সিম্পোজিয়াম বক্তব্য',
+    description: 'আঞ্চলিক চিকিৎসাসেবা সম্মেলনে বক্তৃতা দিয়ে যাতায়াত খরচ বাদে ভালো পারিশ্রমিক অর্জন করুন।',
+    impact: 'বক্তার পারিশ্রমিক ও ভ্রমণ খরচ',
+  },
+  // Actor (অভিনেতা)
+  opp_act_dubbing: {
+    title: 'বিজ্ঞাপনী ভয়েসওভার ও ডাবিং',
+    description: 'জাতীয় রেডিও ও ডিজিটাল বিজ্ঞাপনের জন্য সাপ্তাহিক স্টুডিও ডাবিং সেশন সম্পন্ন করুন।',
+    impact: 'তাৎক্ষণিক স্টুডিও পারিশ্রমিক',
+  },
+  opp_act_shortfilm: {
+    title: 'স্বল্পদৈর্ঘ্য চলচ্চিত্র প্রযোজনা',
+    description: 'একটি উৎসবমুখী শর্ট ফিল্মে অল্প বিনিয়োগ করুন। ওটিটি চুক্তি হলে ভালো মুনাফা মিলবে।',
+    impact: 'স্ট্রিমিং থেকে লাভের সুযোগ (সামান্য ঝুঁকিসহ)',
+  },
+  opp_act_fan_merch: {
+    title: 'ফ্যান ক্লাব এক্সক্লুসিভ কনটেন্ট',
+    description: 'বিহাইন্ড-দ্য-সিন ডিজিটাল মেম্বারশিপ সিরিজ চালু করে প্রতি মাসে স্থায়ী রয়্যালটি আয় করুন।',
+    impact: 'স্থায়ী মাসিক রয়্যালটি আয়',
+  },
+  // Software Engineer (সফটওয়্যার ইন্জিনিয়ার)
+  opp_dev_bug_bounty: {
+    title: 'সিকিউরিটি বাগ বাউন্টি স্প্রিন্ট',
+    description: 'সপ্তাহান্তে একটি ফিনটেক এপিআই পরীক্ষা করে নিরাপত্তা ত্রুটি চিহ্নিত করলে বাউন্টি পুরস্কার পাবেন।',
+    impact: 'তাৎক্ষণিক বাউন্টি নগদ আয়',
+  },
+  opp_dev_saas_plugin: {
+    title: 'মাইক্রো প্লাগইন মার্কেটপ্লেস লঞ্চ',
+    description: 'একটি পেইড ব্রাউজার বা এডিটর প্লাগইন প্রকাশ করুন। ভালো চাহিদা থাকলেও সামান্য ঝুঁকি রয়েছে।',
+    impact: 'উচ্চ মার্জিন মুনাফার সম্ভাবনা',
+  },
+  opp_dev_api_tool: {
+    title: 'ডেভেলপার এপিআই ইউটিলিটি লাইসেন্স',
+    description: 'হালকা ডকুমেন্ট-পার্সিং এপিআই টুল প্রকাশ করে মাসিক সাবস্ক্রাইবার রয়্যালটি আয় শুরু করুন।',
+    impact: 'স্থায়ী মাসিক রয়্যালটি আয়',
+  },
   exp_medical: {
     title: 'অপ্রত্যাশিত চিকিৎসা ও দন্ত ব্যয়',
     description: 'জরুরি চিকিৎসার জন্য এমন কিছু খরচ এসেছে যা আপনার সাধারণ বীমার আওতায় পড়ে না।',
@@ -586,7 +650,7 @@ function localizeEventChoice(
     return {
       ...choice,
       label: `${formatCurrency(choice.amount ?? 0)} বিনিয়োগ করুন`,
-      description: 'প্রকাশনার প্রাথমিক খরচ পরিশোধ করুন — ফলাফল মাস শেষে সারসংক্ষেপে দেখা যাবে।',
+      description: 'বিনিয়োগের ফলাফল (লাভ বা সামান্য ক্ষতি) সাথে সাথেই মূল ব্যালেন্সে যুক্ত হবে।',
     };
   }
 
@@ -594,7 +658,7 @@ function localizeEventChoice(
     return {
       ...choice,
       label: `সম্মেলনে যোগ দিন (${formatCurrency(choice.amount ?? 0)} খরচ → ${formatCurrency(choice.secondaryAmount ?? 0)} পারিশ্রমিক)`,
-      description: 'ভ্রমণ খরচ পরিশোধ করে বক্তৃতার পারিশ্রমিক সারসংক্ষেপে গ্রহণ করুন।',
+      description: 'ভ্রমণ খরচ বাদে নিট পারিশ্রমিক সাথে সাথেই মূল ব্যালেন্সে যুক্ত হবে।',
     };
   }
 
@@ -682,7 +746,7 @@ function localizeEventChoice(
     return {
       ...choice,
       label: `বিনিয়োগ ${formatCurrency(cost)}`,
-      description: `সারসংক্ষেপে সম্ভাব্য ফেরত ${formatCurrency(maxPay)} পর্যন্ত।`,
+      description: `সাথে সাথেই সর্বোচ্চ ${formatCurrency(maxPay)} পর্যন্ত ফেরত (সামান্য ঝুঁকিসহ)।`,
     };
   }
 
@@ -766,25 +830,33 @@ export function localizeEventCard(evt: GameEventCard, lang: LanguageCode): GameE
     if (bt) {
       impact = `খরচ ${formatCurrency(bt.purchasePrice)} · প্যাসিভ আয় ${formatCurrency(bt.monthlyRevenue)}/মাস · পরিচালনা ব্যয় ${formatCurrency(bt.monthlyOperatingExpenses)}/মাস`;
     }
-  } else if (evt.templateId === 'opp_side_consulting') {
+  } else if (evt.templateId === 'opp_side_consulting' || evt.choices.some((ch) => ch.id === 'accept_gig')) {
     const bonus = evt.choices.find((c) => c.id === 'accept_gig')?.amount ?? 0;
-    impact = `তাৎক্ষণিক নগদ +${formatCurrency(bonus)} আয় (ঐচ্ছিক কাজ)`;
-  } else if (evt.templateId === 'opp_royalty_license') {
+    impact = `তাৎক্ষণিক নগদ +${formatCurrency(bonus)} আয় (ঐচ্ছিক কাজ)`;
+  } else if (evt.templateId === 'opp_royalty_license' || evt.choices.some((ch) => ch.id === 'fund_license')) {
     const c = evt.choices.find((ch) => ch.id === 'fund_license');
     const cost = c?.amount ?? 0;
     const gain = c?.secondaryAmount ?? 0;
-    description = `${formatCurrency(cost)} বিনিয়োগ করে একটি বিশেষ টুলকিট লাইসেন্স করুন যা প্রতি মাসে স্থায়ী রয়্যালটি আয় দেবে।`;
+    if (bn?.description) {
+      description = `${bn.description} (বিনিয়োগ ${formatCurrency(cost)} · প্রতি মাসে +${formatCurrency(gain)} রয়্যালটি)`;
+    } else {
+      description = `${formatCurrency(cost)} বিনিয়োগ করে একটি বিশেষ টুলকিট লাইসেন্স করুন যা প্রতি মাসে স্থায়ী রয়্যালটি আয় দেবে।`;
+    }
     impact = `বিনিয়োগ ${formatCurrency(cost)} · প্রতি মাসে +${formatCurrency(gain)} অন্যান্য প্যাসিভ আয়`;
-  } else if (evt.templateId === 'opp_board_game_publish') {
+  } else if (evt.templateId === 'opp_board_game_publish' || evt.choices.some((ch) => ch.id === 'fund_venture')) {
     const c = evt.choices.find((ch) => ch.id === 'fund_venture');
-    const cost = c?.amount ?? 1400;
-    const maxPay = c?.secondaryAmount ?? 3600;
-    description = `বোর্ড গেমের প্রকাশনায় ${formatCurrency(cost)} বিনিয়োগ করুন। সফল হলে সারসংক্ষেপে সর্বোচ্চ ${formatCurrency(maxPay)} পর্যন্ত আয় হতে পারে!`;
+    const cost = c?.amount ?? 800;
+    const maxPay = c?.secondaryAmount ?? 2000;
+    if (bn?.description) {
+      description = `${bn.description} (বিনিয়োগ ${formatCurrency(cost)} · সফল হলে সর্বোচ্চ ${formatCurrency(maxPay)} পর্যন্ত আয়!)`;
+    } else {
+      description = `বিনিয়োগ ${formatCurrency(cost)}। সফল হলে সর্বোচ্চ ${formatCurrency(maxPay)} পর্যন্ত আয় হতে পারে!`;
+    }
     impact = `বিনিয়োগ ${formatCurrency(cost)} · সম্ভাব্য আয় ${formatCurrency(maxPay)}`;
-  } else if (evt.templateId === 'opp_medical_conference') {
+  } else if (evt.templateId === 'opp_medical_conference' || evt.choices.some((ch) => ch.id === 'accept_conference')) {
     const c = evt.choices.find((ch) => ch.id === 'accept_conference');
-    const travel = c?.amount ?? 1200;
-    const fee = c?.secondaryAmount ?? 2600;
+    const travel = c?.amount ?? 900;
+    const fee = c?.secondaryAmount ?? 2400;
     impact = `বক্তার পারিশ্রমিক: ${formatCurrency(fee)} · ভ্রমণ খরচ: ${formatCurrency(travel)}`;
   } else if (evt.templateId.startsWith('char_opp_')) {
     const sigCfg = Object.values(CHARACTER_SIGNATURE_OPPORTUNITIES).find(
@@ -794,10 +866,11 @@ export function localizeEventCard(evt: GameEventCard, lang: LanguageCode): GameE
     const cost = c?.amount ?? sigCfg?.baseCost ?? 300;
     const minPay = Math.round((cost * (1 + (sigCfg?.minReturnPct ?? 22) / 100)) / 10) * 10;
     const maxPay = c?.secondaryAmount ?? Math.round((cost * (1 + (sigCfg?.maxReturnPct ?? 44) / 100)) / 10) * 10;
+    const riskPct = Math.round((1 - (sigCfg?.winChance ?? 0.8)) * 100);
     if (sigCfg) {
       title = sigCfg.titleBn;
-      description = `${sigCfg.descBn} (বিনিয়োগ ${formatCurrency(cost)} · সম্ভাব্য মোট ফেরত ${formatCurrency(minPay)}–${formatCurrency(maxPay)})।`;
-      impact = `বিনিয়োগ ${formatCurrency(cost)} · সম্ভাব্য ফেরত ${formatCurrency(minPay)} - ${formatCurrency(maxPay)}`;
+      description = `${sigCfg.descBn} (বিনিয়োগ ${formatCurrency(cost)} · সম্ভাব্য ফেরত ${formatCurrency(minPay)}–${formatCurrency(maxPay)} · ঝুঁকি ${riskPct}%)।`;
+      impact = `বিনিয়োগ ${formatCurrency(cost)} · ফেরত ${formatCurrency(minPay)} - ${formatCurrency(maxPay)} (${riskPct}% ঝুঁকি)`;
     }
   } else if (evt.category === 'expense_emergency') {
     const cost = Math.abs(evt.choices.find((c) => c.id === 'pay_cash')?.amount ?? 0);
