@@ -1,6 +1,7 @@
 import offlineBatRaw from '../../CASHFLOW-Offline.bat?raw';
 import { EVENT_POOL } from '../data/events';
 import {
+  clampHappinessPurchaseGain,
   rollMonthlyHappinessItems,
   rollVenturesForProfession,
   withPilgrimageHappinessItems,
@@ -229,7 +230,10 @@ export function normalizeGameState(state: GameState): GameState {
         ? state.activeHappinessItems
         : rollMonthlyHappinessItems(state.professionId, 5),
       state.professionId
-    ),
+    ).map((item) => ({
+      ...item,
+      happinessGain: clampHappinessPurchaseGain(item.happinessGain),
+    })),
     purchasedHappinessIdsThisTurn: Array.isArray(state.purchasedHappinessIdsThisTurn)
       ? state.purchasedHappinessIdsThisTurn
       : [],

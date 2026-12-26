@@ -2,49 +2,50 @@ import React from 'react';
 import { getT } from '../../data/i18n';
 import { LanguageCode } from '../../types/game';
 
-/**
- * Stylized handwritten/display wordmark matching the user's Main Menu reference.
- * Switches cleanly between "Cashflow" and "ক্যাশফ্লো" depending on selected language.
- */
 export const CashflowLogo: React.FC<{
   className?: string;
   language?: LanguageCode;
-}> = ({ className = 'w-64 h-20', language = 'en' }) => {
+  variant?: 'light' | 'dark';
+}> = ({ className = 'w-48 h-10', language = 'en', variant = 'light' }) => {
   const t = getT(language);
   const isBangla = language === 'bn';
+  const textColor = variant === 'dark' ? '#1F2A28' : '#F5F1E8';
 
   return (
-    <div className={`flex items-center justify-center select-none ${className}`}>
-      <svg
-        viewBox="0 0 360 110"
-        className="w-full h-full drop-shadow-[0_6px_18px_rgba(0,0,0,0.65)]"
-        aria-label={t.logoText}
+    <div className={`inline-flex items-center gap-2.5 select-none ${className}`} aria-label={t.logoText}>
+      <span
+        className="inline-flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg shadow-[0_4px_14px_rgba(201,164,107,0.3)]"
+        style={{
+          background: 'linear-gradient(135deg, #D0AD74 0%, #9E7B47 100%)',
+        }}
       >
-        <text
-          x="180"
-          y={isBangla ? '72' : '74'}
-          textAnchor="middle"
-          fill="#FFFFFF"
-          style={
-            isBangla
-              ? {
-                  fontFamily: "'Noto Sans Bengali', 'Hind Siliguri', sans-serif",
-                  fontWeight: 800,
-                  fontSize: '58px',
-                  letterSpacing: '0px',
-                }
-              : {
-                  fontFamily: "'Brush Script MT', 'Segoe Script', 'Snell Roundhand', Georgia, serif",
-                  fontStyle: 'italic',
-                  fontWeight: 700,
-                  fontSize: '72px',
-                  letterSpacing: '-1px',
-                }
-          }
-        >
-          {t.logoText}
-        </text>
-      </svg>
+        <svg viewBox="0 0 24 24" className="h-4.5 w-4.5 sm:h-5 sm:w-5" fill="none" aria-hidden="true">
+          <path
+            d="M4 16l5-5 4 4 7-7"
+            stroke="#FFFFFF"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M15 8h5v5"
+            stroke="#FFFFFF"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </span>
+      <span
+        className={`font-display leading-none whitespace-nowrap ${
+          isBangla
+            ? 'text-[19px] sm:text-[21px] font-bold tracking-normal'
+            : 'text-[17px] sm:text-[19px] font-extrabold uppercase tracking-[0.06em]'
+        }`}
+        style={{ color: textColor }}
+      >
+        {isBangla ? 'ক্যাশফ্লো' : 'CASHFLOW'}
+      </span>
     </div>
   );
 };

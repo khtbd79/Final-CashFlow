@@ -97,16 +97,16 @@ export const FinancesView: React.FC<FinancesViewProps> = ({
   return (
     <div className="space-y-5">
       <div className="flex flex-col items-center gap-3">
-        <h2 className="font-display text-xl sm:text-2xl font-bold text-white text-center">
+        <h2 className="font-display text-xl sm:text-2xl font-extrabold text-[#1F2A28] text-center">
           {t.finances.title}
         </h2>
 
-        <div className="w-full max-w-md flex lg:hidden items-center gap-1 rounded-2xl bg-[#F6E7D7] p-1">
+        <div className="w-full max-w-md flex lg:hidden items-center gap-1 rounded-2xl bg-[#EDE7DC] p-1">
           <button
             type="button"
             onClick={() => setMobileTab('income')}
             className={`flex-1 min-h-[40px] rounded-xl px-3 py-1.5 text-xs font-bold transition-colors ${
-              mobileTab === 'income' ? 'bg-[#F7CA44] text-[#26201C]' : 'text-[#665B53]'
+              mobileTab === 'income' ? 'bg-[#2F6F5E] text-white' : 'text-[#535F5B]'
             }`}
           >
             {t.finances.incomeStatementTab}
@@ -115,7 +115,7 @@ export const FinancesView: React.FC<FinancesViewProps> = ({
             type="button"
             onClick={() => setMobileTab('balance')}
             className={`flex-1 min-h-[40px] rounded-xl px-3 py-1.5 text-xs font-bold transition-colors ${
-              mobileTab === 'balance' ? 'bg-[#F7CA44] text-[#26201C]' : 'text-[#665B53]'
+              mobileTab === 'balance' ? 'bg-[#2F6F5E] text-white' : 'text-[#535F5B]'
             }`}
           >
             {t.finances.balanceSheetTab}
@@ -126,41 +126,41 @@ export const FinancesView: React.FC<FinancesViewProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         {/* INCOME STATEMENT */}
         <section
-          className={`rounded-3xl bg-[#F6E7D7] p-5 sm:p-6 text-[#26201C] shadow-lg ${
+          className={`rounded-2xl border border-[#C9C1B2] bg-[#EDE7DC] shadow-[0_12px_28px_rgba(18,28,26,0.26)] p-5 sm:p-6 text-[#1F2A28] shadow-[0_10px_24px_rgba(18,28,26,0.24)] ${
             mobileTab === 'income' ? 'block' : 'hidden lg:block'
           }`}
         >
-          <div className="border-b border-[#E2CEB9] pb-3">
-            <h3 className="font-display text-lg font-bold text-[#26201C]">
+          <div className="border-b border-[#C9C1B2] pb-3">
+            <h3 className="font-display text-lg font-bold text-[#1F2A28]">
               {t.finances.incomeStatementTitle}
             </h3>
           </div>
 
           <div className="mt-5">
-            <div className="text-xs font-bold uppercase tracking-wider text-[#169C5E] mb-2">
+            <div className={`text-xs font-semibold text-[#16A34A] mb-2 ${language === 'bn' ? 'tracking-normal' : 'uppercase tracking-wider'}`}>
               {t.finances.incomeHeader}
             </div>
-            <div className="divide-y divide-[#E4D2BE] text-sm">
+            <div className="divide-y divide-[#D3CAB9] text-sm">
               {incomeRows.map((row) => (
                 <div key={row.label} className="flex items-center justify-between py-2.5 gap-3">
                   <div className="min-w-0">
-                    <div className="font-medium text-[#26201C]">{row.label}</div>
-                    <div className="text-xs text-[#665B53]">{row.note}</div>
+                    <div className="font-medium text-[#1F2A28]">{row.label}</div>
+                    <div className="text-xs text-[#535F5B]">{row.note}</div>
                   </div>
-                  <span className="font-mono font-bold text-[#169C5E] tabular-nums shrink-0 whitespace-nowrap">
+                  <span className="font-mono font-bold text-[#16A34A] tabular-nums shrink-0 whitespace-nowrap">
                     +{formatCurrency(row.value)}
                   </span>
                 </div>
               ))}
             </div>
-            <div className="mt-2 flex items-center justify-between border-t border-[#D3BEA8] pt-3 text-sm font-bold">
+            <div className="mt-2 flex items-center justify-between border-t border-[#3D4C48] pt-3 text-sm font-bold">
               <span>{t.finances.totalIncome}</span>
-              <span className="font-mono text-[#169C5E] tabular-nums">
+              <span className="font-mono text-[#16A34A] tabular-nums">
                 +{formatCurrency(summary.totalIncome)}
               </span>
             </div>
             <div className="mt-1 flex items-center justify-between text-xs">
-              <span className="text-[#665B53]">{t.finances.passiveSubtotal}</span>
+              <span className="text-[#535F5B]">{t.finances.passiveSubtotal}</span>
               <span className="font-mono font-bold text-[#D97706] tabular-nums">
                 {formatCurrency(summary.passiveIncome)}
               </span>
@@ -168,20 +168,20 @@ export const FinancesView: React.FC<FinancesViewProps> = ({
           </div>
 
           <div className="mt-6">
-            <div className="text-xs font-bold uppercase tracking-wider text-[#DC2626] mb-2">
+            <div className={`text-xs font-semibold text-[#DC2626] mb-2 ${language === 'bn' ? 'tracking-normal' : 'uppercase tracking-wider'}`}>
               {t.finances.expensesHeader}
             </div>
-            <div className="divide-y divide-[#E4D2BE] text-sm">
+            <div className="divide-y divide-[#D3CAB9] text-sm">
               {expenseRows.map((row) => (
                 <div key={row.label} className="flex items-center justify-between py-2 gap-3">
-                  <span className="text-[#453B34]">{row.label}</span>
+                  <span className="text-[#1F2A28]">{row.label}</span>
                   <span className="font-mono font-semibold text-[#DC2626] tabular-nums shrink-0 whitespace-nowrap">
                     -{formatCurrency(row.value)}
                   </span>
                 </div>
               ))}
             </div>
-            <div className="mt-2 flex items-center justify-between border-t border-[#D3BEA8] pt-3 text-sm font-bold">
+            <div className="mt-2 flex items-center justify-between border-t border-[#3D4C48] pt-3 text-sm font-bold">
               <span>{t.finances.totalExpenses}</span>
               <span className="font-mono text-[#DC2626] tabular-nums">
                 -{formatCurrency(summary.totalExpenses)}
@@ -189,11 +189,11 @@ export const FinancesView: React.FC<FinancesViewProps> = ({
             </div>
           </div>
 
-          <div className="mt-6 flex items-center justify-between rounded-2xl bg-white p-4">
-            <div className="text-sm font-bold text-[#26201C]">{t.monthlyCashFlow}</div>
+          <div className="mt-6 flex items-center justify-between rounded-2xl bg-[#E3DBD0] p-4">
+            <div className="text-sm font-bold text-[#1F2A28]">{t.monthlyCashFlow}</div>
             <div
               className={`font-mono text-xl font-bold tabular-nums ${
-                summary.monthlyCashFlow >= 0 ? 'text-[#169C5E]' : 'text-[#DC2626]'
+                summary.monthlyCashFlow >= 0 ? 'text-[#16A34A]' : 'text-[#DC2626]'
               }`}
             >
               {formatCurrency(summary.monthlyCashFlow, true)}
@@ -203,53 +203,53 @@ export const FinancesView: React.FC<FinancesViewProps> = ({
 
         {/* BALANCE SHEET */}
         <section
-          className={`rounded-3xl bg-[#F6E7D7] p-5 sm:p-6 text-[#26201C] shadow-lg ${
+          className={`rounded-2xl border border-[#C9C1B2] bg-[#EDE7DC] shadow-[0_12px_28px_rgba(18,28,26,0.26)] p-5 sm:p-6 text-[#1F2A28] shadow-[0_10px_24px_rgba(18,28,26,0.24)] ${
             mobileTab === 'balance' ? 'block' : 'hidden lg:block'
           }`}
         >
-          <div className="border-b border-[#E2CEB9] pb-3">
-            <h3 className="font-display text-lg font-bold text-[#26201C]">
+          <div className="border-b border-[#C9C1B2] pb-3">
+            <h3 className="font-display text-lg font-bold text-[#1F2A28]">
               {t.finances.balanceSheetTitle}
             </h3>
           </div>
 
           <div className="mt-5">
-            <div className="text-xs font-bold uppercase tracking-wider text-[#D97706] mb-2">
+            <div className={`text-xs font-semibold text-[#D97706] mb-2 ${language === 'bn' ? 'tracking-normal' : 'uppercase tracking-wider'}`}>
               {t.finances.assetsHeader}
             </div>
-            <div className="divide-y divide-[#E4D2BE] text-sm">
+            <div className="divide-y divide-[#D3CAB9] text-sm">
               {assetRows.map((row) => (
                 <div key={row.label} className="flex items-center justify-between py-2.5 gap-3">
-                  <span className="font-medium text-[#26201C]">{row.label}</span>
-                  <span className="font-mono font-bold text-[#26201C] tabular-nums shrink-0 whitespace-nowrap">
+                  <span className="font-medium text-[#1F2A28]">{row.label}</span>
+                  <span className="font-mono font-bold text-[#1F2A28] tabular-nums shrink-0 whitespace-nowrap">
                     {formatCurrency(row.value)}
                   </span>
                 </div>
               ))}
             </div>
-            <div className="mt-2 flex items-center justify-between border-t border-[#D3BEA8] pt-3 text-sm font-bold">
+            <div className="mt-2 flex items-center justify-between border-t border-[#3D4C48] pt-3 text-sm font-bold">
               <span>{t.totalAssets}</span>
-              <span className="font-mono text-[#169C5E] tabular-nums">
+              <span className="font-mono text-[#16A34A] tabular-nums">
                 {formatCurrency(summary.totalAssets)}
               </span>
             </div>
           </div>
 
           <div className="mt-6">
-            <div className="text-xs font-bold uppercase tracking-wider text-[#DC2626] mb-2">
+            <div className={`text-xs font-semibold text-[#DC2626] mb-2 ${language === 'bn' ? 'tracking-normal' : 'uppercase tracking-wider'}`}>
               {t.finances.liabilitiesHeader}
             </div>
-            <div className="divide-y divide-[#E4D2BE] text-sm">
+            <div className="divide-y divide-[#D3CAB9] text-sm">
               {liabilityRows.map((row) => (
                 <div key={row.label} className="flex items-center justify-between py-2.5 gap-3">
-                  <span className="text-[#453B34]">{row.label}</span>
+                  <span className="text-[#1F2A28]">{row.label}</span>
                   <span className="font-mono font-semibold text-[#DC2626] tabular-nums shrink-0 whitespace-nowrap">
                     {formatCurrency(row.value)}
                   </span>
                 </div>
               ))}
             </div>
-            <div className="mt-2 flex items-center justify-between border-t border-[#D3BEA8] pt-3 text-sm font-bold">
+            <div className="mt-2 flex items-center justify-between border-t border-[#3D4C48] pt-3 text-sm font-bold">
               <span>{t.totalLiabilities}</span>
               <span className="font-mono text-[#DC2626] tabular-nums">
                 {formatCurrency(summary.totalLiabilities)}
@@ -257,11 +257,11 @@ export const FinancesView: React.FC<FinancesViewProps> = ({
             </div>
           </div>
 
-          <div className="mt-6 flex items-center justify-between rounded-2xl bg-white p-4">
-            <div className="text-sm font-bold text-[#26201C]">{t.netWorth}</div>
+          <div className="mt-6 flex items-center justify-between rounded-2xl bg-[#E3DBD0] p-4">
+            <div className="text-sm font-bold text-[#1F2A28]">{t.netWorth}</div>
             <div
               className={`font-mono text-xl font-bold tabular-nums ${
-                summary.netWorth >= 0 ? 'text-[#169C5E]' : 'text-[#DC2626]'
+                summary.netWorth >= 0 ? 'text-[#16A34A]' : 'text-[#DC2626]'
               }`}
             >
               {formatCurrency(summary.netWorth)}
@@ -274,15 +274,15 @@ export const FinancesView: React.FC<FinancesViewProps> = ({
         <button
           type="button"
           onClick={() => onNavigate('tax')}
-          className="w-full rounded-3xl bg-[#F6E7D7] hover:bg-[#EFE0CE] active:scale-[0.99] p-5 text-[#26201C] shadow-lg flex items-center justify-between gap-3 transition-all"
+          className="w-full rounded-2xl border border-[#C9C1B2] bg-[#EDE7DC] shadow-[0_12px_28px_rgba(18,28,26,0.26)] hover:bg-[#E3DBD0] active:scale-[0.99] p-5 text-[#1F2A28] shadow-[0_10px_24px_rgba(18,28,26,0.24)] flex items-center justify-between gap-3 transition-all"
         >
           <span className="flex items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#169C5E]/15 text-[#169C5E]">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#16A34A]/15 text-[#16A34A]">
               <Scale className="h-5 w-5" />
             </span>
-            <span className="font-display text-lg font-bold text-[#26201C]">{t.nav.tax}</span>
+            <span className="font-display text-lg font-bold text-[#1F2A28]">{t.nav.tax}</span>
           </span>
-          <ArrowRight className="h-5 w-5 text-[#26201C] shrink-0" />
+          <ArrowRight className="h-5 w-5 text-[#1F2A28] shrink-0" />
         </button>
       )}
     </div>

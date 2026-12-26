@@ -73,16 +73,16 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
       </h2>
 
       {game.lastTurnSummary && onViewLastTurnSummary && (
-        <section className="rounded-3xl bg-[#F6E7D7] p-4 sm:p-5 text-[#26201C] shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+        <section className="rounded-2xl border border-[#C9C1B2] bg-[#EDE7DC] shadow-[0_12px_28px_rgba(18,28,26,0.26)] p-4 sm:p-5 text-[#1F2A28] shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-[#169C5E] shadow-sm">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#E3DBD0] text-[#16A34A] shadow-sm">
               <CalendarCheck className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <div className="font-display text-base sm:text-lg font-bold text-[#26201C]">
+              <div className="font-display text-base sm:text-lg font-bold text-[#1F2A28]">
                 {t.reports.lastMonthSummaryTitle}
               </div>
-              <div className="text-xs sm:text-sm font-mono text-[#5E544C] truncate">
+              <div className="text-xs sm:text-sm font-mono text-[#535F5B] truncate">
                 {formatYearMonth(
                   game.lastTurnSummary.completedYear ?? game.lastTurnSummary.year,
                   game.lastTurnSummary.completedMonth ?? game.lastTurnSummary.month,
@@ -96,7 +96,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
           <button
             type="button"
             onClick={onViewLastTurnSummary}
-            className="min-h-[46px] shrink-0 inline-flex items-center justify-center rounded-2xl bg-[#F7CA44] hover:bg-[#EBBF36] px-5 py-2.5 text-sm sm:text-base font-bold text-[#26201C] shadow-sm transition-colors"
+            className="min-h-[46px] shrink-0 inline-flex items-center justify-center rounded-2xl bg-[#2F6F5E] hover:bg-[#255B4D] px-5 py-2.5 text-sm sm:text-base font-bold text-white shadow-sm transition-colors"
           >
             {t.reports.viewSummaryBtn}
           </button>
@@ -105,54 +105,54 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
 
       {/* Top Summary Strip */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="rounded-2xl bg-[#F6E7D7] p-3.5 sm:p-4 text-[#26201C] shadow min-w-0">
-          <div className="text-xs sm:text-sm text-[#5E544C] truncate">{t.reports.totalInvPnl}</div>
+        <div className="rounded-2xl bg-[#EDE7DC] p-3.5 sm:p-4 text-[#1F2A28] shadow min-w-0">
+          <div className="text-xs sm:text-sm text-[#535F5B] truncate">{t.reports.totalInvPnl}</div>
           <div
             className={`mt-1 font-mono text-base sm:text-lg font-bold tabular-nums whitespace-nowrap ${
-              summary.totalInvestmentPnL >= 0 ? 'text-[#169C5E]' : 'text-[#DC2626]'
+              summary.totalInvestmentPnL >= 0 ? 'text-[#16A34A]' : 'text-[#DC2626]'
             }`}
           >
             {formatCurrency(summary.totalInvestmentPnL, true)}
           </div>
-          <div className="text-xs text-[#665B53] mt-1 truncate">
+          <div className="text-xs text-[#535F5B] mt-1 truncate">
             {t.reports.realizedPrefix} {formatCurrency(game.realizedInvestmentPnL, true)}
           </div>
         </div>
 
-        <div className="rounded-2xl bg-[#F6E7D7] p-3.5 sm:p-4 text-[#26201C] shadow min-w-0">
-          <div className="text-xs sm:text-sm text-[#5E544C] truncate">{t.reports.unrealizedGain}</div>
+        <div className="rounded-2xl bg-[#EDE7DC] p-3.5 sm:p-4 text-[#1F2A28] shadow min-w-0">
+          <div className="text-xs sm:text-sm text-[#535F5B] truncate">{t.reports.unrealizedGain}</div>
           <div
             className={`mt-1 font-mono text-base sm:text-lg font-bold tabular-nums whitespace-nowrap ${
-              summary.unrealizedInvestmentPnL >= 0 ? 'text-[#169C5E]' : 'text-[#DC2626]'
+              summary.unrealizedInvestmentPnL >= 0 ? 'text-[#16A34A]' : 'text-[#DC2626]'
             }`}
           >
             {formatCurrency(summary.unrealizedInvestmentPnL, true)}
           </div>
         </div>
 
-        <div className="rounded-2xl bg-[#F6E7D7] p-3.5 sm:p-4 text-[#26201C] shadow min-w-0">
-          <div className="text-xs sm:text-sm text-[#5E544C] truncate">{t.reports.monthsSimulated}</div>
-          <div className="mt-1 font-mono text-base sm:text-lg font-bold text-[#26201C] tabular-nums whitespace-nowrap">
+        <div className="rounded-2xl bg-[#EDE7DC] p-3.5 sm:p-4 text-[#1F2A28] shadow min-w-0">
+          <div className="text-xs sm:text-sm text-[#535F5B] truncate">{t.reports.monthsSimulated}</div>
+          <div className="mt-1 font-mono text-base sm:text-lg font-bold text-[#1F2A28] tabular-nums whitespace-nowrap">
             {game.currentTurn}
           </div>
-          <div className="text-xs text-[#665B53] mt-1 truncate">
+          <div className="text-xs text-[#535F5B] mt-1 truncate">
             {t.yearLabel} {game.year} · {t.monthLabel} {game.month}
           </div>
         </div>
 
-        <div className="rounded-2xl bg-[#F6E7D7] p-3.5 sm:p-4 text-[#26201C] shadow min-w-0">
-          <div className="text-xs sm:text-sm text-[#5E544C] truncate">{t.reports.ledgerEntries}</div>
-          <div className="mt-1 font-mono text-base sm:text-lg font-bold text-[#26201C] tabular-nums whitespace-nowrap">
+        <div className="rounded-2xl bg-[#EDE7DC] p-3.5 sm:p-4 text-[#1F2A28] shadow min-w-0">
+          <div className="text-xs sm:text-sm text-[#535F5B] truncate">{t.reports.ledgerEntries}</div>
+          <div className="mt-1 font-mono text-base sm:text-lg font-bold text-[#1F2A28] tabular-nums whitespace-nowrap">
             {game.transactions.length}
           </div>
         </div>
       </section>
 
       {/* Interactive Analytics Charts */}
-      <section className="rounded-3xl bg-[#F6E7D7] p-5 sm:p-6 text-[#26201C] space-y-4 shadow-lg">
+      <section className="rounded-2xl border border-[#C9C1B2] bg-[#EDE7DC] shadow-[0_12px_28px_rgba(18,28,26,0.26)] p-5 sm:p-6 text-[#1F2A28] space-y-4 shadow-[0_10px_24px_rgba(18,28,26,0.24)]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <h3 className="font-display text-base font-bold">{t.reports.chartsTitle}</h3>
-          <div className="flex flex-wrap items-center gap-1 rounded-2xl bg-white p-1">
+          <div className="flex flex-wrap items-center gap-1 rounded-2xl bg-[#E3DBD0] p-1">
             {(
               [
                 { id: 'income_expense', label: t.reports.chartTabs.income_expense },
@@ -166,7 +166,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                 type="button"
                 onClick={() => setChartView(tabItem.id)}
                 className={`min-h-[36px] rounded-xl px-3 py-1 text-xs font-bold transition-colors ${
-                  chartView === tabItem.id ? 'bg-[#F7CA44] text-[#26201C]' : 'text-[#665B53]'
+                  chartView === tabItem.id ? 'bg-[#2F6F5E] text-white' : 'text-[#535F5B]'
                 }`}
               >
                 {tabItem.label}
@@ -175,7 +175,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white/80 p-3.5">
+        <div className="rounded-2xl bg-[#E3DBD0] p-3.5">
           {chartView === 'income_expense' && (
             <FinancialChart
               labels={labels}
@@ -191,7 +191,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                 {
                   id: 'pas_inc',
                   label: t.passiveIncome,
-                  color: '#169C5E',
+                  color: '#2E7D5B',
                   values: history.map((m) => m.passiveIncome),
                 },
                 {
@@ -213,7 +213,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                 {
                   id: 'assets',
                   label: t.totalAssets,
-                  color: '#D97706',
+                  color: '#FBBF24',
                   values: history.map((m) => m.totalAssets),
                 },
                 {
@@ -225,7 +225,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                 {
                   id: 'nw',
                   label: t.netWorth,
-                  color: '#169C5E',
+                  color: '#2E7D5B',
                   values: history.map((m) => m.netWorth),
                 },
               ]}
@@ -241,7 +241,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                 {
                   id: 'cf',
                   label: t.monthlyCashFlow,
-                  color: '#169C5E',
+                  color: '#2E7D5B',
                   values: history.map((m) => m.cashFlow),
                 },
               ]}
@@ -257,7 +257,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                 {
                   id: 'pnl',
                   label: t.reports.seriesCumulativePnl,
-                  color: '#D97706',
+                  color: '#C47D08',
                   values: history.map((m) => m.investmentPnL),
                 },
               ]}
@@ -267,24 +267,24 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
       </section>
 
       {/* Transaction History Ledger */}
-      <section className="rounded-3xl bg-[#F6E7D7] p-5 sm:p-6 text-[#26201C] space-y-4 shadow-lg">
+      <section className="rounded-2xl border border-[#C9C1B2] bg-[#EDE7DC] shadow-[0_12px_28px_rgba(18,28,26,0.26)] p-5 sm:p-6 text-[#1F2A28] space-y-4 shadow-[0_10px_24px_rgba(18,28,26,0.24)]">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <h3 className="font-display text-base font-bold">{t.reports.txHistoryTitle}</h3>
           <div className="flex flex-col sm:flex-row gap-2">
             <div className="relative">
-              <Search className="h-4 w-4 text-[#665B53] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="h-4 w-4 text-[#535F5B] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 placeholder={t.reports.searchPlaceholder}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full sm:w-52 min-h-[40px] rounded-xl border border-[#DFC9B4] bg-white pl-9 pr-3 text-xs text-[#26201C] focus:outline-none"
+                className="w-full sm:w-52 min-h-[40px] rounded-xl border border-[#C9C1B2] bg-[#E3DBD0] pl-9 pr-3 text-xs text-[#1F2A28] focus:outline-none"
               />
             </div>
             <select
               value={catFilter}
               onChange={(e) => setCatFilter(e.target.value as 'all' | TransactionCategory)}
-              className="min-h-[40px] rounded-xl border border-[#DFC9B4] bg-white px-3 text-xs font-semibold text-[#26201C] focus:outline-none"
+              className="min-h-[40px] rounded-xl border border-[#C9C1B2] bg-[#E3DBD0] px-3 text-xs font-semibold text-[#1F2A28] focus:outline-none"
             >
               <option value="all">{t.reports.allCategories}</option>
               {categories.map((c) => (
@@ -296,10 +296,10 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
           </div>
         </div>
 
-        <div className="overflow-x-auto rounded-2xl bg-white p-3">
+        <div className="overflow-x-auto rounded-2xl bg-[#E3DBD0] p-3">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#E4D2BE] text-[#665B53]">
+              <tr className="border-b border-[#C9C1B2] text-[#535F5B]">
                 <th className="py-2.5 pr-3 font-semibold">{t.reports.dateCol}</th>
                 <th className="py-2.5 pr-3 font-semibold">{t.reports.categoryCol}</th>
                 <th className="py-2.5 pr-3 font-semibold">{t.reports.descCol}</th>
@@ -307,37 +307,37 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                 <th className="py-2.5 pl-3 text-right font-semibold">{t.reports.balanceCol}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F0E4D7]">
+            <tbody className="divide-y divide-[#D3CAB9]">
               {filteredTx.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="py-8 text-center text-[#665B53]">
+                  <td colSpan={5} className="py-8 text-center text-[#535F5B]">
                     {t.reports.noMatchingTx}
                   </td>
                 </tr>
               ) : (
                 filteredTx.slice(0, 80).map((tx) => (
-                  <tr key={tx.id} className="hover:bg-[#FAF2E9]">
-                    <td className="py-2.5 pr-3 font-mono text-[#665B53] whitespace-nowrap">
+                  <tr key={tx.id} className="hover:bg-[#E3DBD0]">
+                    <td className="py-2.5 pr-3 font-mono text-[#535F5B] whitespace-nowrap">
                       {localizeTransactionDate(tx, language)}
                     </td>
-                    <td className="py-2.5 pr-3 font-medium text-[#26201C] whitespace-nowrap">
+                    <td className="py-2.5 pr-3 font-medium text-[#1F2A28] whitespace-nowrap">
                       {t.reports.txCategories[tx.category] ?? tx.category}
                     </td>
-                    <td className="py-2.5 pr-3 text-[#453B34]">
+                    <td className="py-2.5 pr-3 text-[#1F2A28]">
                       {localizeTransactionText(tx.description, language)}
                     </td>
                     <td
                       className={`py-2.5 pl-3 text-right font-mono font-bold tabular-nums whitespace-nowrap ${
                         tx.amount > 0
-                          ? 'text-[#169C5E]'
+                          ? 'text-[#16A34A]'
                           : tx.amount < 0
                           ? 'text-[#DC2626]'
-                          : 'text-[#665B53]'
+                          : 'text-[#535F5B]'
                       }`}
                     >
                       {tx.amount === 0 ? '$0' : formatCurrency(tx.amount, true)}
                     </td>
-                    <td className="py-2.5 pl-3 text-right font-mono text-[#26201C] tabular-nums whitespace-nowrap">
+                    <td className="py-2.5 pl-3 text-right font-mono text-[#1F2A28] tabular-nums whitespace-nowrap">
                       {formatCurrency(tx.balanceAfter)}
                     </td>
                   </tr>

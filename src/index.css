@@ -2,63 +2,87 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: 'DM Sans', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --font-display: 'Plus Jakarta Sans', 'DM Sans', system-ui, -apple-system, sans-serif;
-  --font-mono: 'Plus Jakarta Sans', 'DM Sans', system-ui, -apple-system, sans-serif;
-
-  --text-xs: 0.875rem;
-  --text-xs--line-height: 1.45;
-  --text-sm: 0.96875rem;
+  --font-sans: 'Inter', 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Hind Siliguri', 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Inter', 'Hind Siliguri', monospace;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.875rem;
   --text-sm--line-height: 1.45;
-  --text-base: 1.09375rem;
+  --text-base: 0.96875rem;
   --text-base--line-height: 1.5;
-  --text-lg: 1.25rem;
+  --text-lg: 1.125rem;
   --text-lg--line-height: 1.4;
-  --text-xl: 1.4375rem;
-  --text-xl--line-height: 1.35;
-  --text-2xl: 1.625rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.32;
+  --text-2xl: 1.5rem;
   --text-2xl--line-height: 1.25;
-  --text-3xl: 1.9375rem;
+  --text-3xl: 1.8125rem;
   --text-3xl--line-height: 1.2;
-  --text-4xl: 2.25rem;
+  --text-4xl: 2.125rem;
   --text-4xl--line-height: 1.15;
 }
 
 @media (min-width: 640px) {
   :root {
-    --text-xs: 0.9375rem;
-    --text-sm: 1rem;
-    --text-base: 1.1875rem;
-    --text-lg: 1.375rem;
-    --text-xl: 1.5625rem;
-    --text-2xl: 1.75rem;
-    --text-3xl: 2rem;
-    --text-4xl: 2.375rem;
+    --text-xs: 0.78125rem;
+    --text-sm: 0.90625rem;
+    --text-base: 1rem;
+    --text-lg: 1.15625rem;
+    --text-xl: 1.3125rem;
+    --text-2xl: 1.5625rem;
+    --text-3xl: 1.875rem;
+    --text-4xl: 2.25rem;
   }
 }
 
 @layer base {
   :root {
-    --font-display: 'Plus Jakarta Sans', 'DM Sans', system-ui, -apple-system, sans-serif;
-    --font-sans: 'DM Sans', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    --font-mono: 'Plus Jakarta Sans', 'DM Sans', system-ui, -apple-system, sans-serif;
-
-    --cf-bg-dark: #191C24;
-    --cf-nav-dark: #1E2129;
-    --cf-cream: #F6E7D7;
-    --cf-cream-soft: #EFE0CF;
-    --cf-ink: #26201C;
-    --cf-ink-muted: #665B53;
-    --cf-gold: #F7CA44;
-    --cf-gold-hover: #EBBF36;
+    --font-display: 'Plus Jakarta Sans', 'Hind Siliguri', 'Inter', system-ui, sans-serif;
+    --font-sans: 'Inter', 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Inter', 'Hind Siliguri', monospace;
+    --cf-bg: #293A37;
+    --cf-nav: #233330;
+    --cf-card: #EDE7DC;
+    --cf-card-elevated: #E3DBD0;
+    --cf-border: #C9C1B2;
+    --cf-crimson: #2F6F5E;
+    --cf-crimson-dark: #255B4D;
+    --cf-crimson-deep: #1E3A33;
+    --cf-ink: #1F2A28;
+    --cf-ink-muted: #53605C;
+    --cf-emerald: #16A34A;
+    --cf-indigo: #5A6B7C;
   }
 
   html {
     font-family: var(--font-sans);
-    background-color: #191C24;
-    color: #F6E7D7;
+    background-color: #182522;
+    color: #F5F1E8;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
     overscroll-behavior: none;
     overscroll-behavior-y: none;
+  }
+
+  html[lang="bn"] {
+    --font-sans: 'Inter', 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+    --font-display: 'Plus Jakarta Sans', 'Hind Siliguri', 'Inter', system-ui, sans-serif;
+  }
+
+  html[lang="bn"] body {
+    line-height: 1.55;
+  }
+
+  /* Keep Bengali matras and conjuncts seamlessly joined without forced letter-spacing */
+  html[lang="bn"] h1,
+  html[lang="bn"] h2,
+  html[lang="bn"] h3,
+  html[lang="bn"] h4,
+  html[lang="bn"] button,
+  html[lang="bn"] .font-display {
+    letter-spacing: 0 !important;
   }
 
   body {
@@ -93,33 +117,49 @@
 @layer utilities {
   .font-mono {
     font-family: var(--font-mono);
-    font-variant-numeric: proportional-nums lining-nums;
-    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: -0.02em;
   }
-
   .tabular-nums {
-    font-variant-numeric: proportional-nums lining-nums;
+    font-variant-numeric: tabular-nums lining-nums;
     letter-spacing: -0.02em;
   }
 }
 
-/* Custom sleek scrollbar */
+/* Custom calm eucalyptus scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #191C24;
+  background: #182522;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #353B48;
+  background: #4A665F;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #4B5364;
+  background: #8CC7B0;
+}
+
+/* Inner locked scroll region: flush edge-to-edge on mobile without scrollbar strips near rounded corners */
+.cf-scroll-area {
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 1023px) {
+  .cf-scroll-area {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .cf-scroll-area::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
 }
 
 .cf-portrait-feather {
@@ -133,7 +173,7 @@
   mask-composite: intersect;
 }
 
-/* Clean touch-friendly investment range slider */
+/* Clean touch-friendly investment range slider — Calm Eucalyptus & Linen */
 .cf-invest-slider {
   -webkit-appearance: none;
   appearance: none;
@@ -149,20 +189,20 @@
 }
 
 .cf-invest-slider:disabled {
-  opacity: 0.42;
+  opacity: 0.45;
   cursor: not-allowed;
   pointer-events: none;
 }
 
 .cf-invest-slider::-webkit-slider-runnable-track {
   width: 100%;
-  height: 3px;
+  height: 4px;
   border-radius: 9999px;
-  background: #8D847B;
+  background: #B9B0A0;
 }
 
 .cf-invest-slider:disabled::-webkit-slider-runnable-track {
-  background: #C7BCB0;
+  background: #D4CCC0;
 }
 
 .cf-invest-slider::-webkit-slider-thumb {
@@ -171,47 +211,74 @@
   height: 22px;
   width: 22px;
   border-radius: 9999px;
-  background: #1E2129;
-  border: 2px solid #1E2129;
-  margin-top: -9.5px;
-  box-shadow: 0 2px 6px rgba(30, 33, 41, 0.28);
+  background: #2F6F5E;
+  border: 2px solid #F5F1E8;
+  margin-top: -9px;
+  box-shadow: 0 2px 10px rgba(35, 51, 48, 0.35);
   transition: transform 0.12s ease;
 }
 
 .cf-invest-slider:disabled::-webkit-slider-thumb {
-  background: #9E948A;
-  border-color: #9E948A;
+  background: #8B9692;
+  border-color: #E3DBD0;
   box-shadow: none;
 }
 
 .cf-invest-slider:not(:disabled):active::-webkit-slider-thumb {
-  transform: scale(1.12);
+  transform: scale(1.14);
 }
 
 .cf-invest-slider::-moz-range-track {
   width: 100%;
-  height: 3px;
+  height: 4px;
   border-radius: 9999px;
-  background: #8D847B;
+  background: #B9B0A0;
 }
 
 .cf-invest-slider:disabled::-moz-range-track {
-  background: #C7BCB0;
+  background: #D4CCC0;
 }
 
 .cf-invest-slider::-moz-range-thumb {
   height: 22px;
   width: 22px;
   border-radius: 9999px;
-  background: #1E2129;
-  border: 2px solid #1E2129;
-  box-shadow: 0 2px 6px rgba(30, 33, 41, 0.28);
+  background: #2F6F5E;
+  border: 2px solid #F5F1E8;
+  box-shadow: 0 2px 10px rgba(35, 51, 48, 0.35);
 }
 
 .cf-invest-slider:disabled::-moz-range-thumb {
-  background: #9E948A;
-  border-color: #9E948A;
+  background: #8B9692;
+  border-color: #E3DBD0;
   box-shadow: none;
 }
 
+/* Eye-friendly matte atmosphere: Calm Pine-Slate canvas + Deep Eucalyptus hero + Warm Linen cards */
+.cf-obsidian-canvas {
+  background:
+    radial-gradient(circle at 86% 86%, rgba(140, 199, 176, 0.12) 0%, rgba(62, 111, 97, 0.14) 36%, rgba(35, 51, 48, 0) 68%),
+    radial-gradient(circle at 14% 12%, rgba(201, 164, 107, 0.1) 0%, rgba(35, 51, 48, 0) 48%),
+    linear-gradient(180deg, #324642 0%, #293A37 50%, #202E2C 100%);
+}
 
+.cf-crimson-hero {
+  background:
+    linear-gradient(rgba(245, 241, 232, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(245, 241, 232, 0.045) 1px, transparent 1px),
+    linear-gradient(135deg, #3D7364 0%, #2C574C 52%, #1D3A33 100%);
+  background-size: 28px 28px, 28px 28px, 100% 100%;
+}
+
+.cf-dark-card {
+  background: #EDE7DC;
+  border: 1px solid #C9C1B2;
+  box-shadow: 0 10px 26px rgba(18, 28, 26, 0.28);
+}
+
+.cf-task-card {
+  background: #EDE7DC;
+  border: 1px solid #C9C1B2;
+  border-left: 5px solid #2F6F5E;
+  box-shadow: 0 12px 30px rgba(18, 28, 26, 0.32);
+}

@@ -9,6 +9,9 @@ import { HowToPlayScreen } from './components/screens/HowToPlayScreen';
 import { MainMenuScreen } from './components/screens/MainMenuScreen';
 import { ProfessionSelectScreen } from './components/screens/ProfessionSelectScreen';
 import { SettingsScreen } from './components/screens/SettingsScreen';
+import { preloadAllIllustrations } from './components/common/LifestyleIllustrations';
+import { preloadProfessionPortraits } from './components/common/ProfessionAvatar';
+import { scrollToTopInstant } from './utils/scroll';
 import { getT } from './data/i18n';
 import {
   buildCharacterSignatureOpportunityCard,
@@ -111,7 +114,6 @@ export default function App() {
 
   const [settings, setSettings] = useState<GameSettings>(() => loadSettings());
   const [game, setGame] = useState<GameState | null>(null);
-  const [toast, setToast] = useState<{ text: string; type: 'ok' | 'err' } | null>(null);
   const [turnSummaryModal, setTurnSummaryModal] = useState<TurnSummary | null>(null);
 
   const lang = settings.language;
@@ -125,13 +127,24 @@ export default function App() {
 
   // Reset scroll to top on top-level screen switch
   useEffect(() => {
-    window.scrollTo({ top: 0 });
+    scrollToTopInstant();
   }, [screen]);
 
   // Sync sound engine with user settings
   useEffect(() => {
     sound.setEnabled(settings.soundEnabled);
   }, [settings.soundEnabled]);
+
+  // Preload and decode all lightweight WebP portraits & clay illustrations once after boot
+  // so every screen switch and swipe renders instantaneously with zero lag.
+  useEffect(() => {
+    if (!bootLoaded) return;
+    const timer = window.setTimeout(() => {
+      preloadProfessionPortraits();
+      preloadAllIllustrations();
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, [bootLoaded]);
 
   // Restore saved game & active page/section from storage on startup
   useEffect(() => {
@@ -238,13 +251,6 @@ export default function App() {
     }
   }, [bootLoaded, screen, activeSection]);
 
-  // Auto-dismiss toast after 4.5s
-  useEffect(() => {
-    if (!toast) return;
-    const timer = window.setTimeout(() => setToast(null), 4500);
-    return () => window.clearTimeout(timer);
-  }, [toast]);
-
   const summary = useMemo(
     () => (game ? computeFinancialSummary(game) : null),
     [game]
@@ -259,7 +265,6 @@ export default function App() {
     (res: EngineActionResult, playSound: 'cash' | 'click' = 'cash') => {
       if (res.error) {
         sound.warning();
-        setToast({ text: res.error, type: 'err' });
         if (res.redirectTo) {
           setActiveSection(res.redirectTo);
         }
@@ -306,7 +311,6 @@ export default function App() {
     sound.click();
     setGame(null);
     setTurnSummaryModal(null);
-    setToast(null);
     setActiveSection('dashboard');
     await clearSavedGame();
     setScreen('PROFESSION_SELECT');
@@ -318,7 +322,6 @@ export default function App() {
     const fresh = createNewGame(professionId);
     setActiveSection('dashboard');
     setTurnSummaryModal(null);
-    setToast(null);
     commitState(fresh);
     setScreen('PLAYING');
   };
@@ -328,7 +331,6 @@ export default function App() {
     const res = advanceMonth(game, lang, Boolean(settings.ignoreEvents));
     if (res.error) {
       sound.warning();
-      setToast({ text: res.error, type: 'err' });
       if (res.redirectTo) {
         setActiveSection(res.redirectTo);
       }
@@ -346,22 +348,18 @@ export default function App() {
     }
 
     commitState(res.state);
-
-    if (res.state.lastTurnSummary) {
-      setTurnSummaryModal(res.state.lastTurnSummary);
-    }
+    scrollToTopInstant();
   };
 
   const handleResetGame = async () => {
     await clearSavedGame();
     setGame(null);
     setTurnSummaryModal(null);
-    setToast(null);
   };
 
   if (!bootLoaded) {
     return (
-      <div className="min-h-screen bg-[#191C24] flex items-center justify-center text-white/75 text-sm">
+      <div className="min-h-screen bg-[#293A37] flex items-center justify-center text-[#F5F1E8]/80 text-sm">
         {t.common.loadingDb}
       </div>
     );
@@ -492,8 +490,6 @@ export default function App() {
         summary={summary}
         settings={settings}
         activeSection={activeSection}
-        toast={toast}
-        onDismissToast={() => setToast(null)}
         onChangeSection={(sec) => {
           sound.click();
           setActiveSection(sec);
@@ -604,7 +600,7 @@ export default function App() {
         language={lang}
         onClose={() => {
           setTurnSummaryModal(null);
-          window.scrollTo({ top: 0 });
+          scrollToTopInstant();
         }}
         onGoToTax={() =>
           setActiveSection(

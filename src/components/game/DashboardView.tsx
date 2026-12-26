@@ -3,8 +3,8 @@ import {
   ArrowRight,
   Baby,
   Check,
+  Frown,
   Lock,
-  Meh,
   Plus,
   Scale,
   Smile,
@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { getT } from '../../data/i18n';
 import {
+  clampHappinessPurchaseGain,
   getEducationCoursesForProfession,
   getEducationCourseTitle,
   getEffectiveEducationCost,
@@ -28,6 +29,7 @@ import {
   getWeddingCost,
   INSURANCE_PLANS,
   LOTTERY_TICKETS,
+  MAX_HAPPINESS_PURCHASE_GAIN,
   PERSONAL_ASSETS,
 } from '../../data/lifestyle';
 import { formatCurrency } from '../../engine/prng';
@@ -84,7 +86,7 @@ const SectionHeader: React.FC<{
         </div>
       </div>
       {subtitle && (
-        <p className="text-sm sm:text-base text-white/85 leading-snug max-w-2xl">{subtitle}</p>
+        <p className="text-sm sm:text-base text-[#D4DFDA] leading-snug max-w-2xl">{subtitle}</p>
       )}
     </div>
   );
@@ -158,7 +160,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     kind: 'happiness',
     description: getHappinessCardDescription(item, lang),
     cost: getEffectiveHappinessCost(item, game),
-    happinessGain: item.happinessGain,
+    happinessGain: clampHappinessPurchaseGain(item.happinessGain),
   }));
 
   if (includeMarriageCard) {
@@ -167,7 +169,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       kind: 'marry',
       description: t.dashboard.marryCardDesc,
       cost: weddingCost,
-      happinessGain: 18,
+      happinessGain: MAX_HAPPINESS_PURCHASE_GAIN,
     };
     const insertIdx = Math.min(2, happinessDeckCards.length);
     happinessDeckCards.splice(insertIdx, 0, marryCard);
@@ -199,15 +201,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* CENTRAL FOCAL WARM CREAM CARD: 1) Monthly Expense -> 2) Sequential Happiness & Marriage Deck -> 3) End Month */}
       <section
         id="happiness-panel"
-        className="rounded-3xl bg-[#F6E7D7] p-5 sm:p-6 text-[#26201C] shadow-xl"
+        className="relative overflow-hidden rounded-2xl border border-[#C9C1B2] cf-task-card p-5 sm:p-6 pt-7 text-[#1F2A28] cf-card-shadow"
       >
-        <div className="relative h-7 w-full overflow-hidden rounded-full bg-white/90">
+        
+        <div className="relative h-7 w-full overflow-hidden rounded-full bg-[#E3DBD0] border border-[#BDB3A1]">
           <div
-            className="h-full rounded-full bg-[#B8B5EE] transition-all duration-300"
+            className="h-full bg-gradient-to-r from-[#2F6F5E] to-[#3D7364] transition-all duration-300"
             style={{ width: `${progressPct}%` }}
           />
-          <div className="absolute inset-0 flex items-center justify-center font-mono text-sm font-bold text-[#26201C]">
-            {completedSteps}/{totalCardSteps}
+          <div className="absolute inset-0 flex items-center justify-center font-mono text-xs sm:text-sm font-extrabold text-[#1F2A28]">
+            <span className="rounded-sm bg-[#EDE7DC]/95 px-2 py-0.5 text-[#1F2A28] shadow-xs">
+              {completedSteps}/{totalCardSteps}
+            </span>
           </div>
         </div>
 
@@ -215,20 +220,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           const insufficientForExpense = summary.cashAsset < summary.livingExpensesTotal;
           return (
             <div key="monthly-expense">
-              <h2 className="mt-6 font-display text-2xl font-bold text-[#26201C] text-left leading-snug">
+              <h2 className="mt-6 font-display text-2xl font-bold text-[#1F2A28] text-left leading-snug">
                 {t.dashboard.monthlyExpenseTitle}
               </h2>
 
-              <p className="mt-3 text-base leading-relaxed text-[#4A423C] text-left">
+              <p className="mt-3 text-base leading-relaxed text-[#4A5653] text-left">
                 {t.dashboard.monthlyExpenseDesc}
               </p>
 
-              <div className="mt-5 font-mono text-3xl sm:text-4xl font-extrabold tracking-tight text-[#26201C] text-center">
+              <div className="mt-5 font-mono text-3xl sm:text-4xl font-extrabold tracking-tight text-[#1F2A28] text-center">
                 {formatCurrency(summary.livingExpensesTotal)}
               </div>
 
               {insufficientForExpense && (
-                <div className="mt-4 rounded-2xl bg-[#FEE2E2] p-3.5 text-center space-y-2.5">
+                <div className="mt-4 rounded-2xl bg-[#F3E2DF] p-3.5 text-center space-y-2.5">
                   <div className="text-xs sm:text-sm font-bold text-[#991B1B]">
                     {lang === 'bn'
                       ? `পর্যাপ্ত নগদ নেই (হাতে আছে ${formatCurrency(summary.cashAsset)})। বিনিয়োগ তুলে নিন অথবা ঋণ নিন।`
@@ -238,14 +243,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onNavigate('investments')}
-                      className="rounded-xl bg-white hover:bg-white/90 px-3 py-1.5 text-xs font-bold text-[#26201C] shadow-sm transition-colors"
+                      className="rounded-xl bg-[#E3DBD0] hover:bg-[#E1D9CC] px-3 py-1.5 text-xs font-bold text-[#1F2A28] shadow-sm transition-colors"
                     >
                       {t.nav.investments}
                     </button>
                     <button
                       type="button"
                       onClick={() => onNavigate('take_loan')}
-                      className="rounded-xl bg-white hover:bg-white/90 px-3 py-1.5 text-xs font-bold text-[#26201C] shadow-sm transition-colors"
+                      className="rounded-xl bg-[#E3DBD0] hover:bg-[#E1D9CC] px-3 py-1.5 text-xs font-bold text-[#1F2A28] shadow-sm transition-colors"
                     >
                       {t.nav.takeLoan}
                     </button>
@@ -260,7 +265,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   if (!canProcessDeckTap()) return;
                   onPayMonthlyExpense();
                 }}
-                className="mt-6 w-full min-h-[54px] inline-flex items-center justify-center rounded-2xl bg-[#F7CA44] hover:bg-[#EBBF36] active:scale-[0.99] px-6 py-3.5 text-base sm:text-lg font-bold text-[#26201C] shadow-sm transition-all disabled:opacity-45 disabled:cursor-not-allowed"
+                className="mt-6 w-full min-h-[54px] inline-flex items-center justify-center rounded-xl bg-[#2F6F5E] hover:bg-[#255B4D] active:scale-[0.99] px-6 py-3.5 text-base sm:text-lg font-bold text-white shadow-[0_8px_22px_rgba(47,111,94,0.38)] transition-all disabled:opacity-45 disabled:cursor-not-allowed"
               >
                 {t.dashboard.payExpenseBtn}
               </button>
@@ -268,26 +273,26 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           );
         })() : nextHappinessCard ? (
           <div key={nextHappinessCard.cardId}>
-            <p className="mt-6 px-1 text-center text-lg sm:text-xl font-medium leading-relaxed text-[#26201C]">
+            <p className="mt-6 px-1 text-center text-lg sm:text-xl font-medium leading-relaxed text-[#1F2A28]">
               {nextHappinessCard.description}
             </p>
 
-            <div className="my-5 h-px w-full bg-[#26201C]/25" />
+            <div className="my-5 h-px w-full bg-[#CEC6B7]" />
 
-            <div className="font-mono text-3xl sm:text-4xl font-extrabold tracking-tight text-[#26201C] text-center">
+            <div className="font-mono text-3xl sm:text-4xl font-extrabold tracking-tight text-[#1F2A28] text-center">
               {formatCurrency(nextHappinessCard.cost)}
             </div>
 
             <div className="mt-5 grid grid-cols-2 gap-3.5">
               <div className="flex flex-col items-center gap-2">
-                <div className="inline-flex items-center gap-1.5 font-mono text-lg font-bold text-[#26201C]">
+                <div className="inline-flex items-center gap-1.5 font-mono text-lg font-bold text-[#1F2A28]">
                   <span>
                     {nextHappinessCard.happinessGain > 0
                       ? `-${nextHappinessCard.happinessGain}`
                       : '0'}
                   </span>
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#F06E6E] text-white">
-                    <Meh className="h-4 w-4" />
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#9F4B43] text-[#F5F1E8]">
+                    <Frown className="h-4 w-4" />
                   </span>
                 </div>
                 <button
@@ -297,16 +302,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     onIgnoreHappinessCard(nextHappinessCard.cardId);
                   }}
                   aria-label={t.dashboard.ignoreHappinessAria}
-                  className="w-full min-h-[54px] inline-flex items-center justify-center rounded-2xl bg-[#F7CA44] hover:bg-[#EBBF36] active:scale-[0.99] text-[#26201C] shadow-sm transition-all"
+                  className="w-full min-h-[54px] inline-flex items-center justify-center rounded-xl border border-[#DBB8B2] bg-[#F3E2DF] hover:bg-[#EED6D2] active:scale-[0.99] text-[#8E322B] shadow-sm transition-all"
                 >
                   <X className="h-7 w-7 stroke-[2.5]" />
                 </button>
               </div>
 
               <div className="flex flex-col items-center gap-2">
-                <div className="inline-flex items-center gap-1.5 font-mono text-lg font-bold text-[#26201C]">
+                <div className="inline-flex items-center gap-1.5 font-mono text-lg font-bold text-[#1F2A28]">
                   <span>+{nextHappinessCard.happinessGain}</span>
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#169C5E] text-white">
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#2F6F5E] text-[#F5F1E8]">
                     <Smile className="h-4 w-4" />
                   </span>
                 </div>
@@ -322,7 +327,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     }
                   }}
                   aria-label={t.dashboard.buyHappinessAria}
-                  className="w-full min-h-[54px] inline-flex items-center justify-center rounded-2xl bg-[#F7CA44] hover:bg-[#EBBF36] active:scale-[0.99] text-[#26201C] shadow-sm transition-all disabled:opacity-45 disabled:cursor-not-allowed"
+                  className="w-full min-h-[54px] inline-flex items-center justify-center rounded-xl bg-[#2F6F5E] hover:bg-[#255B4D] active:scale-[0.99] text-[#F5F1E8] shadow-[0_8px_20px_rgba(37,91,77,0.3)] transition-all disabled:opacity-45 disabled:cursor-not-allowed"
                 >
                   <Plus className="h-7 w-7 stroke-[2.75]" />
                 </button>
@@ -331,18 +336,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         ) : (
           <div key="turn-end">
-            <h2 className="mt-6 font-display text-2xl font-bold text-[#26201C] text-left leading-snug">
+            <h2 className="mt-6 font-display text-2xl font-bold text-[#1F2A28] text-left leading-snug">
               {t.dashboard.turnCardTitle}
             </h2>
 
-            <p className="mt-3 text-base leading-relaxed text-[#4A423C] text-left">
+            <p className="mt-3 text-base leading-relaxed text-[#4A5653] text-left">
               {t.dashboard.turnCardDesc}
             </p>
 
             <button
               type="button"
               onClick={onNextMonth}
-              className="mt-6 w-full min-h-[54px] inline-flex items-center justify-center rounded-2xl bg-[#F7CA44] hover:bg-[#EBBF36] active:scale-[0.99] px-6 py-3.5 text-base sm:text-lg font-bold text-[#26201C] shadow-sm transition-all"
+              className="mt-6 w-full min-h-[54px] inline-flex items-center justify-center rounded-xl bg-[#2F6F5E] hover:bg-[#255B4D] active:scale-[0.99] px-6 py-3.5 text-base sm:text-lg font-bold text-white shadow-sm transition-all"
             >
               {t.dashboard.turnCardBtn}
             </button>
@@ -354,13 +359,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {(childrenCount > 0 || (game.inflationRate ?? 0) > 0) && (
         <div className="flex flex-wrap items-center gap-2 px-0.5">
           {childrenCount > 0 && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 text-xs font-semibold text-white/90">
-              <Baby className="h-3.5 w-3.5 text-[#60A5FA]" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 border border-white/25 px-3 py-1 text-xs font-bold text-white">
+              <Baby className="h-3.5 w-3.5 text-[#8CC7B0]" />
               {t.dashboard.childrenLabel}: {childrenCount}
             </span>
           )}
           {(game.inflationRate ?? 0) > 0 && (
-            <span className="rounded-full bg-[#DC2626]/85 px-3 py-1 font-mono text-xs font-bold text-white">
+            <span className="rounded-full bg-[#2F6F5E]/85 px-3 py-1 font-mono text-xs font-bold text-white">
               {t.dashboard.inflationTag} +{game.inflationRate}%
             </span>
           )}
@@ -369,19 +374,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
       {/* YEAR-END ZAKAT & INCOME TAX DUE REMINDER */}
       {(summary.zakatDueEffective > 0 || summary.incomeTaxDueEffective > 0) && (
-        <section className="rounded-3xl bg-[#F6E7D7] p-5 text-[#26201C] shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 ring-2 ring-[#F7CA44]/75">
+        <section className="rounded-2xl border border-[#C9C1B2] bg-[#EDE7DC] shadow-[0_12px_28px_rgba(18,28,26,0.26)] p-5 text-[#1F2A28] shadow-[0_14px_30px_rgba(18,28,26,0.28)] flex flex-col sm:flex-row sm:items-center justify-between gap-4 ring-2 ring-[#2F6F5E]/75">
           <div className="flex items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#169C5E]/15 text-[#169C5E]">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#16A34A]/15 text-[#16A34A]">
               <Scale className="h-5 w-5" />
             </div>
             <div className="space-y-1">
-              <div className="font-display text-lg font-bold text-[#26201C]">
+              <div className="font-display text-lg font-bold text-[#1F2A28]">
                 {t.dashboard.zakatTaxReminderTitle}
               </div>
-              <p className="text-sm text-[#4A423C] leading-snug">{t.dashboard.zakatTaxReminderDesc}</p>
+              <p className="text-sm text-[#4A5653] leading-snug">{t.dashboard.zakatTaxReminderDesc}</p>
               <div className="flex flex-wrap items-center gap-3 pt-0.5 font-mono text-sm font-bold tabular-nums">
                 {summary.zakatDueEffective > 0 && (
-                  <span className="text-[#169C5E]">
+                  <span className="text-[#16A34A]">
                     {t.turnSummary.yearEndZakatAssessed}: {formatCurrency(summary.zakatDueEffective)}
                   </span>
                 )}
@@ -404,7 +409,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   : 'tax'
               )
             }
-            className="min-h-[48px] shrink-0 inline-flex items-center justify-center gap-2 rounded-2xl bg-[#F7CA44] hover:bg-[#EBBF36] px-5 py-2.5 text-sm sm:text-base font-bold text-[#26201C] shadow-sm transition-colors"
+            className="min-h-[48px] shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-[#2F6F5E] hover:bg-[#255B4D] px-5 py-2.5 text-sm sm:text-base font-bold text-white shadow-sm transition-colors"
           >
             <span>{t.dashboard.openZakatTaxBtn}</span>
             <ArrowRight className="h-4 w-4" />
@@ -419,7 +424,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           subtitle={t.dashboard.educationSubtitle}
           rightSlot={
             educatedThisYear ? (
-              <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-[#F7CA44]">
+              <span className="rounded-xl bg-[#2F6F5E] px-3 py-1 text-xs font-bold text-white">
                 {t.dashboard.educationYearDone}
               </span>
             ) : undefined
@@ -445,23 +450,23 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             return (
               <div
                 key={course.id}
-                className={`snap-start shrink-0 w-[204px] sm:w-[228px] rounded-[24px] p-4 sm:p-5 text-center text-[#26201C] shadow-xl flex flex-col items-center justify-between transition-opacity ${
+                className={`snap-start shrink-0 w-[204px] sm:w-[228px] rounded-[24px] p-4 sm:p-5 text-center text-[#1F2A28] shadow-[0_14px_30px_rgba(18,28,26,0.28)] flex flex-col items-center justify-between transition-opacity ${
                   completed
-                    ? 'bg-[#FFFDF7] ring-2 ring-[#169C5E]/50'
+                    ? 'bg-[#E4EFE9] ring-2 ring-[#2E7D5B]/55'
                     : lockedBySequence
-                      ? 'bg-[#E5DFD6] opacity-60'
+                      ? 'bg-[#E3DBD0] opacity-60'
                       : canTake
-                        ? 'bg-[#F7F3EE]'
-                        : 'bg-[#EAE5DD] opacity-65'
+                        ? 'bg-[#E3DBD0]'
+                        : 'bg-[#E3DBD0] opacity-65'
                 }`}
               >
                 <div>
-                  <div className="font-display text-base sm:text-lg font-bold text-[#26201C] leading-snug">
+                  <div className="font-display text-base sm:text-lg font-bold text-[#1F2A28] leading-snug">
                     {title}
                   </div>
                   <div
                     className={`text-sm font-semibold mt-0.5 ${
-                      completed ? 'text-[#169C5E]' : 'text-[#5E544C]'
+                      completed ? 'text-[#16A34A]' : 'text-[#535F5B]'
                     }`}
                   >
                     {completed && typeof earnedBoost === 'number'
@@ -475,13 +480,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 </div>
 
                 <div className="w-full space-y-2.5">
-                  <div className="font-mono text-xl font-bold text-[#26201C] tabular-nums">
+                  <div className="font-mono text-xl font-bold text-[#1F2A28] tabular-nums">
                     {formatCurrency(cost)}
                   </div>
 
                   {completed ? (
-                    <div className="mx-auto inline-flex items-center gap-1.5 rounded-full bg-[#DCFCE7] px-3.5 py-1.5 text-sm font-bold text-[#14532D]">
-                      <Check className="h-4 w-4 text-[#169C5E] stroke-[3]" />
+                    <div className="mx-auto inline-flex items-center gap-1.5 rounded-full bg-[#DCEBE3] px-3.5 py-1.5 text-sm font-bold text-[#15803D]">
+                      <Check className="h-4 w-4 text-[#16A34A] stroke-[3]" />
                       <span>{t.dashboard.educationCompleted}</span>
                     </div>
                   ) : lockedBySequence ? (
@@ -489,11 +494,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       <div
                         aria-disabled="true"
                         title={`${t.dashboard.educationLockedPrevPrefix} ${prereqTitle}`}
-                        className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#D3C7B8] text-[#5E544C] cursor-not-allowed"
+                        className="mx-auto flex h-11 w-11 items-center justify-center rounded-sm bg-[#E3DBD0] text-[#5C6864] cursor-not-allowed"
                       >
                         <Lock className="h-5 w-5 stroke-[2.25]" />
                       </div>
-                      <div className="text-xs font-semibold text-[#5E544C] leading-tight line-clamp-2">
+                      <div className="text-xs font-semibold text-[#535F5B] leading-tight line-clamp-2">
                         {t.dashboard.educationLockedPrevPrefix} {prereqTitle}
                       </div>
                     </div>
@@ -502,7 +507,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       type="button"
                       disabled={!canTake}
                       onClick={() => onCompleteEducation(course.id)}
-                      className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#F7CA44] hover:bg-[#EBBF36] active:scale-95 text-[#26201C] shadow-sm transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-[#2F6F5E] hover:bg-[#255B4D] active:scale-95 text-white shadow-sm transition-all disabled:opacity-35 disabled:cursor-not-allowed"
                       aria-label={title}
                     >
                       <Plus className="h-6 w-6 stroke-[2.75]" />
@@ -530,19 +535,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             return (
               <div
                 key={plan.id}
-                className={`snap-start shrink-0 w-[200px] sm:w-[224px] rounded-[24px] p-4 sm:p-5 text-center text-[#26201C] shadow-xl flex flex-col items-center justify-between transition-opacity ${
+                className={`snap-start shrink-0 w-[200px] sm:w-[224px] rounded-[24px] p-4 sm:p-5 text-center text-[#1F2A28] shadow-[0_14px_30px_rgba(18,28,26,0.28)] flex flex-col items-center justify-between transition-opacity ${
                   active
-                    ? 'bg-[#FFF9E6] ring-2 ring-[#F7CA44]'
+                    ? 'bg-[#E3DBD0] ring-2 ring-[#2F6F5E]'
                     : cantAffordEnroll
-                      ? 'bg-[#EAE5DD] opacity-65'
-                      : 'bg-[#F7F3EE]'
+                      ? 'bg-[#E3DBD0] opacity-65'
+                      : 'bg-[#E3DBD0]'
                 }`}
               >
                 <div>
-                  <div className="font-display text-lg sm:text-xl font-bold text-[#26201C]">
+                  <div className="font-display text-lg sm:text-xl font-bold text-[#1F2A28]">
                     {getInsurancePlanName(plan, lang)}
                   </div>
-                  <div className="text-sm font-semibold text-[#5E544C] mt-0.5">
+                  <div className="text-sm font-semibold text-[#535F5B] mt-0.5">
                     {active ? t.dashboard.insuranceActive : t.common.perMonth}
                   </div>
                 </div>
@@ -553,21 +558,21 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
                 <div className="w-full space-y-2.5">
                   <div>
-                    <div className="font-mono text-xl font-bold text-[#26201C] tabular-nums">
+                    <div className="font-mono text-xl font-bold text-[#1F2A28] tabular-nums">
                       {formatCurrency(premium)}
                     </div>
-                    <div className="text-sm font-medium text-[#5E544C]">{t.common.perMonth}</div>
+                    <div className="text-sm font-medium text-[#535F5B]">{t.common.perMonth}</div>
                   </div>
 
                   {active ? (
                     <button
                       type="button"
                       onClick={() => onToggleInsurance(plan.id)}
-                      className="mx-auto flex items-center justify-center gap-2 rounded-full bg-[#F7CA44] px-3.5 py-2 text-sm font-bold text-[#26201C] shadow-sm"
+                      className="mx-auto flex items-center justify-center gap-2 rounded-xl bg-[#2F6F5E] hover:bg-[#255B4D] px-3.5 py-2 text-sm font-extrabold text-white shadow-sm transition-colors"
                       aria-label={getInsurancePlanName(plan, lang)}
                     >
-                      <span className="h-4 w-4 rounded-full bg-white flex items-center justify-center">
-                        <Check className="h-3 w-3 text-[#169C5E] stroke-[3]" />
+                      <span className="h-4 w-4 rounded-full bg-[#E3DBD0] flex items-center justify-center">
+                        <Check className="h-3 w-3 text-[#16A34A] stroke-[3]" />
                       </span>
                       <span>{t.dashboard.insuranceActive}</span>
                     </button>
@@ -576,7 +581,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       type="button"
                       disabled={cantAffordEnroll}
                       onClick={() => onToggleInsurance(plan.id)}
-                      className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#F7CA44] hover:bg-[#EBBF36] active:scale-95 text-[#26201C] shadow-sm transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-[#2F6F5E] hover:bg-[#255B4D] active:scale-95 text-white shadow-sm transition-all disabled:opacity-35 disabled:cursor-not-allowed"
                       aria-label={getInsurancePlanName(plan, lang)}
                     >
                       <Plus className="h-6 w-6 stroke-[2.75]" />
@@ -597,19 +602,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             return (
               <div
                 key={`ins_${ownedAsset.id}`}
-                className={`snap-start shrink-0 w-[200px] sm:w-[224px] rounded-[24px] p-4 sm:p-5 text-center text-[#26201C] shadow-xl flex flex-col items-center justify-between transition-opacity ${
+                className={`snap-start shrink-0 w-[200px] sm:w-[224px] rounded-[24px] p-4 sm:p-5 text-center text-[#1F2A28] shadow-[0_14px_30px_rgba(18,28,26,0.28)] flex flex-col items-center justify-between transition-opacity ${
                   active
-                    ? 'bg-[#FFF9E6] ring-2 ring-[#F7CA44]'
+                    ? 'bg-[#E3DBD0] ring-2 ring-[#2F6F5E]'
                     : cantAffordEnroll
-                      ? 'bg-[#EAE5DD] opacity-65'
-                      : 'bg-[#F7F3EE]'
+                      ? 'bg-[#E3DBD0] opacity-65'
+                      : 'bg-[#E3DBD0]'
                 }`}
               >
                 <div>
-                  <div className="font-display text-lg sm:text-xl font-bold text-[#26201C]">
+                  <div className="font-display text-lg sm:text-xl font-bold text-[#1F2A28]">
                     {assetName}
                   </div>
-                  <div className="text-sm font-semibold text-[#5E544C] mt-0.5">
+                  <div className="text-sm font-semibold text-[#535F5B] mt-0.5">
                     {active ? t.dashboard.insuranceActive : t.common.perMonth}
                   </div>
                 </div>
@@ -620,21 +625,21 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
                 <div className="w-full space-y-2.5">
                   <div>
-                    <div className="font-mono text-xl font-bold text-[#26201C] tabular-nums">
+                    <div className="font-mono text-xl font-bold text-[#1F2A28] tabular-nums">
                       {formatCurrency(premium)}
                     </div>
-                    <div className="text-sm font-medium text-[#5E544C]">{t.common.perMonth}</div>
+                    <div className="text-sm font-medium text-[#535F5B]">{t.common.perMonth}</div>
                   </div>
 
                   {active ? (
                     <button
                       type="button"
                       onClick={() => onTogglePersonalAssetInsurance(ownedAsset.id)}
-                      className="mx-auto flex items-center justify-center gap-2 rounded-full bg-[#F7CA44] px-3.5 py-2 text-sm font-bold text-[#26201C] shadow-sm"
+                      className="mx-auto flex items-center justify-center gap-2 rounded-xl bg-[#2F6F5E] hover:bg-[#255B4D] px-3.5 py-2 text-sm font-extrabold text-white shadow-sm transition-colors"
                       aria-label={assetName}
                     >
-                      <span className="h-4 w-4 rounded-full bg-white flex items-center justify-center">
-                        <Check className="h-3 w-3 text-[#169C5E] stroke-[3]" />
+                      <span className="h-4 w-4 rounded-full bg-[#E3DBD0] flex items-center justify-center">
+                        <Check className="h-3 w-3 text-[#16A34A] stroke-[3]" />
                       </span>
                       <span>{t.dashboard.insuranceActive}</span>
                     </button>
@@ -643,7 +648,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       type="button"
                       disabled={cantAffordEnroll}
                       onClick={() => onTogglePersonalAssetInsurance(ownedAsset.id)}
-                      className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#F7CA44] hover:bg-[#EBBF36] active:scale-95 text-[#26201C] shadow-sm transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-[#2F6F5E] hover:bg-[#255B4D] active:scale-95 text-white shadow-sm transition-all disabled:opacity-35 disabled:cursor-not-allowed"
                       aria-label={assetName}
                     >
                       <Plus className="h-6 w-6 stroke-[2.75]" />
@@ -673,19 +678,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             return (
               <div
                 key={item.id}
-                className={`snap-start shrink-0 w-[204px] sm:w-[228px] rounded-[24px] p-4 sm:p-5 text-center text-[#26201C] shadow-xl flex flex-col items-center justify-between transition-opacity ${
+                className={`snap-start shrink-0 w-[204px] sm:w-[228px] rounded-[24px] p-4 sm:p-5 text-center text-[#1F2A28] shadow-[0_14px_30px_rgba(18,28,26,0.28)] flex flex-col items-center justify-between transition-opacity ${
                   owned
-                    ? 'bg-[#FFFDF7] ring-2 ring-[#169C5E]/50'
+                    ? 'bg-[#E4EFE9] ring-2 ring-[#2E7D5B]/55'
                     : affordable
-                      ? 'bg-[#F7F3EE]'
-                      : 'bg-[#F3E9C9] opacity-80'
+                      ? 'bg-[#E3DBD0]'
+                      : 'bg-[#E3DBD0] opacity-80'
                 }`}
               >
                 <div>
-                  <div className="font-display text-lg font-bold text-[#26201C]">
+                  <div className="font-display text-lg font-bold text-[#1F2A28]">
                     {name}
                   </div>
-                  <div className="text-sm font-semibold text-[#5E544C] mt-0.5">
+                  <div className="text-sm font-semibold text-[#535F5B] mt-0.5">
                     {owned
                       ? t.dashboard.ownedBadge
                       : `+${item.buyHappinessBonus} ${t.happinessLabel}`}
@@ -698,18 +703,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
                 {owned ? (
                   <div className="w-full space-y-2.5">
-                    <div className="font-mono text-xl font-bold text-[#26201C] tabular-nums">
+                    <div className="font-mono text-xl font-bold text-[#1F2A28] tabular-nums">
                       {formatCurrency(owned.purchasePrice)}
                     </div>
-                    <div className="mx-auto inline-flex items-center gap-1.5 rounded-full bg-[#DCFCE7] px-3.5 py-1.5 text-sm font-bold text-[#14532D]">
-                      <Check className="h-4 w-4 text-[#169C5E] stroke-[3]" />
+                    <div className="mx-auto inline-flex items-center gap-1.5 rounded-full bg-[#DCEBE3] px-3.5 py-1.5 text-sm font-bold text-[#15803D]">
+                      <Check className="h-4 w-4 text-[#16A34A] stroke-[3]" />
                       <span>{t.dashboard.ownedBadge}</span>
                     </div>
                   </div>
                 ) : (
                   <div className="w-full space-y-2.5">
                     <div>
-                      <div className="font-mono text-xl font-bold text-[#26201C] tabular-nums">
+                      <div className="font-mono text-xl font-bold text-[#1F2A28] tabular-nums">
                         {formatCurrency(price)}
                       </div>
                       <div className="text-sm font-mono font-semibold text-[#B91C1C]">
@@ -721,7 +726,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       type="button"
                       disabled={!affordable}
                       onClick={() => onBuyPersonalAsset(item.id)}
-                      className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#F7CA44] hover:bg-[#EBBF36] active:scale-95 text-[#26201C] shadow-sm transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-[#2F6F5E] hover:bg-[#255B4D] active:scale-95 text-white shadow-sm transition-all disabled:opacity-35 disabled:cursor-not-allowed"
                       aria-label={name}
                     >
                       <Plus className="h-6 w-6 stroke-[2.75]" />
@@ -741,7 +746,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           subtitle={t.dashboard.lotterySubtitle}
           rightSlot={
             (game.pendingLotteryTickets ?? []).length > 0 ? (
-              <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-[#F7CA44]">
+              <span className="rounded-xl bg-[#2F6F5E] px-3 py-1 text-xs font-bold text-white">
                 {lang === 'bn'
                   ? `${(game.pendingLotteryTickets ?? []).length}টি টিকিট সারসংক্ষেপে`
                   : `${(game.pendingLotteryTickets ?? []).length} in summary`}
@@ -758,19 +763,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             return (
               <div
                 key={ticket.id}
-                className={`snap-start shrink-0 w-[204px] sm:w-[228px] rounded-[24px] p-4 sm:p-5 text-center text-[#26201C] shadow-xl flex flex-col items-center justify-between transition-opacity ${
+                className={`snap-start shrink-0 w-[204px] sm:w-[228px] rounded-[24px] p-4 sm:p-5 text-center text-[#1F2A28] shadow-[0_14px_30px_rgba(18,28,26,0.28)] flex flex-col items-center justify-between transition-opacity ${
                   alreadyPlayed
-                    ? 'bg-[#E9E1D6]'
+                    ? 'bg-[#E3DBD0]'
                     : affordable
-                      ? 'bg-[#F7F3EE]'
-                      : 'bg-[#EAE5DD] opacity-65'
+                      ? 'bg-[#E3DBD0]'
+                      : 'bg-[#E3DBD0] opacity-65'
                 }`}
               >
                 <div>
-                  <div className="font-display text-base sm:text-lg font-bold text-[#26201C] leading-snug">
+                  <div className="font-display text-base sm:text-lg font-bold text-[#1F2A28] leading-snug">
                     {title}
                   </div>
-                  <div className="text-sm font-mono font-bold text-[#169C5E] mt-1">
+                  <div className="text-sm font-mono font-bold text-[#16A34A] mt-1">
                     +{formatCurrency(ticket.jackpotMax)}
                   </div>
                 </div>
@@ -780,12 +785,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 </div>
 
                 <div className="w-full space-y-2">
-                  <div className="font-mono text-xl font-bold text-[#26201C] tabular-nums">
+                  <div className="font-mono text-xl font-bold text-[#1F2A28] tabular-nums">
                     {formatCurrency(ticket.cost)}
                   </div>
 
                   {alreadyPlayed ? (
-                    <div className="mx-auto inline-flex items-center gap-1 rounded-full bg-[#D6C7B5] px-3.5 py-1.5 text-sm font-bold text-[#4A4038]">
+                    <div className="mx-auto inline-flex items-center gap-1 rounded-full bg-[#E3DBD0] px-3.5 py-1.5 text-sm font-bold text-[#4A5653]">
                       <Check className="h-4 w-4" />
                       <span>{t.dashboard.lotteryPlayedBadge}</span>
                     </div>
@@ -794,7 +799,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       type="button"
                       disabled={!affordable}
                       onClick={() => onPlayLottery(ticket.id)}
-                      className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#F7CA44] hover:bg-[#EBBF36] active:scale-95 text-[#26201C] shadow-sm transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-[#2F6F5E] hover:bg-[#255B4D] active:scale-95 text-white shadow-sm transition-all disabled:opacity-35 disabled:cursor-not-allowed"
                       aria-label={title}
                     >
                       <Plus className="h-6 w-6 stroke-[2.75]" />

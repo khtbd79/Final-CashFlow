@@ -90,20 +90,20 @@ export const LoansView: React.FC<LoansViewProps> = ({
 
       {/* Credit Capacity Strip */}
       <section className={`grid gap-3 ${isApplyMode ? 'grid-cols-2 lg:grid-cols-4' : 'grid-cols-2'}`}>
-        <div className="rounded-2xl bg-[#F6E7D7] p-3.5 sm:p-4 text-[#26201C] shadow min-w-0">
-          <div className="text-xs sm:text-sm font-medium text-[#5E544C] truncate">
+        <div className="rounded-2xl bg-[#EDE7DC] p-3.5 sm:p-4 text-[#1F2A28] shadow min-w-0">
+          <div className="text-xs sm:text-sm font-medium text-[#535F5B] truncate">
             {t.loans.totalDebt}
           </div>
           <div className="mt-1 font-mono text-base sm:text-xl font-bold text-[#DC2626] tabular-nums whitespace-nowrap">
             {formatCurrency(summary.totalLiabilities)}
           </div>
-          <div className="mt-1 text-xs sm:text-sm text-[#5E544C] truncate">
+          <div className="mt-1 text-xs sm:text-sm text-[#535F5B] truncate">
             {activeFacilityLabel}
           </div>
         </div>
 
-        <div className="rounded-2xl bg-[#F6E7D7] p-3.5 sm:p-4 text-[#26201C] shadow min-w-0">
-          <div className="text-xs sm:text-sm font-medium text-[#5E544C] truncate">
+        <div className="rounded-2xl bg-[#EDE7DC] p-3.5 sm:p-4 text-[#1F2A28] shadow min-w-0">
+          <div className="text-xs sm:text-sm font-medium text-[#535F5B] truncate">
             {t.loans.monthlyPayments}
           </div>
           <div className="mt-1 font-mono text-base sm:text-xl font-bold text-[#DC2626] tabular-nums whitespace-nowrap">
@@ -114,20 +114,20 @@ export const LoansView: React.FC<LoansViewProps> = ({
 
         {isApplyMode && (
           <>
-            <div className="rounded-2xl bg-[#F6E7D7] p-3.5 sm:p-4 text-[#26201C] shadow min-w-0">
-              <div className="text-xs sm:text-sm font-medium text-[#5E544C] truncate">
+            <div className="rounded-2xl bg-[#EDE7DC] p-3.5 sm:p-4 text-[#1F2A28] shadow min-w-0">
+              <div className="text-xs sm:text-sm font-medium text-[#535F5B] truncate">
                 {t.loans.creditEligibility}
               </div>
-              <div className="mt-1 font-mono text-base sm:text-xl font-bold text-[#26201C] tabular-nums whitespace-nowrap">
+              <div className="mt-1 font-mono text-base sm:text-xl font-bold text-[#1F2A28] tabular-nums whitespace-nowrap">
                 {formatCurrency(summary.maxLoanEligibility)}
               </div>
             </div>
 
-            <div className="rounded-2xl bg-[#F6E7D7] p-3.5 sm:p-4 text-[#26201C] shadow min-w-0">
-              <div className="text-xs sm:text-sm font-medium text-[#5E544C] truncate">
+            <div className="rounded-2xl bg-[#EDE7DC] p-3.5 sm:p-4 text-[#1F2A28] shadow min-w-0">
+              <div className="text-xs sm:text-sm font-medium text-[#535F5B] truncate">
                 {t.loans.borrowingCapacity}
               </div>
-              <div className="mt-1 font-mono text-base sm:text-xl font-bold text-[#169C5E] tabular-nums whitespace-nowrap">
+              <div className="mt-1 font-mono text-base sm:text-xl font-bold text-[#16A34A] tabular-nums whitespace-nowrap">
                 {formatCurrency(summary.remainingBorrowingCapacity)}
               </div>
             </div>
@@ -136,18 +136,18 @@ export const LoansView: React.FC<LoansViewProps> = ({
       </section>
 
       {!isApplyMode ? (
-        <section className="rounded-3xl bg-[#F6E7D7] p-5 sm:p-6 text-[#26201C] shadow-lg">
-          <h3 className="font-display text-lg font-bold border-b border-[#E2CEB9] pb-3">
+        <section className="rounded-2xl border border-[#C9C1B2] bg-[#EDE7DC] shadow-[0_12px_28px_rgba(18,28,26,0.26)] p-5 sm:p-6 text-[#1F2A28] shadow-[0_10px_24px_rgba(18,28,26,0.24)]">
+          <h3 className="font-display text-lg font-bold border-b border-[#C9C1B2] pb-3">
             {t.loans.activeLoansTitle}
           </h3>
 
           {game.loans.length === 0 ? (
             <div className="py-10 text-center space-y-2">
-              <ShieldCheck className="h-8 w-8 text-[#169C5E] mx-auto" />
+              <ShieldCheck className="h-8 w-8 text-[#16A34A] mx-auto" />
               <div className="text-sm font-bold">{t.loans.debtFreeTitle}</div>
             </div>
           ) : (
-            <div className="mt-4 divide-y divide-[#E2CEB9]">
+            <div className="mt-4 divide-y divide-[#D3CAB9]">
               {game.loans.map((loan) => {
                 const customPay =
                   repayInputs[loan.id] ?? String(Math.min(1000, Math.ceil(loan.remainingBalance)));
@@ -157,7 +157,7 @@ export const LoansView: React.FC<LoansViewProps> = ({
                   <div key={loan.id} className="py-4 first:pt-1 last:pb-1 space-y-3">
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <div className="text-sm font-semibold text-[#665B53]">
+                        <div className="text-sm font-semibold text-[#535F5B]">
                           {catLabel} · {(loan.annualInterestRate * 100).toFixed(1)}% {t.common.apr} ·{' '}
                           {loan.remainingMonths} {t.loans.moLeftSuffix}
                         </div>
@@ -167,7 +167,7 @@ export const LoansView: React.FC<LoansViewProps> = ({
                         <div className="font-mono text-base sm:text-lg font-bold text-[#DC2626] tabular-nums whitespace-nowrap">
                           {formatCurrency(loan.remainingBalance)}
                         </div>
-                        <div className="font-mono text-xs sm:text-sm text-[#665B53] tabular-nums whitespace-nowrap">
+                        <div className="font-mono text-xs sm:text-sm text-[#535F5B] tabular-nums whitespace-nowrap">
                           {formatCurrency(loan.monthlyPayment)}
                           {t.common.perMonth}
                         </div>
@@ -183,7 +183,7 @@ export const LoansView: React.FC<LoansViewProps> = ({
                         onChange={(e) =>
                           setRepayInputs({ ...repayInputs, [loan.id]: e.target.value })
                         }
-                        className="w-28 min-h-[42px] rounded-xl border border-[#DFC9B4] bg-white px-3 font-mono text-sm font-bold text-[#26201C] focus:outline-none"
+                        className="w-28 min-h-[42px] rounded-xl border border-[#C9C1B2] bg-[#E3DBD0] px-3 font-mono text-sm font-bold text-[#1F2A28] focus:outline-none"
                       />
                       <button
                         type="button"
@@ -193,7 +193,7 @@ export const LoansView: React.FC<LoansViewProps> = ({
                             summary.cashAsset
                         }
                         onClick={() => onRepayLoan(loan.id, Number(customPay) || 0)}
-                        className="min-h-[42px] rounded-xl bg-white hover:bg-white/80 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white px-3.5 text-sm font-bold text-[#26201C] transition-colors"
+                        className="min-h-[42px] rounded-xl border border-[#C9C1B2] bg-[#E3DBD0] hover:bg-[#E1D9CC] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#E3DBD0] px-3.5 text-sm font-bold text-[#1F2A28] transition-colors"
                       >
                         {t.loans.repayCustom}
                       </button>
@@ -201,7 +201,7 @@ export const LoansView: React.FC<LoansViewProps> = ({
                         type="button"
                         onClick={() => onRepayLoan(loan.id, loan.remainingBalance)}
                         disabled={summary.cashAsset < loan.remainingBalance}
-                        className="min-h-[42px] rounded-xl bg-[#F7CA44] hover:bg-[#EBBF36] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#F7CA44] px-3.5 text-sm font-bold text-[#26201C] transition-colors"
+                        className="min-h-[42px] rounded-xl bg-[#2F6F5E] hover:bg-[#255B4D] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#2F6F5E] px-3.5 text-sm font-bold text-white transition-colors"
                       >
                         {t.loans.payOffFull} ({formatCurrency(loan.remainingBalance)})
                       </button>
@@ -214,15 +214,15 @@ export const LoansView: React.FC<LoansViewProps> = ({
         </section>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <section className="lg:col-span-5 rounded-3xl bg-[#F6E7D7] p-5 sm:p-6 text-[#26201C] space-y-4 shadow-lg">
-            <div className="flex items-center gap-2.5 border-b border-[#E2CEB9] pb-3">
+          <section className="lg:col-span-5 rounded-2xl border border-[#C9C1B2] bg-[#EDE7DC] shadow-[0_12px_28px_rgba(18,28,26,0.26)] p-5 sm:p-6 text-[#1F2A28] space-y-4 shadow-[0_10px_24px_rgba(18,28,26,0.24)]">
+            <div className="flex items-center gap-2.5 border-b border-[#C9C1B2] pb-3">
               <CreditCard className="h-5 w-5 text-[#686CA8]" />
               <h3 className="font-display text-lg font-bold">{t.loans.applyLoanTitle}</h3>
             </div>
 
           <div className="space-y-3">
             <div>
-              <label className="block text-sm font-medium text-[#5E544C] mb-1">
+              <label className="block text-sm font-medium text-[#535F5B] mb-1">
                 {t.loans.loanProduct}
               </label>
               <select
@@ -235,7 +235,7 @@ export const LoansView: React.FC<LoansViewProps> = ({
                     setTermMonths(next.terms[0]);
                   }
                 }}
-                className="w-full min-h-[44px] rounded-xl border border-[#DFC9B4] bg-white px-3 text-sm font-semibold text-[#26201C] focus:outline-none"
+                className="w-full min-h-[44px] rounded-xl border border-[#C9C1B2] bg-[#E3DBD0] px-3 text-sm font-semibold text-[#1F2A28] focus:outline-none"
               >
                 {LOAN_PRODUCTS.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -246,7 +246,7 @@ export const LoansView: React.FC<LoansViewProps> = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#5E544C] mb-1">
+              <label className="block text-sm font-medium text-[#535F5B] mb-1">
                 {t.loans.principalAmount} ({t.loans.maxPrefix}{' '}
                 {formatCurrency(summary.remainingBorrowingCapacity)})
               </label>
@@ -256,12 +256,12 @@ export const LoansView: React.FC<LoansViewProps> = ({
                 step={500}
                 value={loanAmount}
                 onChange={(e) => setLoanAmount(e.target.value)}
-                className="w-full min-h-[44px] rounded-xl border border-[#DFC9B4] bg-white px-3 font-mono text-sm font-bold text-[#26201C] focus:outline-none"
+                className="w-full min-h-[44px] rounded-xl border border-[#C9C1B2] bg-[#E3DBD0] px-3 font-mono text-sm font-bold text-[#1F2A28] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#5E544C] mb-1">
+              <label className="block text-sm font-medium text-[#535F5B] mb-1">
                 {t.loans.repaymentPeriod}
               </label>
               <div className="grid grid-cols-3 gap-2">
@@ -272,8 +272,8 @@ export const LoansView: React.FC<LoansViewProps> = ({
                     onClick={() => setTermMonths(tm)}
                     className={`min-h-[42px] rounded-xl text-sm font-mono font-bold transition-colors whitespace-nowrap ${
                       termMonths === tm
-                        ? 'bg-[#F7CA44] text-[#26201C]'
-                        : 'bg-white text-[#665B53] hover:text-[#26201C]'
+                        ? 'bg-[#2F6F5E] text-white'
+                        : 'bg-[#E3DBD0] text-[#535F5B] hover:text-[#1F2A28]'
                     }`}
                   >
                     {tm} {t.common.monthsShort}
@@ -283,22 +283,22 @@ export const LoansView: React.FC<LoansViewProps> = ({
             </div>
           </div>
 
-          <div className="rounded-2xl bg-white p-4 space-y-2 text-sm font-mono tabular-nums">
+          <div className="rounded-2xl bg-[#E3DBD0] p-4 space-y-2 text-sm font-mono tabular-nums">
             <div className="flex justify-between">
-              <span className="text-[#665B53] font-sans">{t.loans.interestRate}</span>
+              <span className="text-[#535F5B] font-sans">{t.loans.interestRate}</span>
               <span className="font-bold">
                 {(selectedProd.rate * 100).toFixed(1)}% {t.common.apr}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#665B53] font-sans">{t.loans.monthlyInstallment}</span>
+              <span className="text-[#535F5B] font-sans">{t.loans.monthlyInstallment}</span>
               <span className="text-[#DC2626] font-bold">
                 -{formatCurrency(previewMonthly)}
                 {t.common.perMonth}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#665B53] font-sans">{t.loans.totalInterest}</span>
+              <span className="text-[#535F5B] font-sans">{t.loans.totalInterest}</span>
               <span>{formatCurrency(totalInterest)}</span>
             </div>
           </div>
@@ -315,24 +315,24 @@ export const LoansView: React.FC<LoansViewProps> = ({
                   selectedProd.rate
                 )
               }
-              className="w-full min-h-[48px] rounded-2xl bg-[#F7CA44] hover:bg-[#EBBF36] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#F7CA44] text-sm font-bold text-[#26201C] transition-colors"
+              className="w-full min-h-[48px] rounded-xl bg-[#2F6F5E] hover:bg-[#255B4D] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#2F6F5E] text-sm font-bold text-white transition-colors"
             >
               {t.loans.approveBtn} {formatCurrency(parsedAmount)}
             </button>
           </section>
 
-          <section className="lg:col-span-7 rounded-3xl bg-[#F6E7D7] p-5 sm:p-6 text-[#26201C] shadow-lg">
-            <h3 className="font-display text-lg font-bold border-b border-[#E2CEB9] pb-3">
+          <section className="lg:col-span-7 rounded-2xl border border-[#C9C1B2] bg-[#EDE7DC] shadow-[0_12px_28px_rgba(18,28,26,0.26)] p-5 sm:p-6 text-[#1F2A28] shadow-[0_10px_24px_rgba(18,28,26,0.24)]">
+            <h3 className="font-display text-lg font-bold border-b border-[#C9C1B2] pb-3">
               {t.loans.activeLoansTitle}
             </h3>
 
             {game.loans.length === 0 ? (
               <div className="py-10 text-center space-y-2">
-                <ShieldCheck className="h-8 w-8 text-[#169C5E] mx-auto" />
+                <ShieldCheck className="h-8 w-8 text-[#16A34A] mx-auto" />
                 <div className="text-sm font-bold">{t.loans.debtFreeTitle}</div>
               </div>
             ) : (
-              <div className="mt-4 divide-y divide-[#E2CEB9]">
+              <div className="mt-4 divide-y divide-[#D3CAB9]">
                 {game.loans.map((loan) => {
                   const customPay =
                     repayInputs[loan.id] ?? String(Math.min(1000, Math.ceil(loan.remainingBalance)));
@@ -342,7 +342,7 @@ export const LoansView: React.FC<LoansViewProps> = ({
                     <div key={loan.id} className="py-4 first:pt-1 last:pb-1 space-y-3">
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <div className="text-sm font-semibold text-[#665B53]">
+                          <div className="text-sm font-semibold text-[#535F5B]">
                             {catLabel} · {(loan.annualInterestRate * 100).toFixed(1)}% {t.common.apr} ·{' '}
                             {loan.remainingMonths} {t.loans.moLeftSuffix}
                           </div>
@@ -352,7 +352,7 @@ export const LoansView: React.FC<LoansViewProps> = ({
                           <div className="font-mono text-base sm:text-lg font-bold text-[#DC2626] tabular-nums whitespace-nowrap">
                             {formatCurrency(loan.remainingBalance)}
                           </div>
-                          <div className="font-mono text-xs sm:text-sm text-[#665B53] tabular-nums whitespace-nowrap">
+                          <div className="font-mono text-xs sm:text-sm text-[#535F5B] tabular-nums whitespace-nowrap">
                             {formatCurrency(loan.monthlyPayment)}
                             {t.common.perMonth}
                           </div>
@@ -368,7 +368,7 @@ export const LoansView: React.FC<LoansViewProps> = ({
                           onChange={(e) =>
                             setRepayInputs({ ...repayInputs, [loan.id]: e.target.value })
                           }
-                          className="w-28 min-h-[42px] rounded-xl border border-[#DFC9B4] bg-white px-3 font-mono text-sm font-bold text-[#26201C] focus:outline-none"
+                          className="w-28 min-h-[42px] rounded-xl border border-[#C9C1B2] bg-[#E3DBD0] px-3 font-mono text-sm font-bold text-[#1F2A28] focus:outline-none"
                         />
                         <button
                           type="button"
@@ -378,7 +378,7 @@ export const LoansView: React.FC<LoansViewProps> = ({
                               summary.cashAsset
                           }
                           onClick={() => onRepayLoan(loan.id, Number(customPay) || 0)}
-                          className="min-h-[42px] rounded-xl bg-white hover:bg-white/80 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white px-3.5 text-sm font-bold text-[#26201C] transition-colors"
+                          className="min-h-[42px] rounded-xl border border-[#C9C1B2] bg-[#E3DBD0] hover:bg-[#E1D9CC] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#E3DBD0] px-3.5 text-sm font-bold text-[#1F2A28] transition-colors"
                         >
                           {t.loans.repayCustom}
                         </button>
@@ -386,7 +386,7 @@ export const LoansView: React.FC<LoansViewProps> = ({
                           type="button"
                           onClick={() => onRepayLoan(loan.id, loan.remainingBalance)}
                           disabled={summary.cashAsset < loan.remainingBalance}
-                          className="min-h-[42px] rounded-xl bg-[#F7CA44] hover:bg-[#EBBF36] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#F7CA44] px-3.5 text-sm font-bold text-[#26201C] transition-colors"
+                          className="min-h-[42px] rounded-xl bg-[#2F6F5E] hover:bg-[#255B4D] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#2F6F5E] px-3.5 text-sm font-bold text-white transition-colors"
                         >
                           {t.loans.payOffFull} ({formatCurrency(loan.remainingBalance)})
                         </button>

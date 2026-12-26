@@ -50,45 +50,45 @@ export const ZakatTaxView: React.FC<ZakatTaxViewProps> = ({
           <h2 className="font-display text-2xl sm:text-3xl font-bold text-white">
             {tp.zakatTitle}
           </h2>
-          <p className="text-sm sm:text-base text-white/80 max-w-2xl mx-auto">
+          <p className="text-sm sm:text-base text-[#D4DFDA] max-w-2xl mx-auto">
             {tp.zakatSubtitle}
           </p>
         </div>
 
         {/* ZAKAT-ONLY BIGGER KPI CARDS */}
         <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="rounded-3xl bg-[#F6E7D7] p-5 text-[#26201C] shadow-md min-w-0">
-            <div className="text-sm font-medium text-[#5E544C] truncate">
+          <div className="rounded-2xl border border-[#C9C1B2] bg-[#EDE7DC] shadow-[0_12px_28px_rgba(18,28,26,0.26)] p-5 text-[#1F2A28] shadow-md min-w-0">
+            <div className="text-sm font-medium text-[#535F5B] truncate">
               {tp.zakatableWealthLbl}
             </div>
-            <div className="mt-1.5 font-mono text-2xl font-bold text-[#26201C] tabular-nums whitespace-nowrap">
+            <div className="mt-1.5 font-mono text-2xl font-bold text-[#1F2A28] tabular-nums whitespace-nowrap">
               {formatCurrency(summary.zakatableNetWealth)}
             </div>
-            <div className="text-sm text-[#5E544C] mt-1 font-mono tabular-nums whitespace-nowrap truncate">
+            <div className="text-sm text-[#535F5B] mt-1 font-mono tabular-nums whitespace-nowrap truncate">
               {tp.nisabLbl}: {formatCurrency(summary.zakatNisab)}
             </div>
           </div>
 
-          <div className="rounded-3xl bg-[#F6E7D7] p-5 text-[#26201C] shadow-md min-w-0">
-            <div className="text-sm font-medium text-[#5E544C] truncate">
+          <div className="rounded-2xl border border-[#C9C1B2] bg-[#EDE7DC] shadow-[0_12px_28px_rgba(18,28,26,0.26)] p-5 text-[#1F2A28] shadow-md min-w-0">
+            <div className="text-sm font-medium text-[#535F5B] truncate">
               {tp.zakatAccrualLbl}
             </div>
-            <div className="mt-1.5 font-mono text-2xl font-bold text-[#169C5E] tabular-nums whitespace-nowrap">
+            <div className="mt-1.5 font-mono text-2xl font-bold text-[#16A34A] tabular-nums whitespace-nowrap">
               {summary.zakatAccruedPct.toFixed(2)}%
             </div>
-            <div className="text-sm text-[#5E544C] mt-1 font-mono tabular-nums whitespace-nowrap">
+            <div className="text-sm text-[#535F5B] mt-1 font-mono tabular-nums whitespace-nowrap">
               {formatCurrency(summary.zakatAccruedCurrent)}
             </div>
           </div>
 
-          <div className="rounded-3xl bg-[#F6E7D7] p-5 text-[#26201C] shadow-md min-w-0">
-            <div className="text-sm font-medium text-[#5E544C] truncate">
+          <div className="rounded-2xl border border-[#C9C1B2] bg-[#EDE7DC] shadow-[0_12px_28px_rgba(18,28,26,0.26)] p-5 text-[#1F2A28] shadow-md min-w-0">
+            <div className="text-sm font-medium text-[#535F5B] truncate">
               {tp.zakatPaidTotalLbl}
             </div>
-            <div className="mt-1.5 font-mono text-2xl font-bold text-[#26201C] tabular-nums whitespace-nowrap">
+            <div className="mt-1.5 font-mono text-2xl font-bold text-[#1F2A28] tabular-nums whitespace-nowrap">
               {formatCurrency(game.zakatPaidTotal ?? 0)}
             </div>
-            <div className="text-sm text-[#169C5E] mt-1 font-semibold inline-flex items-center gap-1.5 whitespace-nowrap">
+            <div className="text-sm text-[#2C6B59] mt-1 font-semibold inline-flex items-center gap-1.5 whitespace-nowrap">
               <Smile className="h-4 w-4 shrink-0" />
               <span>
                 {t.happinessLabel}: {summary.happiness}
@@ -98,17 +98,17 @@ export const ZakatTaxView: React.FC<ZakatTaxViewProps> = ({
         </section>
 
         {/* STANDALONE ISLAMIC ZAKAT CARD */}
-        <section className="rounded-3xl bg-[#F6E7D7] p-6 sm:p-7 text-[#26201C] shadow-lg space-y-5">
-          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E2CEB9] pb-4">
+        <section className="rounded-2xl border border-[#C9C1B2] bg-[#EDE7DC] shadow-[0_12px_28px_rgba(18,28,26,0.26)] p-6 sm:p-7 text-[#1F2A28] shadow-[0_10px_24px_rgba(18,28,26,0.24)] space-y-5">
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#C9C1B2] pb-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#169C5E]/15 text-[#169C5E]">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#16A34A]/15 text-[#16A34A]">
                 <Coins className="h-6 w-6" />
               </div>
               <div>
-                <h3 className="font-display text-xl sm:text-2xl font-bold text-[#26201C]">
+                <h3 className="font-display text-xl sm:text-2xl font-bold text-[#1F2A28]">
                   {tp.zakatSectionTitle}
                 </h3>
-                <div className="text-sm font-semibold text-[#169C5E]">
+                <div className="text-sm font-semibold text-[#16A34A]">
                   {tp.zakatHappinessTag}
                 </div>
               </div>
@@ -117,51 +117,51 @@ export const ZakatTaxView: React.FC<ZakatTaxViewProps> = ({
             <span
               className={`rounded-full px-4 py-1.5 text-sm font-bold ${
                 summary.zakatEligible
-                  ? 'bg-[#DCFCE7] text-[#147A4B]'
-                  : 'bg-white/80 text-[#5E544C]'
+                  ? 'bg-[#DCEBE3] text-[#1E5C42]'
+                  : 'bg-[#E3DBD0] text-[#535F5B]'
               }`}
             >
               {summary.zakatEligible ? tp.eligibleBadge : tp.belowNisabBadge}
             </span>
           </div>
 
-          <p className="text-sm sm:text-base leading-relaxed text-[#4A423C]">
+          <p className="text-sm sm:text-base leading-relaxed text-[#4A5653]">
             {tp.zakatRuleDesc}
           </p>
 
           {/* Auto Accrual Progress Bar */}
-          <div className="rounded-2xl bg-white p-5 space-y-3 shadow-sm">
+          <div className="rounded-2xl bg-[#E3DBD0] p-5 space-y-3 shadow-sm">
             <div className="flex items-center justify-between text-sm sm:text-base font-bold">
-              <span className="text-[#453B34]">{tp.accrualProgressLbl}</span>
-              <span className="font-mono text-[#169C5E] tabular-nums">
+              <span className="text-[#1F2A28]">{tp.accrualProgressLbl}</span>
+              <span className="font-mono text-[#16A34A] tabular-nums">
                 {summary.zakatAccruedPct.toFixed(2)}% / 2.50%
               </span>
             </div>
 
-            <div className="relative h-7 w-full overflow-hidden rounded-full bg-[#EFE3D4]">
+            <div className="relative h-7 w-full overflow-hidden rounded-full bg-[#E3DBD0] border border-[#BDB3A1]">
               <div
-                className="h-full rounded-full bg-[#169C5E] transition-all duration-300"
+                className="h-full rounded-full bg-[#16A34A] transition-all duration-300"
                 style={{ width: `${summary.zakatEligible ? zakatProgressWidth : 0}%` }}
               />
-              <div className="absolute inset-0 flex items-center justify-center font-mono text-xs sm:text-sm font-bold text-[#26201C] tabular-nums">
+              <div className="absolute inset-0 flex items-center justify-center font-mono text-xs sm:text-sm font-bold text-white tabular-nums">
                 {zakatMonths}/12 {tp.monthsCompletedSuffix}
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 text-sm">
-              <div className="rounded-xl bg-[#FAF2E9] p-4 min-w-0">
-                <div className="text-xs sm:text-sm font-medium text-[#5E544C] truncate">
+              <div className="rounded-xl bg-[#E3DBD0] p-4 min-w-0">
+                <div className="text-xs sm:text-sm font-medium text-[#535F5B] truncate">
                   {tp.projectedAnnualLbl}
                 </div>
-                <div className="mt-1 font-mono text-lg sm:text-xl font-bold text-[#26201C] tabular-nums whitespace-nowrap">
+                <div className="mt-1 font-mono text-lg sm:text-xl font-bold text-[#1F2A28] tabular-nums whitespace-nowrap">
                   {formatCurrency(summary.zakatProjectedAnnual)}
                 </div>
               </div>
-              <div className="rounded-xl bg-[#FAF2E9] p-4 min-w-0">
-                <div className="text-xs sm:text-sm font-medium text-[#5E544C] truncate">
+              <div className="rounded-xl bg-[#E3DBD0] p-4 min-w-0">
+                <div className="text-xs sm:text-sm font-medium text-[#535F5B] truncate">
                   {tp.exemptAssetsNote}
                 </div>
-                <div className="mt-1 font-mono text-lg sm:text-xl font-bold text-[#26201C] tabular-nums whitespace-nowrap">
+                <div className="mt-1 font-mono text-lg sm:text-xl font-bold text-[#1F2A28] tabular-nums whitespace-nowrap">
                   {formatCurrency(summary.personalAssetsValue)}
                 </div>
               </div>
@@ -169,7 +169,7 @@ export const ZakatTaxView: React.FC<ZakatTaxViewProps> = ({
           </div>
 
           {/* Wealth-responsive note */}
-          <div className="flex items-start gap-2.5 rounded-2xl bg-white/75 px-4 py-3.5 text-sm sm:text-base text-[#4A423C]">
+          <div className="flex items-start gap-2.5 rounded-2xl bg-[#E3DBD0] px-4 py-3.5 text-sm sm:text-base text-[#4A5653]">
             <TrendingDown className="h-4 w-4 shrink-0 text-[#D97706] mt-1" />
             <span>{tp.wealthDropNote}</span>
           </div>
@@ -177,12 +177,12 @@ export const ZakatTaxView: React.FC<ZakatTaxViewProps> = ({
           {/* Payment Actions */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
             {/* Year-End Due Zakat */}
-            <div className="rounded-2xl bg-white p-5 flex flex-col justify-between gap-4 shadow-sm">
+            <div className="rounded-2xl bg-[#E3DBD0] p-5 flex flex-col justify-between gap-4 shadow-sm">
               <div>
-                <div className="text-sm font-medium text-[#5E544C]">{tp.yearEndDueLbl}</div>
+                <div className="text-sm font-medium text-[#535F5B]">{tp.yearEndDueLbl}</div>
                 <div
                   className={`mt-1 font-mono text-2xl font-bold tabular-nums ${
-                    summary.zakatDueEffective > 0 ? 'text-[#DC2626]' : 'text-[#169C5E]'
+                    summary.zakatDueEffective > 0 ? 'text-[#DC2626]' : 'text-[#16A34A]'
                   }`}
                 >
                   {formatCurrency(summary.zakatDueEffective)}
@@ -194,13 +194,13 @@ export const ZakatTaxView: React.FC<ZakatTaxViewProps> = ({
                   type="button"
                   disabled={summary.cashAsset < summary.zakatDueEffective}
                   onClick={() => onPayZakat('due')}
-                  className="min-h-[52px] w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#F7CA44] hover:bg-[#EBBF36] disabled:opacity-45 disabled:cursor-not-allowed px-5 py-3 text-base font-bold text-[#26201C] shadow-sm transition-colors"
+                  className="min-h-[52px] w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#2F6F5E] hover:bg-[#255B4D] disabled:opacity-45 disabled:cursor-not-allowed px-5 py-3 text-base font-bold text-white shadow-sm transition-colors"
                 >
                   <ShieldCheck className="h-5 w-5" />
                   <span>{tp.payYearEndZakatBtn}</span>
                 </button>
               ) : (
-                <span className="inline-flex items-center gap-2 text-sm sm:text-base font-bold text-[#169C5E]">
+                <span className="inline-flex items-center gap-2 text-sm sm:text-base font-bold text-[#16A34A]">
                   <CheckCircle2 className="h-5 w-5" />
                   <span>{tp.noZakatDueText}</span>
                 </span>
@@ -208,10 +208,10 @@ export const ZakatTaxView: React.FC<ZakatTaxViewProps> = ({
             </div>
 
             {/* Live Accrued Zakat (Advance Payment) */}
-            <div className="rounded-2xl bg-white/85 p-5 flex flex-col justify-between gap-4 shadow-sm">
+            <div className="rounded-2xl bg-[#E3DBD0] p-5 flex flex-col justify-between gap-4 shadow-sm">
               <div>
-                <div className="text-sm font-medium text-[#5E544C]">{tp.currentAccruedLbl}</div>
-                <div className="mt-1 font-mono text-2xl font-bold text-[#26201C] tabular-nums">
+                <div className="text-sm font-medium text-[#535F5B]">{tp.currentAccruedLbl}</div>
+                <div className="mt-1 font-mono text-2xl font-bold text-[#1F2A28] tabular-nums">
                   {formatCurrency(summary.zakatAccruedCurrent)}
                 </div>
               </div>
@@ -223,7 +223,7 @@ export const ZakatTaxView: React.FC<ZakatTaxViewProps> = ({
                   summary.cashAsset < summary.zakatAccruedCurrent
                 }
                 onClick={() => onPayZakat('accrued')}
-                className="min-h-[52px] w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#169C5E] hover:bg-[#12834E] disabled:opacity-40 disabled:cursor-not-allowed px-5 py-3 text-base font-bold text-white transition-colors"
+                className="min-h-[52px] w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#16A34A] hover:bg-[#12834E] disabled:opacity-40 disabled:cursor-not-allowed px-5 py-3 text-base font-bold text-white transition-colors"
               >
                 <Coins className="h-5 w-5" />
                 <span>{tp.payAdvanceZakatBtn}</span>
@@ -232,23 +232,23 @@ export const ZakatTaxView: React.FC<ZakatTaxViewProps> = ({
           </div>
 
           {/* Zakatable Asset Breakdown Box (strictly inside Zakat) */}
-          <div className="rounded-2xl bg-white/85 p-5 space-y-2.5 text-sm sm:text-base">
-            <div className="font-bold text-[#26201C]">{tp.assetBreakdownTitle}</div>
-            <div className="flex items-center justify-between text-[#5E544C]">
+          <div className="rounded-2xl bg-[#E3DBD0] p-5 space-y-2.5 text-sm sm:text-base">
+            <div className="font-bold text-[#1F2A28]">{tp.assetBreakdownTitle}</div>
+            <div className="flex items-center justify-between text-[#535F5B]">
               <span>{tp.zakatableAssetsSumLbl}</span>
-              <span className="font-mono font-bold text-[#26201C] tabular-nums">
+              <span className="font-mono font-bold text-[#1F2A28] tabular-nums">
                 {formatCurrency(zakatableAssetsTotal)}
               </span>
             </div>
-            <div className="flex items-center justify-between text-[#5E544C]">
+            <div className="flex items-center justify-between text-[#535F5B]">
               <span>{tp.deductibleDebtsLbl}</span>
               <span className="font-mono font-bold text-[#DC2626] tabular-nums">
                 -{formatCurrency(summary.totalLiabilities)}
               </span>
             </div>
-            <div className="flex items-center justify-between border-t border-[#E2CEB9] pt-2.5 font-bold text-[#26201C]">
+            <div className="flex items-center justify-between border-t border-[#C9C1B2] pt-2.5 font-bold text-[#1F2A28]">
               <span>{tp.netZakatableLbl}</span>
-              <span className="font-mono text-[#169C5E] tabular-nums">
+              <span className="font-mono text-[#16A34A] tabular-nums">
                 {formatCurrency(summary.zakatableNetWealth)}
               </span>
             </div>
@@ -265,45 +265,45 @@ export const ZakatTaxView: React.FC<ZakatTaxViewProps> = ({
         <h2 className="font-display text-2xl sm:text-3xl font-bold text-white">
           {tp.incomeTaxTitle}
         </h2>
-        <p className="text-sm sm:text-base text-white/80 max-w-2xl mx-auto">
+        <p className="text-sm sm:text-base text-[#D4DFDA] max-w-2xl mx-auto">
           {tp.incomeTaxSubtitle}
         </p>
       </div>
 
       {/* INCOME TAX-ONLY BIGGER KPI CARDS */}
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-3xl bg-[#F6E7D7] p-5 text-[#26201C] shadow-md min-w-0">
-          <div className="text-sm font-medium text-[#5E544C] truncate">
+        <div className="rounded-2xl border border-[#C9C1B2] bg-[#EDE7DC] shadow-[0_12px_28px_rgba(18,28,26,0.26)] p-5 text-[#1F2A28] shadow-md min-w-0">
+          <div className="text-sm font-medium text-[#535F5B] truncate">
             {tp.taxAccrualLbl}
           </div>
           <div className="mt-1.5 font-mono text-2xl font-bold text-[#D97706] tabular-nums whitespace-nowrap">
             {formatCurrency(summary.incomeTaxAccruedCurrent)}
           </div>
-          <div className="text-sm text-[#5E544C] mt-1 font-mono tabular-nums whitespace-nowrap truncate">
+          <div className="text-sm text-[#535F5B] mt-1 font-mono tabular-nums whitespace-nowrap truncate">
             {summary.incomeTaxRatePct}% {tp.taxRateBadge}
           </div>
         </div>
 
-        <div className="rounded-3xl bg-[#F6E7D7] p-5 text-[#26201C] shadow-md min-w-0">
-          <div className="text-sm font-medium text-[#5E544C] truncate">
+        <div className="rounded-2xl border border-[#C9C1B2] bg-[#EDE7DC] shadow-[0_12px_28px_rgba(18,28,26,0.26)] p-5 text-[#1F2A28] shadow-md min-w-0">
+          <div className="text-sm font-medium text-[#535F5B] truncate">
             {tp.taxableIncomeYtdLbl}
           </div>
-          <div className="mt-1.5 font-mono text-2xl font-bold text-[#26201C] tabular-nums whitespace-nowrap">
+          <div className="mt-1.5 font-mono text-2xl font-bold text-[#1F2A28] tabular-nums whitespace-nowrap">
             {formatCurrency(game.taxableIncomeYTD ?? 0)}
           </div>
-          <div className="text-sm text-[#5E544C] mt-1 font-mono tabular-nums whitespace-nowrap">
+          <div className="text-sm text-[#535F5B] mt-1 font-mono tabular-nums whitespace-nowrap">
             {tp.currentTaxBracketLbl}: {summary.incomeTaxRatePct}%
           </div>
         </div>
 
-        <div className="rounded-3xl bg-[#F6E7D7] p-5 text-[#26201C] shadow-md min-w-0">
-          <div className="text-sm font-medium text-[#5E544C] truncate">
+        <div className="rounded-2xl border border-[#C9C1B2] bg-[#EDE7DC] shadow-[0_12px_28px_rgba(18,28,26,0.26)] p-5 text-[#1F2A28] shadow-md min-w-0">
+          <div className="text-sm font-medium text-[#535F5B] truncate">
             {tp.taxPaidTotalLbl}
           </div>
-          <div className="mt-1.5 font-mono text-2xl font-bold text-[#26201C] tabular-nums whitespace-nowrap">
+          <div className="mt-1.5 font-mono text-2xl font-bold text-[#1F2A28] tabular-nums whitespace-nowrap">
             {formatCurrency(game.incomeTaxPaidTotal ?? 0)}
           </div>
-          <div className="text-sm text-[#169C5E] mt-1 font-semibold inline-flex items-center gap-1.5 whitespace-nowrap">
+          <div className="text-sm text-[#2C6B59] mt-1 font-semibold inline-flex items-center gap-1.5 whitespace-nowrap">
             <Smile className="h-4 w-4 shrink-0" />
             <span>
               {t.happinessLabel}: {summary.happiness}
@@ -313,40 +313,40 @@ export const ZakatTaxView: React.FC<ZakatTaxViewProps> = ({
       </section>
 
       {/* STANDALONE PROGRESSIVE INCOME TAX CARD */}
-      <section className="rounded-3xl bg-[#F6E7D7] p-6 sm:p-7 text-[#26201C] shadow-lg space-y-5">
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E2CEB9] pb-4">
+      <section className="rounded-2xl border border-[#C9C1B2] bg-[#EDE7DC] shadow-[0_12px_28px_rgba(18,28,26,0.26)] p-6 sm:p-7 text-[#1F2A28] shadow-[0_10px_24px_rgba(18,28,26,0.24)] space-y-5">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#C9C1B2] pb-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#D97706]/15 text-[#D97706]">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#C47D08]/15 text-[#D97706]">
               <Landmark className="h-6 w-6" />
             </div>
             <div>
-              <h3 className="font-display text-xl sm:text-2xl font-bold text-[#26201C]">
+              <h3 className="font-display text-xl sm:text-2xl font-bold text-[#1F2A28]">
                 {tp.taxSectionTitle}
               </h3>
               <div className="text-sm font-semibold text-[#D97706]">{tp.taxHappinessTag}</div>
             </div>
           </div>
 
-          <span className="rounded-full bg-white/85 px-4 py-1.5 font-mono text-sm font-bold text-[#26201C]">
+          <span className="rounded-full bg-[#E3DBD0] px-4 py-1.5 font-mono text-sm font-bold text-[#1F2A28]">
             {summary.incomeTaxRatePct}% {tp.taxRateBadge}
           </span>
         </div>
 
-        <p className="text-sm sm:text-base leading-relaxed text-[#4A423C]">{tp.taxRuleDesc}</p>
+        <p className="text-sm sm:text-base leading-relaxed text-[#4A5653]">{tp.taxRuleDesc}</p>
 
         {/* Metrics Grid */}
-        <div className="rounded-2xl bg-white p-5 space-y-3 shadow-sm">
+        <div className="rounded-2xl bg-[#E3DBD0] p-5 space-y-3 shadow-sm">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-            <div className="rounded-xl bg-[#FAF2E9] p-4 min-w-0">
-              <div className="text-xs sm:text-sm font-medium text-[#5E544C] truncate">
+            <div className="rounded-xl bg-[#E3DBD0] p-4 min-w-0">
+              <div className="text-xs sm:text-sm font-medium text-[#535F5B] truncate">
                 {tp.taxableIncomeYtdLbl}
               </div>
-              <div className="mt-1 font-mono text-lg sm:text-xl font-bold text-[#26201C] tabular-nums whitespace-nowrap">
+              <div className="mt-1 font-mono text-lg sm:text-xl font-bold text-[#1F2A28] tabular-nums whitespace-nowrap">
                 {formatCurrency(game.taxableIncomeYTD ?? 0)}
               </div>
             </div>
-            <div className="rounded-xl bg-[#FAF2E9] p-4 min-w-0">
-              <div className="text-xs sm:text-sm font-medium text-[#5E544C] truncate">
+            <div className="rounded-xl bg-[#E3DBD0] p-4 min-w-0">
+              <div className="text-xs sm:text-sm font-medium text-[#535F5B] truncate">
                 {tp.currentTaxBracketLbl}
               </div>
               <div className="mt-1 font-mono text-lg sm:text-xl font-bold text-[#D97706] tabular-nums whitespace-nowrap">
@@ -356,7 +356,7 @@ export const ZakatTaxView: React.FC<ZakatTaxViewProps> = ({
           </div>
 
           {summary.incomeTaxLossRelief > 0 && (
-            <div className="flex items-center justify-between rounded-xl bg-[#DCFCE7] px-4 py-3 text-sm sm:text-base font-bold text-[#147A4B]">
+            <div className="flex items-center justify-between rounded-xl bg-[#DCEBE3] px-4 py-3 text-sm sm:text-base font-bold text-[#1E5C42]">
               <span>{tp.lossReliefLbl}</span>
               <span className="font-mono tabular-nums">
                 -{formatCurrency(summary.incomeTaxLossRelief)}
@@ -368,14 +368,14 @@ export const ZakatTaxView: React.FC<ZakatTaxViewProps> = ({
         {/* Payment Actions */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
           {/* Year-End Unpaid Tax */}
-          <div className="rounded-2xl bg-white p-5 flex flex-col justify-between gap-4 shadow-sm">
+          <div className="rounded-2xl bg-[#E3DBD0] p-5 flex flex-col justify-between gap-4 shadow-sm">
             <div>
-              <div className="text-sm font-medium text-[#5E544C]">
+              <div className="text-sm font-medium text-[#535F5B]">
                 {tp.taxSectionTitle} · {tp.yearEndDueLbl}
               </div>
               <div
                 className={`mt-1 font-mono text-2xl font-bold tabular-nums ${
-                  summary.incomeTaxDueEffective > 0 ? 'text-[#DC2626]' : 'text-[#169C5E]'
+                  summary.incomeTaxDueEffective > 0 ? 'text-[#DC2626]' : 'text-[#16A34A]'
                 }`}
               >
                 {formatCurrency(summary.incomeTaxDueEffective)}
@@ -387,13 +387,13 @@ export const ZakatTaxView: React.FC<ZakatTaxViewProps> = ({
                 type="button"
                 disabled={summary.cashAsset < summary.incomeTaxDueEffective}
                 onClick={() => onPayIncomeTax('due')}
-                className="min-h-[52px] w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#F7CA44] hover:bg-[#EBBF36] disabled:opacity-45 disabled:cursor-not-allowed px-5 py-3 text-base font-bold text-[#26201C] shadow-sm transition-colors"
+                className="min-h-[52px] w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#2F6F5E] hover:bg-[#255B4D] disabled:opacity-45 disabled:cursor-not-allowed px-5 py-3 text-base font-bold text-white shadow-sm transition-colors"
               >
                 <Scale className="h-5 w-5" />
                 <span>{tp.payYearEndTaxBtn}</span>
               </button>
             ) : (
-              <span className="inline-flex items-center gap-2 text-sm sm:text-base font-bold text-[#169C5E]">
+              <span className="inline-flex items-center gap-2 text-sm sm:text-base font-bold text-[#16A34A]">
                 <CheckCircle2 className="h-5 w-5" />
                 <span>{tp.noTaxDueText}</span>
               </span>
@@ -401,10 +401,10 @@ export const ZakatTaxView: React.FC<ZakatTaxViewProps> = ({
           </div>
 
           {/* Live Accrued Tax (Advance Payment) */}
-          <div className="rounded-2xl bg-white/85 p-5 flex flex-col justify-between gap-4 shadow-sm">
+          <div className="rounded-2xl bg-[#E3DBD0] p-5 flex flex-col justify-between gap-4 shadow-sm">
             <div>
-              <div className="text-sm font-medium text-[#5E544C]">{tp.currentAccruedLbl}</div>
-              <div className="mt-1 font-mono text-2xl font-bold text-[#26201C] tabular-nums">
+              <div className="text-sm font-medium text-[#535F5B]">{tp.currentAccruedLbl}</div>
+              <div className="mt-1 font-mono text-2xl font-bold text-[#1F2A28] tabular-nums">
                 {formatCurrency(summary.incomeTaxAccruedCurrent)}
               </div>
             </div>
@@ -416,7 +416,7 @@ export const ZakatTaxView: React.FC<ZakatTaxViewProps> = ({
                 summary.cashAsset < summary.incomeTaxAccruedCurrent
               }
               onClick={() => onPayIncomeTax('accrued')}
-              className="min-h-[52px] w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#26201C] hover:bg-[#3A312B] disabled:opacity-40 disabled:cursor-not-allowed px-5 py-3 text-base font-bold text-white transition-colors"
+              className="min-h-[52px] w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#2F6F5E] hover:bg-[#255B4D] disabled:opacity-40 disabled:cursor-not-allowed px-5 py-3 text-base font-bold text-white transition-colors"
             >
               <Landmark className="h-5 w-5" />
               <span>{tp.payAdvanceTaxBtn}</span>

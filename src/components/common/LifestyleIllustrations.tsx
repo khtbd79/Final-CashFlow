@@ -28,6 +28,56 @@ import clayEventBabyImg from '../../assets/images/clay_event_baby_1795583140288.
 import clayEventMilestoneImg from '../../assets/images/clay_event_milestone_1795583140191.webp';
 import clayInflationCoinImg from '../../assets/images/clay_inflation_coin_1795582969122.webp';
 
+const ALL_CLAY_ASSETS = [
+  clayInsuranceHealthImg,
+  clayInsuranceAssetImg,
+  clayAssetCarImg,
+  clayAssetHouseImg,
+  clayAssetYachtImg,
+  clayAssetVillaImg,
+  clayEduOnlineImg,
+  clayEduBooksImg,
+  clayEduDegreeImg,
+  clayEduExchangeImg,
+  clayEduMbaImg,
+  clayLotteryImg,
+  clayReEconomyImg,
+  clayReStandardImg,
+  clayRePremiumImg,
+  clayReLuxuryImg,
+  clayEventConferenceImg,
+  clayEventStocksImg,
+  clayEventKioskImg,
+  clayEventRoyaltyImg,
+  clayEventMedicalImg,
+  clayEventCarRepairImg,
+  clayEventExpenseImg,
+  clayEventBabyImg,
+  clayEventMilestoneImg,
+  clayInflationCoinImg,
+];
+
+let clayPreloaded = false;
+const decodedClayCache: HTMLImageElement[] = [];
+
+/**
+ * Warms and decodes all 26 transparent 3D clay WebP illustrations into memory
+ * so opening any card, tab, or summary renders instantaneously with no pop-in.
+ */
+export function preloadAllIllustrations(): void {
+  if (clayPreloaded || typeof window === 'undefined') return;
+  clayPreloaded = true;
+  ALL_CLAY_ASSETS.forEach((url) => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = url;
+    decodedClayCache.push(img);
+    if (typeof img.decode === 'function') {
+      img.decode().catch(() => {});
+    }
+  });
+}
+
 const ClayIllustrationImg: React.FC<{
   src: string;
   className: string;
@@ -36,9 +86,11 @@ const ClayIllustrationImg: React.FC<{
     src={src}
     alt=""
     aria-hidden="true"
+    loading="eager"
+    decoding="sync"
     referrerPolicy="no-referrer"
     draggable={false}
-    className={`${className} object-contain select-none pointer-events-none drop-shadow-[0_6px_10px_rgba(38,32,28,0.14)]`}
+    className={`${className} object-contain select-none pointer-events-none [filter:saturate(0.9)_contrast(0.98)_brightness(0.98)]`}
   />
 );
 

@@ -4,7 +4,7 @@ import { getT } from '../../data/i18n';
 import { localizeProfession } from '../../data/localization';
 import { formatCurrency } from '../../engine/prng';
 import { FinancialSummary, GameState, LanguageCode } from '../../types/game';
-import victoryFreedomEmblemImg from '../../assets/images/victory_freedom_emblem_1795324460380.jpg';
+import victoryFreedomEmblemImg from '../../assets/images/victory_freedom_emblem_1795324460380.webp';
 
 interface VictoryModalProps {
   open: boolean;
@@ -36,95 +36,97 @@ export const VictoryModal: React.FC<VictoryModalProps> = ({
 
   return (
     <div
-      className="relative z-50 min-h-[100dvh] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 sm:fixed sm:inset-0 sm:overflow-y-auto"
+      className="relative z-50 min-h-[100dvh] flex items-center justify-center bg-[#1B2825]/55 backdrop-blur-md p-4 sm:fixed sm:inset-0 sm:overflow-y-auto"
       role="dialog"
       aria-modal="true"
     >
-      <div className="w-full max-w-2xl rounded-3xl bg-[#F6E7D7] text-[#26201C] overflow-hidden shadow-2xl my-auto">
-        <div className="relative h-48 sm:h-56 w-full bg-[#191C24]">
+      <div className="w-full max-w-2xl rounded-3xl bg-[#F4EFE6] text-[#1F2A28] overflow-hidden shadow-[0_18px_42px_rgba(18,28,26,0.28)] my-auto">
+        <div className="relative h-48 sm:h-56 w-full bg-[#F4EFE6]">
           {!imgError ? (
             <img
               src={victoryFreedomEmblemImg}
               alt={t.victory.title}
+              loading="eager"
+              decoding="sync"
               referrerPolicy="no-referrer"
               onError={() => setImgError(true)}
-              className="h-full w-full object-cover"
+              className="h-full w-full object-cover [filter:saturate(0.85)_contrast(0.96)_sepia(0.1)_brightness(0.95)]"
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center">
-              <Award className="h-16 w-16 text-[#F7CA44]" />
+              <Award className="h-16 w-16 text-[#1F2A28]" />
             </div>
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#F4EFE6] via-[#F4EFE6]/45 to-transparent" />
           <div className="absolute bottom-4 left-6 right-6">
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-white">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#1F2A28]">
               {t.victory.title}
             </h2>
           </div>
         </div>
 
         <div className="p-6 space-y-5">
-          <p className="text-sm text-[#5E544C] leading-relaxed">
-            {t.victory.bodyBeforeProf} <strong className="text-[#26201C]">{prof.name}</strong>
+          <p className="text-sm text-[#535F5B] leading-relaxed">
+            {t.victory.bodyBeforeProf} <strong className="text-[#1F2A28]">{prof.name}</strong>
             {language === 'bn' ? ' ' : ''}
             {t.victory.bodyMid}{' '}
-            <strong className="font-mono text-[#169C5E]">
+            <strong className="font-mono text-[#16A34A]">
               {monthsTaken} {t.victory.bodyAfter}
             </strong>
           </p>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 rounded-2xl bg-white p-4 font-mono tabular-nums">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 rounded-2xl bg-[#EAE4D8] p-4 font-mono tabular-nums">
             <div>
-              <div className="font-sans text-xs text-[#665B53]">{t.victory.totalPassive}</div>
-              <div className="text-base font-bold text-[#169C5E] mt-0.5">
+              <div className="font-sans text-xs text-[#535F5B]">{t.victory.totalPassive}</div>
+              <div className="text-base font-bold text-[#16A34A] mt-0.5">
                 +{formatCurrency(summary.passiveIncome)}
                 {t.common.perMonth}
               </div>
             </div>
             <div>
-              <div className="font-sans text-xs text-[#665B53]">{t.victory.monthlyExpenses}</div>
+              <div className="font-sans text-xs text-[#535F5B]">{t.victory.monthlyExpenses}</div>
               <div className="text-base font-bold text-[#DC2626] mt-0.5">
                 -{formatCurrency(summary.totalExpenses)}
                 {t.common.perMonth}
               </div>
             </div>
             <div>
-              <div className="font-sans text-xs text-[#665B53]">{t.victory.monthsTaken}</div>
-              <div className="text-base font-bold text-[#26201C] mt-0.5">
+              <div className="font-sans text-xs text-[#535F5B]">{t.victory.monthsTaken}</div>
+              <div className="text-base font-bold text-[#1F2A28] mt-0.5">
                 {monthsTaken} {t.common.monthsShort}
               </div>
             </div>
             <div>
-              <div className="font-sans text-xs text-[#665B53]">{t.victory.totalAssets}</div>
-              <div className="text-base font-bold text-[#26201C] mt-0.5">
+              <div className="font-sans text-xs text-[#535F5B]">{t.victory.totalAssets}</div>
+              <div className="text-base font-bold text-[#1F2A28] mt-0.5">
                 {formatCurrency(summary.totalAssets)}
               </div>
             </div>
             <div>
-              <div className="font-sans text-xs text-[#665B53]">{t.victory.totalLiabilities}</div>
+              <div className="font-sans text-xs text-[#535F5B]">{t.victory.totalLiabilities}</div>
               <div className="text-base font-bold text-[#DC2626] mt-0.5">
                 {formatCurrency(summary.totalLiabilities)}
               </div>
             </div>
             <div>
-              <div className="font-sans text-xs text-[#665B53]">{t.victory.netWorth}</div>
-              <div className="text-base font-bold text-[#169C5E] mt-0.5">
+              <div className="font-sans text-xs text-[#535F5B]">{t.victory.netWorth}</div>
+              <div className="text-base font-bold text-[#16A34A] mt-0.5">
                 {formatCurrency(summary.netWorth)}
               </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-[#5E544C]">
+          <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-[#535F5B]">
             <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-[#169C5E]" />
+              <CheckCircle2 className="h-4 w-4 text-[#16A34A]" />
               {countLabel(game.properties.length, t.victory.propertiesCount)}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-[#169C5E]" />
+              <CheckCircle2 className="h-4 w-4 text-[#16A34A]" />
               {countLabel(game.businesses.length, t.victory.businessesCount)}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-[#169C5E]" />
+              <CheckCircle2 className="h-4 w-4 text-[#16A34A]" />
               {countLabel(game.stocks.length, t.victory.stocksCount)}
             </span>
           </div>
@@ -133,14 +135,14 @@ export const VictoryModal: React.FC<VictoryModalProps> = ({
             <button
               type="button"
               onClick={onReturnToMenu}
-              className="w-full sm:w-auto min-h-[48px] rounded-2xl bg-[#EAD7C3] hover:bg-[#DFC9B2] px-5 py-2.5 text-sm font-bold text-[#26201C] transition-colors"
+              className="w-full sm:w-auto min-h-[48px] rounded-xl border border-[#D3CAB9] bg-[#EAE4D8] hover:bg-[#E1D9CC] px-5 py-2.5 text-sm font-bold text-[#1F2A28] transition-colors"
             >
               {t.victory.mainMenuBtn}
             </button>
             <button
               type="button"
               onClick={onContinuePlaying}
-              className="w-full sm:w-auto min-h-[48px] rounded-2xl bg-[#F7CA44] hover:bg-[#EBBF36] px-6 py-2.5 text-sm font-bold text-[#26201C] transition-colors"
+              className="w-full sm:w-auto min-h-[48px] rounded-xl bg-[#2F6F5E] hover:bg-[#255B4D] px-6 py-2.5 text-sm font-bold text-white transition-colors"
             >
               {t.victory.continueBtn}
             </button>

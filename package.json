@@ -12,6 +12,8 @@
   },
   "dependencies": {
     "@fontsource/dm-sans": "^5.3.0",
+    "@fontsource/hind-siliguri": "^5.3.1",
+    "@fontsource/inter": "^5.3.2",
     "@fontsource/jetbrains-mono": "^5.3.0",
     "@fontsource/plus-jakarta-sans": "^5.3.0",
     "@google/genai": "^2.4.0",

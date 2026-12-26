@@ -1,14 +1,14 @@
 import React from 'react';
-import bankerImg from '../../assets/images/char_banker_1795407453116.jpg';
-import businessOwnerImg from '../../assets/images/char_business_owner_1795407486713.jpg';
-import doctorImg from '../../assets/images/char_doctor_1795407452094.jpg';
-import engineerImg from '../../assets/images/char_engineer_1795407452483.jpg';
-import freelancerImg from '../../assets/images/char_freelancer_1795407666907.jpg';
-import govtEmployeeImg from '../../assets/images/char_govt_employee_1795407452891.jpg';
-import lawyerImg from '../../assets/images/char_lawyer_1795407451689.jpg';
-import officeClerkImg from '../../assets/images/char_office_clerk_1795407452406.jpg';
-import softwareDevImg from '../../assets/images/char_software_dev_1795407453037.jpg';
-import teacherImg from '../../assets/images/char_teacher_1795407453109.jpg';
+import bankerImg from '../../assets/images/char_banker_1795407453116.webp';
+import businessOwnerImg from '../../assets/images/char_business_owner_1795407486713.webp';
+import doctorImg from '../../assets/images/char_doctor_1795407452094.webp';
+import engineerImg from '../../assets/images/char_engineer_1795407452483.webp';
+import freelancerImg from '../../assets/images/char_freelancer_1795407666907.webp';
+import govtEmployeeImg from '../../assets/images/char_govt_employee_1795407452891.webp';
+import lawyerImg from '../../assets/images/char_lawyer_1795407451689.webp';
+import officeClerkImg from '../../assets/images/char_office_clerk_1795407452406.webp';
+import softwareDevImg from '../../assets/images/char_software_dev_1795407453037.webp';
+import teacherImg from '../../assets/images/char_teacher_1795407453109.webp';
 
 interface ProfessionAvatarProps {
   professionId: string;
@@ -28,9 +28,30 @@ const PROFESSION_PORTRAITS: Record<string, string> = {
   freelancer: freelancerImg,
 };
 
+let portraitsPreloaded = false;
+const decodedPortraitCache: HTMLImageElement[] = [];
+
 /**
- * Stylized 3D character portraits for each of the 10 playable professions,
- * softly feathered at the perimeter so they blend seamlessly into the warm cream (#F6E7D7) canvas.
+ * Eagerly preloads and decodes all 10 transparent profession portraits so swiping
+ * between professions is instantaneous with zero flicker or decoding lag.
+ */
+export function preloadProfessionPortraits(): void {
+  if (portraitsPreloaded || typeof window === 'undefined') return;
+  portraitsPreloaded = true;
+  Object.values(PROFESSION_PORTRAITS).forEach((url) => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = url;
+    decodedPortraitCache.push(img);
+    if (typeof img.decode === 'function') {
+      img.decode().catch(() => {});
+    }
+  });
+}
+
+/**
+ * Transparent 3D character portraits for each of the 10 playable professions.
+ * Background is removed to true alpha transparency so every portrait sits directly on its card background.
  */
 export const ProfessionAvatar: React.FC<ProfessionAvatarProps> = ({
   professionId,
@@ -44,8 +65,10 @@ export const ProfessionAvatar: React.FC<ProfessionAvatarProps> = ({
       alt=""
       aria-hidden="true"
       draggable={false}
+      loading="eager"
+      decoding="sync"
       referrerPolicy="no-referrer"
-      className={`${className} object-cover object-top select-none cf-portrait-feather`}
+      className={`${className} object-contain object-bottom select-none [filter:saturate(0.92)_contrast(0.98)_brightness(0.98)]`}
     />
   );
 };

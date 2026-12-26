@@ -343,16 +343,16 @@ export const EventsView: React.FC<EventsViewProps> = ({
       </h2>
 
       {ignoreEvents ? (
-        <section className="rounded-3xl bg-[#F6E7D7] p-7 text-center text-[#26201C] shadow-lg space-y-3">
+        <section className="rounded-2xl border border-[#C9C1B2] bg-[#EDE7DC] shadow-[0_12px_28px_rgba(18,28,26,0.26)] p-7 text-center text-[#1F2A28] shadow-[0_10px_24px_rgba(18,28,26,0.24)] space-y-3">
           <EyeOff className="h-9 w-9 text-[#686CA8] mx-auto" />
           <div className="text-base font-bold">{t.events.ignoreModeTitle}</div>
-          <p className="text-xs sm:text-sm text-[#5E544C] max-w-md mx-auto">
+          <p className="text-xs sm:text-sm text-[#535F5B] max-w-md mx-auto">
             {t.events.ignoreModeDesc}
           </p>
           <button
             type="button"
             onClick={() => onToggleIgnoreEvents(false)}
-            className="min-h-[44px] rounded-2xl bg-[#F7CA44] hover:bg-[#EBBF36] px-5 py-2 text-xs sm:text-sm font-bold text-[#26201C] transition-colors"
+            className="min-h-[44px] rounded-xl bg-[#2F6F5E] hover:bg-[#255B4D] px-5 py-2 text-xs sm:text-sm font-extrabold text-white shadow-sm transition-colors"
           >
             {t.events.enableEventsBtn}
           </button>
@@ -360,8 +360,8 @@ export const EventsView: React.FC<EventsViewProps> = ({
       ) : (
         <section className="space-y-4">
           {pending.length === 0 ? (
-            <div className="rounded-3xl bg-[#F6E7D7] p-8 text-center text-[#26201C] shadow-lg">
-              <CheckCircle2 className="h-9 w-9 text-[#169C5E] mx-auto" />
+            <div className="rounded-2xl border border-[#C9C1B2] bg-[#EDE7DC] shadow-[0_12px_28px_rgba(18,28,26,0.26)] p-8 text-center text-[#1F2A28] shadow-[0_10px_24px_rgba(18,28,26,0.24)]">
+              <CheckCircle2 className="h-9 w-9 text-[#16A34A] mx-auto" />
               <div className="mt-2 text-base font-bold">{t.events.allResolvedTitle}</div>
             </div>
           ) : (
@@ -418,7 +418,7 @@ export const EventsView: React.FC<EventsViewProps> = ({
                 return (
                   <article
                     key={evt.id}
-                    className="rounded-3xl bg-[#F6E7D7] p-5 sm:p-6 text-[#26201C] flex flex-col justify-between gap-4 shadow-lg"
+                    className="rounded-2xl border border-[#C9C1B2] bg-[#EDE7DC] shadow-[0_12px_28px_rgba(18,28,26,0.26)] p-5 sm:p-6 text-[#1F2A28] flex flex-col justify-between gap-4 shadow-[0_10px_24px_rgba(18,28,26,0.24)]"
                   >
                     <div className="space-y-3.5">
                       {/* Top Header: Kicker + Title on Left, Isometric Illustration on Right */}
@@ -427,7 +427,7 @@ export const EventsView: React.FC<EventsViewProps> = ({
                           <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-[#7A6E65]">
                             <span>{durationLabel}</span>
                           </div>
-                          <h3 className="mt-1 font-display text-lg sm:text-xl font-bold text-[#26201C] leading-snug text-balance">
+                          <h3 className="mt-1 font-display text-lg sm:text-xl font-bold text-[#1F2A28] leading-snug text-balance">
                             {evt.title}
                           </h3>
                         </div>
@@ -440,19 +440,19 @@ export const EventsView: React.FC<EventsViewProps> = ({
                       </div>
 
                       {/* Description */}
-                      <p className="text-sm sm:text-base text-[#4A423C] leading-relaxed">
+                      <p className="text-sm sm:text-base text-[#4A5653] leading-relaxed">
                         {evt.description}
                       </p>
 
                       {/* Hairline Divider */}
-                      <div className="border-t border-[#DFCBB5]" />
+                      <div className="border-t border-[#C9C1B2]" />
 
                       {/* Clean Key-Value Financial Rows */}
                       <div className="space-y-1.5 text-sm sm:text-base text-[#3B332E] tabular-nums">
                         {metricRows.map((row, idx) => (
                           <div key={idx} className="flex flex-wrap items-baseline gap-1.5">
-                            <span className="text-[#5E544C]">{row.label}:</span>
-                            <span className="font-bold text-[#26201C]">{row.value}</span>
+                            <span className="text-[#535F5B]">{row.label}:</span>
+                            <span className="font-bold text-[#1F2A28]">{row.value}</span>
                           </div>
                         ))}
                       </div>
@@ -460,12 +460,6 @@ export const EventsView: React.FC<EventsViewProps> = ({
 
                     {/* Action Footer: Coral X & Gold + Squircle Buttons */}
                     <div className="pt-1 space-y-2.5">
-                      {needsCash && (
-                        <div className="text-center text-xs font-semibold text-[#DC2626]">
-                          {t.common.insufficientCash}
-                        </div>
-                      )}
-
                       <div className="flex items-center justify-center gap-12">
                         <button
                           type="button"
@@ -476,7 +470,7 @@ export const EventsView: React.FC<EventsViewProps> = ({
                           }
                           aria-label={declineChoice?.label ?? t.events.ignoreSingleBtn}
                           title={declineChoice?.label ?? t.events.ignoreSingleBtn}
-                          className="w-14 h-12 min-h-[48px] inline-flex items-center justify-center rounded-2xl bg-[#EE7A7A] hover:bg-[#E46868] active:scale-[0.97] text-[#26201C] shadow-sm transition-all"
+                          className="w-14 h-12 min-h-[48px] inline-flex items-center justify-center rounded-xl border border-[#DBB8B2] bg-[#F3E2DF] hover:bg-[#EED6D2] active:scale-[0.97] text-[#DC2626] shadow-sm transition-all"
                         >
                           <X className="h-6 w-6 stroke-[2.5]" />
                         </button>
@@ -488,7 +482,7 @@ export const EventsView: React.FC<EventsViewProps> = ({
                             onClick={() => onResolveEvent(evt.id, primaryChoice.id)}
                             aria-label={primaryChoice.label}
                             title={primaryChoice.label}
-                            className="w-14 h-12 min-h-[48px] inline-flex items-center justify-center rounded-2xl bg-[#F7CA44] hover:bg-[#EBBF36] active:scale-[0.97] text-[#26201C] shadow-sm transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                            className="w-14 h-12 min-h-[48px] inline-flex items-center justify-center rounded-xl bg-[#2F6F5E] hover:bg-[#255B4D] active:scale-[0.97] text-white shadow-[0_6px_16px_rgba(47,111,94,0.38)] transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                           >
                             <Plus className="h-7 w-7 stroke-[2.5]" />
                           </button>
@@ -499,7 +493,7 @@ export const EventsView: React.FC<EventsViewProps> = ({
                         <button
                           type="button"
                           onClick={() => onResolveEvent(evt.id, emergencyLoanChoice.id)}
-                          className="w-full min-h-[44px] rounded-2xl bg-white/85 hover:bg-white px-4 py-2 text-xs sm:text-sm font-bold text-[#26201C] transition-colors"
+                          className="w-full min-h-[44px] rounded-xl border border-[#C9C1B2] bg-[#E3DBD0] hover:bg-[#E1D9CC] px-4 py-2 text-xs sm:text-sm font-bold text-[#1F2A28] transition-colors"
                         >
                           {emergencyLoanChoice.label}
                         </button>
@@ -515,7 +509,7 @@ export const EventsView: React.FC<EventsViewProps> = ({
 
       {(game.pendingOpportunityDeals ?? []).length > 0 && (
         <section className="space-y-3 pt-1">
-          <div className="text-xs sm:text-sm font-semibold text-white/80">
+          <div className="text-xs sm:text-sm font-semibold text-[#D4DFDA]">
             {language === 'bn'
               ? 'সক্রিয় সুযোগ বিনিয়োগ (মাস শেষে ফলাফল দেখা যাবে)'
               : 'Active Opportunity Investments (Results at Month Close)'}
@@ -524,19 +518,19 @@ export const EventsView: React.FC<EventsViewProps> = ({
             {(game.pendingOpportunityDeals ?? []).map((deal) => (
               <div
                 key={deal.id}
-                className="rounded-3xl bg-[#F6E7D7] p-4 sm:p-5 text-[#26201C] shadow-lg flex items-center justify-between gap-3"
+                className="rounded-2xl border border-[#C9C1B2] bg-[#EDE7DC] shadow-[0_12px_28px_rgba(18,28,26,0.26)] p-4 sm:p-5 text-[#1F2A28] shadow-[0_10px_24px_rgba(18,28,26,0.24)] flex items-center justify-between gap-3"
               >
                 <div className="min-w-0">
-                  <div className="font-display text-base sm:text-lg font-bold text-[#26201C] leading-snug">
+                  <div className="font-display text-base sm:text-lg font-bold text-[#1F2A28] leading-snug">
                     {language === 'bn' ? deal.titleBn : deal.titleEn}
                   </div>
-                  <div className="mt-1 text-xs sm:text-sm text-[#5E544C] tabular-nums">
+                  <div className="mt-1 text-xs sm:text-sm text-[#535F5B] tabular-nums">
                     {language === 'bn'
                       ? `বিনিয়োগ করা হয়েছে: ${formatCurrency(deal.cost)}`
                       : `Invested: ${formatCurrency(deal.cost)}`}
                   </div>
                 </div>
-                <span className="shrink-0 rounded-xl bg-[#EFE0CC] px-3 py-1.5 text-xs font-bold text-[#5E544C]">
+                <span className="shrink-0 rounded-xl border border-[#BDB3A1] bg-[#E3DBD0] px-3 py-1.5 text-xs font-bold text-[#3C4845]">
                   {language === 'bn' ? 'মাস শেষে ফলাফল' : 'Month Close'}
                 </span>
               </div>

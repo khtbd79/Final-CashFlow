@@ -7,12 +7,13 @@ import {
   TrendingDown,
   TrendingUp,
 } from 'lucide-react';
-import menuWealthHeroImg from '../../assets/images/menu_wealth_hero_1795324461170.jpg';
+import menuWealthHeroImg from '../../assets/images/menu_wealth_hero_1795324461170.webp';
 import { getT } from '../../data/i18n';
 import { localizeTransactionText, localizeTurnNote } from '../../data/localization';
 import { formatCurrency, formatYearMonth } from '../../engine/prng';
 import { LanguageCode, TurnSummary } from '../../types/game';
 import { TurnSummaryEventIllustration } from '../common/LifestyleIllustrations';
+import { scrollToTopInstant } from '../../utils/scroll';
 
 interface TurnSummaryModalProps {
   summary: TurnSummary | null;
@@ -40,7 +41,7 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
 
   useEffect(() => {
     if (summary) {
-      window.scrollTo({ top: 0 });
+      scrollToTopInstant();
     }
   }, [summary]);
 
@@ -87,23 +88,26 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
 
   return (
     <div
-      className="relative z-50 min-h-[100dvh] bg-[#191C24] text-white"
+      className="relative z-50 min-h-[100dvh] bg-[#293A37] text-white"
       role="dialog"
       aria-modal="true"
       aria-label={headerTitle}
     >
-      {/* Cityscape Atmospheric Backdrop matching GameShell */}
-      <div className="pointer-events-none fixed inset-0 z-0">
-        {!bgError && (
-          <img
-            src={menuWealthHeroImg}
-            alt=""
-            referrerPolicy="no-referrer"
-            onError={() => setBgError(true)}
-            className="h-full w-full object-cover brightness-[0.34] contrast-[1.06]"
-          />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#14171F]/80 via-[#191C24]/82 to-[#14171F]/94" />
+      {/* Crisp Blue Header Band over Airy Ice-Blue Surface */}
+      <div className="pointer-events-none fixed inset-0 z-0 cf-obsidian-canvas">
+        <div className="cf-crimson-hero relative h-44 w-full overflow-hidden">
+          {!bgError && (
+            <img
+              src={menuWealthHeroImg}
+              alt=""
+              loading="eager"
+              decoding="sync"
+              referrerPolicy="no-referrer"
+              onError={() => setBgError(true)}
+              className="h-full w-full object-cover sepia-[0.25] saturate-[0.65] opacity-20 mix-blend-luminosity"
+            />
+          )}
+        </div>
       </div>
 
       <div className="relative z-10 mx-auto w-full max-w-lg px-4 pt-5 pb-[calc(28px+env(safe-area-inset-bottom,0px))] space-y-5">
@@ -113,9 +117,9 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
             <h2 className="font-display text-2xl font-bold tracking-tight text-white">
               {headerTitle}
             </h2>
-            <div className="mt-1 flex flex-wrap items-center gap-2 text-xs font-mono text-white/70">
+            <div className="mt-1 flex flex-wrap items-center gap-2 text-xs font-mono text-[#D4DFDA]">
               <span>{formatYearMonth(completedYear, completedMonth, language)}</span>
-              <span className="rounded-md bg-[#169C5E]/25 px-2 py-0.5 font-sans font-bold text-[#4ADE80]">
+              <span className="rounded-md bg-[#16A34A] px-2 py-0.5 font-sans font-bold text-white shadow-sm">
                 {t.turnSummary.completedBadge}
               </span>
             </div>
@@ -124,7 +128,7 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
           <button
             type="button"
             onClick={() => setShowHelp((prev) => !prev)}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-white/80 text-white/95 hover:bg-white/10 transition-colors"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-white/80 text-white hover:bg-white/15 transition-colors"
             aria-label={isBn ? 'সারসংক্ষেপ সাহায্য' : 'Summary help'}
           >
             <HelpCircle className="h-5 w-5" />
@@ -132,7 +136,7 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
         </header>
 
         {showHelp && (
-          <div className="rounded-2xl bg-[#222733]/95 border border-white/15 p-4 text-xs sm:text-sm text-white/90 leading-relaxed shadow-lg">
+          <div className="rounded-2xl bg-[#EDE7DC] border border-white/15 p-4 text-xs sm:text-sm text-[#263330] leading-relaxed shadow-[0_12px_28px_rgba(18,28,26,0.28)]">
             {isBn
               ? 'এই সারসংক্ষেপে আপনার সমাপ্ত মাসের মোট মূলধন ও আর্থিক স্বাধীনতার অগ্রগতি, বেতন, সক্রিয় বিনিয়োগের ফলাফল (%) এবং মাসের বিশেষ ইভেন্টসমূহ দেখানো হয়েছে। নিচে "চালিয়ে যান" বাটনে ক্লিক করলে নতুন মাস শুরু হবে।'
               : 'This summary shows your ending Capital & Financial Freedom progress, Salary, active Investment returns (%), and completed monthly Events. Tap "Continue" below to enter the new month.'}
@@ -140,54 +144,54 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
         )}
 
         {/* Capital & Goal Progress Card */}
-        <section className="rounded-2xl bg-[#F6E7D7] p-4 text-[#26201C] shadow-lg">
+        <section className="rounded-2xl bg-[#EDE7DC] p-4 text-[#1F2A28] shadow-[0_12px_28px_rgba(18,28,26,0.28)]">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <div className="text-xs font-semibold text-[#7C6F65]">
+              <div className="text-xs font-semibold text-[#5C6864]">
                 {isBn ? 'মূলধন' : 'Capital'}
               </div>
-              <div className="mt-0.5 font-mono text-lg sm:text-xl font-bold text-[#26201C] tabular-nums">
+              <div className="mt-0.5 font-mono text-lg sm:text-xl font-bold text-[#1F2A28] tabular-nums">
                 {formatCurrency(capitalValue)}
               </div>
             </div>
 
             <div className="min-w-0 text-right">
-              <div className="text-xs font-semibold text-[#7C6F65]">
+              <div className="text-xs font-semibold text-[#5C6864]">
                 {isBn ? 'লক্ষ্য' : 'Goal'}
               </div>
-              <div className="mt-0.5 font-mono text-lg sm:text-xl font-bold text-[#26201C] tabular-nums">
+              <div className="mt-0.5 font-mono text-lg sm:text-xl font-bold text-[#1F2A28] tabular-nums">
                 {formatCurrency(goalValue)}
               </div>
             </div>
           </div>
 
-          <div className="relative mt-3 h-7 w-full overflow-hidden rounded-full bg-white shadow-inner">
+          <div className="relative mt-3 h-7 w-full overflow-hidden rounded-full bg-[#E3DBD0] shadow-inner">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-[#56C2F6] to-[#38BDF8] transition-all duration-500"
+              className="h-full rounded-full bg-gradient-to-r from-[#2F6F5E] to-[#8CC7B0] transition-all duration-500"
               style={{ width: `${capitalPct}%` }}
             />
-            <div className="absolute inset-0 flex items-center justify-center font-mono text-sm font-bold text-[#26201C] tabular-nums">
+            <div className="absolute inset-0 flex items-center justify-center font-mono text-sm font-bold text-[#1F2A28] tabular-nums">
               {capitalPct}%
             </div>
           </div>
         </section>
 
         {/* Salary Card */}
-        <section className="rounded-2xl bg-[#F6E7D7] px-4 py-3.5 text-[#26201C] shadow-lg flex items-center justify-between gap-3">
-          <span className="text-base font-bold text-[#26201C]">
+        <section className="rounded-2xl bg-[#EDE7DC] px-4 py-3.5 text-[#1F2A28] shadow-[0_12px_28px_rgba(18,28,26,0.28)] flex items-center justify-between gap-3">
+          <span className="text-base font-bold text-[#1F2A28]">
             {isBn ? 'বেতন' : 'Salary'}
           </span>
           <div className="text-right font-mono tabular-nums">
-            <div className="text-base font-bold text-[#169C5E]">
+            <div className="text-base font-bold text-[#16A34A]">
               {formatCurrency(summary.salaryReceived)}
             </div>
             <div
               className={`text-xs font-bold ${
                 salaryChangePct > 0
-                  ? 'text-[#169C5E]'
+                  ? 'text-[#16A34A]'
                   : salaryChangePct < 0
                     ? 'text-[#DC2626]'
-                    : 'text-[#7C6F65]'
+                    : 'text-[#5C6864]'
               }`}
             >
               {formatSignedPct(salaryChangePct)}
@@ -202,11 +206,11 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
           </h3>
 
           {investmentResults.length === 0 ? (
-            <div className="rounded-2xl bg-[#F6E7D7] px-4 py-3.5 text-[#26201C] shadow-md flex items-center justify-between gap-3">
-              <span className="text-sm font-semibold text-[#5E544C]">
+            <div className="rounded-2xl bg-[#EDE7DC] px-4 py-3.5 text-[#1F2A28] shadow-md flex items-center justify-between gap-3">
+              <span className="text-sm font-semibold text-[#535F5B]">
                 {isBn ? 'কোনো সক্রিয় বিনিয়োগ নেই' : 'No active investments'}
               </span>
-              <span className="font-mono text-base font-bold text-[#7C6F65] tabular-nums">0%</span>
+              <span className="font-mono text-base font-bold text-[#5C6864] tabular-nums">0%</span>
             </div>
           ) : (
             <div className="space-y-2.5">
@@ -215,19 +219,19 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
                 return (
                   <div
                     key={item.category}
-                    className="rounded-2xl bg-[#F6E7D7] px-4 py-3.5 text-[#26201C] shadow-md flex items-center justify-between gap-3"
+                    className="rounded-2xl bg-[#EDE7DC] px-4 py-3.5 text-[#1F2A28] shadow-md flex items-center justify-between gap-3"
                   >
-                    <span className="text-base font-bold text-[#26201C]">
+                    <span className="text-base font-bold text-[#1F2A28]">
                       {isBn ? item.labelBn : item.labelEn}
                     </span>
                     <div className="text-right font-mono tabular-nums">
                       <div
                         className={`text-base font-bold ${
                           item.returnPct > 0
-                            ? 'text-[#169C5E]'
+                            ? 'text-[#16A34A]'
                             : item.returnPct < 0
                               ? 'text-[#DC2626]'
-                              : 'text-[#665B53]'
+                              : 'text-[#535F5B]'
                         }`}
                       >
                         {formatSignedPct(item.returnPct)}
@@ -235,7 +239,7 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
                       {item.amountDelta !== 0 && (
                         <div
                           className={`text-xs font-semibold ${
-                            isPositive ? 'text-[#169C5E]/85' : 'text-[#DC2626]/85'
+                            isPositive ? 'text-[#16A34A]/85' : 'text-[#DC2626]/85'
                           }`}
                         >
                           {formatCurrency(item.amountDelta, true)}
@@ -271,7 +275,7 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
                 return (
                   <div
                     key={card.id}
-                    className="rounded-2xl bg-[#F6E7D7] p-5 text-center text-[#26201C] shadow-lg"
+                    className="rounded-2xl bg-[#EDE7DC] p-5 text-center text-[#1F2A28] shadow-[0_12px_28px_rgba(18,28,26,0.28)]"
                   >
                     <div className="mb-3">
                       <TurnSummaryEventIllustration
@@ -284,14 +288,14 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
 
                     {title && (
                       <div className="inline-flex items-center justify-center gap-1.5">
-                        <h4 className="font-display text-base sm:text-lg font-bold text-[#26201C]">
+                        <h4 className="font-display text-base sm:text-lg font-bold text-[#1F2A28]">
                           {title}
                         </h4>
                         {card.kind === 'inflation' && (
                           <button
                             type="button"
                             onClick={() => setShowInflationHelp((prev) => !prev)}
-                            className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-[#26201C]/70 text-[#26201C] hover:bg-black/5"
+                            className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-[#A8C7BB]/60 text-[#1F2A28] hover:bg-black/5"
                             aria-label={isBn ? 'মুদ্রাস্ফীতি তথ্য' : 'Inflation info'}
                           >
                             <span className="font-mono text-[11px] font-bold">?</span>
@@ -301,7 +305,7 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
                     )}
 
                     {card.kind === 'inflation' && showInflationHelp && (
-                      <div className="mt-2 rounded-xl bg-white/85 px-3 py-2 text-xs text-[#4A423C] leading-relaxed">
+                      <div className="mt-2 rounded-xl bg-[#E3DBD0] px-3 py-2 text-xs text-[#4A5653] leading-relaxed">
                         {isBn
                           ? 'প্রতি বছর শেষে মুদ্রাস্ফীতি নির্ধারিত হয়। "+" চিহ্ন মানে পণ্য, বীমা, শিক্ষা ও জীবনযাত্রার খরচ সেই শতাংশ হারে বেড়েছে; আর নিচের ব্যাজ থেকে দেখতে পাবেন আগের বছরের তুলনায় মুদ্রাস্ফীতির হার বেড়েছে নাকি কমেছে।'
                           : 'Inflation updates once per year. "+" means living expenses, insurance, and tuition rose by that percentage, and the badge below compares the new rate against last year.'}
@@ -309,7 +313,7 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
                     )}
 
                     {desc && (
-                      <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-[#4A423C] font-medium">
+                      <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-[#4A5653] font-medium">
                         {desc}
                       </p>
                     )}
@@ -317,7 +321,7 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
                     {card.amountDisplay !== undefined && card.kind !== 'inflation' && (
                       <div
                         className={`mt-2.5 font-mono text-xl font-bold tabular-nums ${
-                          card.amountDisplay >= 0 ? 'text-[#169C5E]' : 'text-[#DC2626]'
+                          card.amountDisplay >= 0 ? 'text-[#16A34A]' : 'text-[#DC2626]'
                         }`}
                       >
                         {card.amountDisplay >= 0
@@ -330,13 +334,13 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
                       <div className="mt-2.5 space-y-2">
                         <div
                           className={`inline-flex items-center justify-center gap-1.5 font-mono text-2xl font-extrabold tabular-nums ${
-                            card.highlightPct > 0 ? 'text-[#26201C]' : 'text-[#169C5E]'
+                            card.highlightPct > 0 ? 'text-[#1F2A28]' : 'text-[#16A34A]'
                           }`}
                         >
                           {card.highlightPct > 0 ? (
                             <TrendingUp className="h-5 w-5 text-[#DC2626]" />
                           ) : (
-                            <TrendingDown className="h-5 w-5 text-[#169C5E]" />
+                            <TrendingDown className="h-5 w-5 text-[#16A34A]" />
                           )}
                           <span>{card.highlightPct}%</span>
                         </div>
@@ -346,10 +350,10 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
                             <span
                               className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ${
                                 card.trendDeltaPct > 0
-                                  ? 'bg-[#FEE2E2] text-[#B91C1C]'
+                                  ? 'bg-[#F3E2DF] text-[#9E3A32]'
                                   : card.trendDeltaPct < 0
-                                    ? 'bg-[#DCFCE7] text-[#15803D]'
-                                    : 'bg-[#E5DCD2] text-[#4A423C]'
+                                    ? 'bg-[#DCEBE3] text-[#1E5C42]'
+                                    : 'bg-[#E3DBD0] text-[#4A5653]'
                               }`}
                             >
                               {card.trendDeltaPct > 0
@@ -368,8 +372,8 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
                             <span
                               className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ${
                                 card.highlightPct > 0
-                                  ? 'bg-[#FEE2E2] text-[#B91C1C]'
-                                  : 'bg-[#DCFCE7] text-[#15803D]'
+                                  ? 'bg-[#F3E2DF] text-[#9E3A32]'
+                                  : 'bg-[#DCEBE3] text-[#1E5C42]'
                               }`}
                             >
                               {card.highlightPct > 0
@@ -386,7 +390,7 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
                     )}
 
                     {resultText && (
-                      <div className="mt-3 pt-2.5 border-t border-[#DFCBB5] text-sm font-bold text-[#26201C]">
+                      <div className="mt-3 pt-2.5 border-t border-[#C9C1B2] text-sm font-bold text-[#1F2A28]">
                         {resultText}
                       </div>
                     )}
@@ -399,29 +403,29 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
 
         {/* Black Swan quick alert banner if Black Swan happened and wasn't already clear */}
         {summary.blackSwanTriggered && !eventCards.some((c) => c.kind === 'black_swan') && (
-          <div className="rounded-2xl bg-[#191C24] border border-[#F7CA44]/40 p-4 text-white flex items-center gap-3">
-            <AlertTriangle className="h-5 w-5 text-[#F7CA44] shrink-0" />
+          <div className="rounded-xl bg-[#F3E2DF] border border-[#D19E98] p-4 text-[#1F2A28] flex items-center gap-3">
+            <AlertTriangle className="h-5 w-5 text-[#1F2A28] shrink-0" />
             <div className="text-xs sm:text-sm">{t.turnSummary.blackSwanTitle}</div>
           </div>
         )}
 
         {/* Collapsible Cashflow & Actions Breakdown */}
-        <section className="rounded-2xl bg-[#F6E7D7]/95 text-[#26201C] shadow-md overflow-hidden">
+        <section className="rounded-2xl bg-[#EDE7DC] text-[#1F2A28] shadow-md overflow-hidden">
           <button
             type="button"
             onClick={() => setShowDetails((prev) => !prev)}
-            className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-[#EFE0CE] transition-colors"
+            className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-[#E3DBD0] transition-colors"
           >
             <div>
-              <div className="text-sm font-bold text-[#26201C]">
+              <div className="text-sm font-bold text-[#1F2A28]">
                 {isBn ? 'আয়, খরচ ও কার্যক্রমের বিবরণী' : 'Cashflow & Actions Breakdown'}
               </div>
-              <div className="text-xs font-mono text-[#665B53] mt-0.5 tabular-nums">
+              <div className="text-xs font-mono text-[#535F5B] mt-0.5 tabular-nums">
                 {t.turnSummary.netCashChange}:{' '}
                 <span
                   className={
                     summary.netTurnCashChange >= 0
-                      ? 'font-bold text-[#169C5E]'
+                      ? 'font-bold text-[#16A34A]'
                       : 'font-bold text-[#DC2626]'
                   }
                 >
@@ -430,35 +434,35 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
               </div>
             </div>
             {showDetails ? (
-              <ChevronUp className="h-5 w-5 text-[#5E544C] shrink-0" />
+              <ChevronUp className="h-5 w-5 text-[#535F5B] shrink-0" />
             ) : (
-              <ChevronDown className="h-5 w-5 text-[#5E544C] shrink-0" />
+              <ChevronDown className="h-5 w-5 text-[#535F5B] shrink-0" />
             )}
           </button>
 
           {showDetails && (
-            <div className="px-4 pb-4 pt-2 border-t border-[#E2CEB9] space-y-3 text-xs sm:text-sm">
+            <div className="px-4 pb-4 pt-2 border-t border-[#C9C1B2] space-y-3 text-xs sm:text-sm">
               {/* Income & Expense lines */}
               <div className="space-y-1.5 font-mono tabular-nums">
                 <div className="flex justify-between">
-                  <span className="font-sans text-[#5E544C]">{t.turnSummary.salaryReceived}</span>
-                  <span className="font-bold text-[#169C5E]">
+                  <span className="font-sans text-[#535F5B]">{t.turnSummary.salaryReceived}</span>
+                  <span className="font-bold text-[#16A34A]">
                     +{formatCurrency(summary.salaryReceived)}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="font-sans text-[#5E544C]">{t.turnSummary.passiveReceived}</span>
-                  <span className="font-bold text-[#169C5E]">
+                  <span className="font-sans text-[#535F5B]">{t.turnSummary.passiveReceived}</span>
+                  <span className="font-bold text-[#16A34A]">
                     +{formatCurrency(summary.passiveIncomeReceived)}
                   </span>
                 </div>
 
                 {passiveBreakdown.length > 0 && (
-                  <div className="rounded-xl bg-white/75 px-3 py-2 space-y-1 text-xs">
+                  <div className="rounded-xl bg-[#E3DBD0] px-3 py-2 space-y-1 text-xs">
                     {passiveBreakdown.map((item) => (
                       <div key={item.label} className="flex justify-between gap-2">
-                        <span className="font-sans text-[#665B53]">{item.label}</span>
-                        <span className="font-bold text-[#169C5E]">+{formatCurrency(item.val)}</span>
+                        <span className="font-sans text-[#535F5B]">{item.label}</span>
+                        <span className="font-bold text-[#16A34A]">+{formatCurrency(item.val)}</span>
                       </div>
                     ))}
                   </div>
@@ -466,38 +470,38 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
 
                 {summary.activeBusinessRevenue > 0 && (
                   <div className="flex justify-between">
-                    <span className="font-sans text-[#5E544C]">{t.turnSummary.activeBizRev}</span>
-                    <span className="font-bold text-[#169C5E]">
+                    <span className="font-sans text-[#535F5B]">{t.turnSummary.activeBizRev}</span>
+                    <span className="font-bold text-[#16A34A]">
                       +{formatCurrency(summary.activeBusinessRevenue)}
                     </span>
                   </div>
                 )}
 
-                <div className="border-t border-[#E2CEB9] my-1.5" />
+                <div className="border-t border-[#C9C1B2] my-1.5" />
 
                 <div className="flex justify-between">
-                  <span className="font-sans text-[#5E544C]">{t.turnSummary.livingPaid}</span>
+                  <span className="font-sans text-[#535F5B]">{t.turnSummary.livingPaid}</span>
                   <span className="font-bold text-[#DC2626]">
                     -{formatCurrency(summary.livingExpensesPaid)}
                   </span>
                 </div>
                 {(summary.insurancePaid ?? 0) > 0 && (
                   <div className="flex justify-between">
-                    <span className="font-sans text-[#5E544C]">{t.turnSummary.insurancePaid}</span>
+                    <span className="font-sans text-[#535F5B]">{t.turnSummary.insurancePaid}</span>
                     <span className="font-bold text-[#DC2626]">
                       -{formatCurrency(summary.insurancePaid ?? 0)}
                     </span>
                   </div>
                 )}
                 <div className="flex justify-between">
-                  <span className="font-sans text-[#5E544C]">{t.turnSummary.loanPaid}</span>
+                  <span className="font-sans text-[#535F5B]">{t.turnSummary.loanPaid}</span>
                   <span className="font-bold text-[#DC2626]">
                     -{formatCurrency(summary.loanPaymentsPaid)}
                   </span>
                 </div>
                 {summary.businessExpensesPaid > 0 && (
                   <div className="flex justify-between">
-                    <span className="font-sans text-[#5E544C]">{t.turnSummary.bizExpPaid}</span>
+                    <span className="font-sans text-[#535F5B]">{t.turnSummary.bizExpPaid}</span>
                     <span className="font-bold text-[#DC2626]">
                       -{formatCurrency(summary.businessExpensesPaid)}
                     </span>
@@ -505,7 +509,7 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
                 )}
                 {summary.propertyExpensesPaid > 0 && (
                   <div className="flex justify-between">
-                    <span className="font-sans text-[#5E544C]">{t.turnSummary.propMaintPaid}</span>
+                    <span className="font-sans text-[#535F5B]">{t.turnSummary.propMaintPaid}</span>
                     <span className="font-bold text-[#DC2626]">
                       -{formatCurrency(summary.propertyExpensesPaid)}
                     </span>
@@ -514,22 +518,22 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
               </div>
 
               {actions.length > 0 && (
-                <div className="rounded-xl bg-white/80 p-3 space-y-1.5">
-                  <div className="text-xs font-bold text-[#4A423C]">
+                <div className="rounded-xl bg-[#E3DBD0] p-3 space-y-1.5">
+                  <div className="text-xs font-bold text-[#4A5653]">
                     {t.turnSummary.didSectionTitle}
                   </div>
                   {actions.map((act, idx) => (
                     <div key={idx} className="flex justify-between gap-2 text-xs">
-                      <span className="truncate text-[#26201C]">
+                      <span className="truncate text-[#1F2A28]">
                         {localizeTransactionText(act.description, language)}
                       </span>
                       <span
                         className={`font-mono font-bold shrink-0 ${
                           act.amount > 0
-                            ? 'text-[#169C5E]'
+                            ? 'text-[#16A34A]'
                             : act.amount < 0
                               ? 'text-[#DC2626]'
-                              : 'text-[#665B53]'
+                              : 'text-[#535F5B]'
                         }`}
                       >
                         {act.amount === 0 ? '$0' : formatCurrency(act.amount, true)}
@@ -540,8 +544,8 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
               )}
 
               {(summary.inflationRateCurrent ?? 0) > 0 && (
-                <div className="rounded-xl bg-white/80 px-3 py-2 flex items-center justify-between gap-2 text-xs">
-                  <span className="font-semibold text-[#5E544C]">
+                <div className="rounded-xl bg-[#E3DBD0] px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                  <span className="font-semibold text-[#535F5B]">
                     {isBn ? 'বর্তমান বার্ষিক মুদ্রাস্ফীতির হার' : 'Current Annual Inflation Rate'}
                   </span>
                   <span className="font-mono font-bold text-[#DC2626] tabular-nums">
@@ -551,7 +555,7 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
               )}
 
               {summary.notes.length > 0 && (
-                <div className="rounded-xl bg-white/80 p-3 text-xs text-[#5E544C] space-y-1">
+                <div className="rounded-xl bg-[#E3DBD0] p-3 text-xs text-[#535F5B] space-y-1">
                   {summary.notes.map((n, i) => (
                     <div key={i}>• {localizeTurnNote(n, language)}</div>
                   ))}
@@ -572,7 +576,7 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
                   onClose();
                   onGoToTax();
                 }}
-                className="w-full min-h-[48px] rounded-2xl bg-[#169C5E] hover:bg-[#12834E] px-4 py-2.5 text-sm font-bold text-white shadow-md transition-colors"
+                className="w-full min-h-[48px] rounded-2xl bg-[#16A34A] hover:bg-[#12834E] px-4 py-2.5 text-sm font-bold text-white shadow-md transition-colors"
               >
                 {t.turnSummary.payZakatTaxBtn}
               </button>
@@ -581,7 +585,7 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-full min-h-[54px] rounded-2xl bg-[#F7CA44] hover:bg-[#EBBF36] active:scale-[0.99] px-6 py-3 text-base font-bold text-[#26201C] shadow-xl transition-all"
+            className="w-full min-h-[54px] rounded-xl bg-[#2F6F5E] hover:bg-[#255B4D] active:scale-[0.99] px-6 py-3 text-base font-bold text-[#F8F5EF] shadow-[0_12px_28px_rgba(18,28,26,0.28)] transition-all"
           >
             {isBn ? 'চালিয়ে যান' : t.turnSummary.continueBtn}
           </button>

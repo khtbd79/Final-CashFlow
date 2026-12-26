@@ -984,7 +984,8 @@ export function localizeTransactionText(text: string, lang: LanguageCode): strin
     return plan ? `${getInsurancePlanName(plan, 'bn')} বীমা চালু হয়েছে` : 'বীমা চালু হয়েছে';
   }
   if (text.startsWith('Wedding Ceremony')) {
-    return 'বিবাহ অনুষ্ঠান (+১৮ সুখ)';
+    const gain = text.match(/\(\+(\d+)\s+Happiness\)/)?.[1] ?? '10';
+    return `বিবাহ অনুষ্ঠান (+${gain} সুখ)`;
   }
   if (text === 'New Baby Arrival Care') {
     return 'নবজাতক সন্তানের আগমন ও যত্ন';

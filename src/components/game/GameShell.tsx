@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
 import {
   Banknote,
   BarChart3,
@@ -8,9 +8,11 @@ import {
   Coins,
   CreditCard,
   Flame,
+  Frown,
   Gem,
   Home,
   Landmark,
+  Meh,
   Menu,
   PiggyBank,
   Rocket,
@@ -33,10 +35,13 @@ import {
   PersonalAssetId,
   PropertyListing,
 } from '../../types/game';
-import menuWealthHeroImg from '../../assets/images/menu_wealth_hero_1795324461170.jpg';
+import menuWealthHeroImg from '../../assets/images/menu_wealth_hero_1795324461170.webp';
+import victoryFreedomEmblemImg from '../../assets/images/victory_freedom_emblem_1795324460380.webp';
 import { CashflowLogo } from '../common/CashflowLogo';
-import { ConfirmDialog } from '../common/ConfirmDialog';
+import { CrimsonAmbientBg } from '../common/CrimsonAmbientBg';
+import { preloadAllIllustrations } from '../common/LifestyleIllustrations';
 import { PWAInstallButton } from '../common/PWAInstallButton';
+import { scrollToTopInstant } from '../../utils/scroll';
 import { BusinessesView } from './BusinessesView';
 import { DashboardView } from './DashboardView';
 import { EventsView } from './EventsView';
@@ -51,8 +56,6 @@ interface GameShellProps {
   summary: FinancialSummary;
   settings: GameSettings;
   activeSection: NavSection;
-  toast: { text: string; type: 'ok' | 'err' } | null;
-  onDismissToast: () => void;
   onChangeSection: (section: NavSection) => void;
   onNextMonth: () => void;
   onPayMonthlyExpense: () => void;
@@ -107,8 +110,6 @@ export const GameShell: React.FC<GameShellProps> = ({
   summary,
   settings,
   activeSection,
-  toast,
-  onDismissToast,
   onChangeSection,
   onNextMonth,
   onPayMonthlyExpense,
@@ -149,25 +150,36 @@ export const GameShell: React.FC<GameShellProps> = ({
 }) => {
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [investmentSheetOpen, setInvestmentSheetOpen] = useState(false);
-  const [confirmNextOpen, setConfirmNextOpen] = useState(false);
-  const [bgError, setBgError] = useState(false);
 
   useEffect(() => {
+    preloadAllIllustrations();
+    [menuWealthHeroImg, victoryFreedomEmblemImg].forEach((url) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = url;
+      if (typeof img.decode === 'function') img.decode().catch(() => {});
+    });
+  }, []);
+
+  useLayoutEffect(() => {
     setInvestmentSheetOpen(false);
-    window.scrollTo({ top: 0 });
+    scrollToTopInstant();
+    const raf = window.requestAnimationFrame(() => scrollToTopInstant());
+    return () => window.cancelAnimationFrame(raf);
   }, [activeSection]);
 
-  useEffect(() => {
-    window.scrollTo({ top: 0 });
+  useLayoutEffect(() => {
+    scrollToTopInstant();
   }, [mobileDrawerOpen]);
+
+  const handleSelectTab = (section: NavSection) => {
+    setMobileDrawerOpen(false);
+    scrollToTopInstant();
+    onChangeSection(section);
+  };
 
   const lang = settings.language;
   const t = getT(lang);
-  const pendingEventCount = settings.ignoreEvents
-    ? 0
-    : game.pendingEvents.filter((e) => !e.resolved).length;
-  const zakatDueCount = summary.zakatDueEffective > 0 ? 1 : 0;
-  const incomeTaxDueCount = summary.incomeTaxDueEffective > 0 ? 1 : 0;
   const translatedProfessionName = localizeProfession(game.professionId, lang).name;
   const investedTotal = Math.max(0, summary.totalAssets - summary.cashAsset);
 
@@ -183,7 +195,6 @@ export const GameShell: React.FC<GameShellProps> = ({
     id: NavSection;
     label: string;
     icon: React.ComponentType<{ className?: string }>;
-    badge?: number;
   }[] = [
     { id: 'dashboard', label: t.nav.dashboard, icon: Gem },
     { id: 'investments', label: t.nav.investments, icon: PiggyBank },
@@ -191,9 +202,9 @@ export const GameShell: React.FC<GameShellProps> = ({
     { id: 'businesses', label: t.nav.businesses, icon: Briefcase },
     { id: 'loans', label: t.nav.loans, icon: CreditCard },
     { id: 'take_loan', label: t.nav.takeLoan, icon: Banknote },
-    { id: 'zakat', label: t.nav.zakat, icon: Coins, badge: zakatDueCount || undefined },
-    { id: 'tax', label: t.nav.tax, icon: Landmark, badge: incomeTaxDueCount || undefined },
-    { id: 'events', label: t.nav.events, icon: Flame, badge: pendingEventCount || undefined },
+    { id: 'zakat', label: t.nav.zakat, icon: Coins },
+    { id: 'tax', label: t.nav.tax, icon: Landmark },
+    { id: 'events', label: t.nav.events, icon: Flame },
     { id: 'reports', label: t.nav.reports, icon: BarChart3 },
   ];
 
@@ -201,25 +212,16 @@ export const GameShell: React.FC<GameShellProps> = ({
     id: NavSection;
     label: string;
     icon: React.ComponentType<{ className?: string }>;
-    badge?: number;
   }[] = [
     { id: 'dashboard', label: t.nav.dashboard, icon: Gem },
     { id: 'take_loan', label: t.nav.takeLoan, icon: Banknote },
-    { id: 'zakat', label: t.nav.zakat, icon: Coins, badge: zakatDueCount || undefined },
-    { id: 'tax', label: t.nav.tax, icon: Landmark, badge: incomeTaxDueCount || undefined },
+    { id: 'zakat', label: t.nav.zakat, icon: Coins },
+    { id: 'tax', label: t.nav.tax, icon: Landmark },
     { id: 'reports', label: t.nav.reports, icon: BarChart3 },
   ];
 
   const handleNextMonthClick = () => {
-    if (!game.monthlyExpensePaidThisTurn) {
-      onNextMonth();
-      return;
-    }
-    if (settings.confirmNextMonth) {
-      setConfirmNextOpen(true);
-    } else {
-      onNextMonth();
-    }
+    onNextMonth();
   };
 
   const isDrawerSectionActive = [
@@ -233,38 +235,23 @@ export const GameShell: React.FC<GameShellProps> = ({
   ].includes(activeSection);
 
   const formattedPeriod = formatYearMonth(game.year, game.month, lang);
-  const confirmNextDesc = t.shell.confirmNextDescPrefix
-    ? `${t.shell.confirmNextDescPrefix} ${formattedPeriod} ${t.shell.confirmNextDescSuffix}`
-    : `${formattedPeriod} ${t.shell.confirmNextDescSuffix}`;
 
   return (
-    <div className="relative min-h-[100dvh] bg-[#191C24] text-white flex flex-col lg:flex-row">
-      {/* Subtle darkened cityscape atmosphere matching Screenshot 3 */}
-      <div className="pointer-events-none fixed inset-0 z-0">
-        {!bgError && (
-          <img
-            src={menuWealthHeroImg}
-            alt=""
-            referrerPolicy="no-referrer"
-            onError={() => setBgError(true)}
-            className="h-full w-full object-cover brightness-[0.34] contrast-[1.06]"
-          />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#14171F]/80 via-[#191C24]/82 to-[#14171F]/92" />
-      </div>
+    <div className="relative h-[100dvh] w-full overflow-hidden bg-[#182522] text-[#F5F1E8] flex flex-col lg:flex-row">
+      <CrimsonAmbientBg />
 
-      {/* DESKTOP SIDEBAR (lg+) */}
-      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 z-30 border-r border-white/10 bg-[#161920]/95 backdrop-blur-md">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
+      {/* DESKTOP SIDEBAR (lg+) — Solid deep matte pine so content never bleeds through */}
+      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 z-30 border-r border-white/12 bg-[#182522] text-[#F5F1E8] shadow-[4px_0_28px_rgba(8,14,12,0.5)]">
+        <div className="flex items-center justify-between px-4 py-4 border-b border-white/10">
           <button
             type="button"
             onClick={onReturnToMenu}
             className="flex items-center gap-2 text-left hover:opacity-90 transition-opacity"
             aria-label={t.victory.mainMenuBtn}
           >
-            <CashflowLogo className="w-28 h-9" language={lang} />
+            <CashflowLogo className="h-9 w-auto" language={lang} variant="light" />
           </button>
-          <span className="font-mono text-xs text-white/60">
+          <span className="font-mono text-[11px] font-bold text-[#8CC7B0] bg-white/8 border border-white/12 px-2 py-0.5 rounded-md">
             {formatShortLabel(game.year, game.month, lang)}
           </span>
         </div>
@@ -278,37 +265,28 @@ export const GameShell: React.FC<GameShellProps> = ({
               <button
                 key={item.id}
                 type="button"
-                onClick={() => onChangeSection(item.id)}
+                onClick={() => handleSelectTab(item.id)}
                 className={`flex w-full min-h-[44px] items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
                   active
-                    ? 'bg-[#F7CA44] text-[#26201C] shadow-sm'
-                    : 'text-[#8A90A0] hover:bg-white/8 hover:text-white'
+                    ? 'bg-[#2F6F5E] text-[#F8F5EF] font-bold shadow-[0_6px_18px_rgba(18,28,26,0.3)]'
+                    : 'text-[#D2DDD8]/80 hover:bg-white/10 hover:text-[#F5F1E8]'
                 }`}
               >
                 <span className="flex items-center gap-3">
-                  <Icon className={`h-4 w-4 ${active ? 'text-[#26201C]' : 'text-[#8A90A0]'}`} />
+                  <Icon className={`h-4 w-4 ${active ? 'text-[#F8F5EF]' : 'text-[#8CC7B0]'}`} />
                   <span className="whitespace-nowrap">{item.label}</span>
                 </span>
-                {item.badge !== undefined && (
-                  <span
-                    className={`font-mono text-xs font-bold ${
-                      active ? 'text-[#26201C]' : 'text-[#F7CA44]'
-                    }`}
-                  >
-                    {item.badge}
-                  </span>
-                )}
               </button>
             );
           })}
         </nav>
 
         {/* Bottom Sidebar Actions */}
-        <div className="border-t border-white/10 p-4 space-y-2.5">
+        <div className="border-t border-white/12 p-4 space-y-2.5 bg-[#121D1A]">
           <button
             type="button"
             onClick={handleNextMonthClick}
-            className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-2xl bg-[#F7CA44] hover:bg-[#EBBF36] px-4 py-2.5 text-sm font-bold text-[#26201C] shadow-md transition-colors"
+            className="w-full min-h-[46px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#2F6F5E] hover:bg-[#3A8470] px-4 py-2.5 text-sm font-bold text-[#F8F5EF] shadow-[0_6px_18px_rgba(18,28,26,0.35)] transition-colors"
           >
             <CalendarPlus className="h-4 w-4" />
             {t.nextMonth}
@@ -318,76 +296,74 @@ export const GameShell: React.FC<GameShellProps> = ({
             <button
               type="button"
               onClick={onOpenSettings}
-              className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/8 text-xs font-medium text-white/85 hover:bg-white/15 transition-colors"
+              className="flex-1 min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/12 bg-white/6 text-xs font-semibold text-[#E6ECE9] hover:bg-white/14 transition-colors"
             >
-              <Settings className="h-3.5 w-3.5" />
+              <Settings className="h-3.5 w-3.5 text-[#8CC7B0]" />
               {t.settings}
             </button>
             <button
               type="button"
               onClick={onReturnToMenu}
-              className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/8 text-xs font-medium text-white/85 hover:bg-white/15 transition-colors"
+              className="flex-1 min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/12 bg-white/6 text-xs font-semibold text-[#E6ECE9] hover:bg-white/14 transition-colors"
             >
-              <Home className="h-3.5 w-3.5" />
+              <Home className="h-3.5 w-3.5 text-[#D4B47A]" />
               {t.common.menu}
             </button>
           </div>
         </div>
       </aside>
 
-      {/* MAIN AREA */}
+      {/* MAIN AREA — Locked viewport column: Top Bar | Scroll Region | Bottom Nav */}
       <div
-        className={`relative z-10 flex-1 lg:pl-64 flex-col min-w-0 min-h-[100dvh] ${
+        className={`relative z-10 flex-1 lg:pl-64 flex-col min-w-0 h-full overflow-hidden ${
           mobileDrawerOpen ? 'hidden lg:flex' : 'flex'
         }`}
       >
-        {/* FROZEN TOP BAR + TOP 3 KPI CARDS (Investments, Cash, Happiness) */}
+        {/* TOP BAR + TOP 3 KPI CARDS — Flush edge-to-edge above scroll container */}
         <div
-          className={`bg-[#161922] border-b border-white/10 shadow-[0_8px_20px_rgba(10,12,18,0.55)] ${
-            investmentSheetOpen
-              ? 'max-sm:fixed max-sm:top-0 max-sm:inset-x-0 max-sm:z-10 max-sm:pointer-events-none sm:sticky sm:top-0 sm:z-30'
-              : 'sticky top-0 z-30'
+          className={`shrink-0 w-full z-30 bg-[#182522] text-[#F5F1E8] border-b border-white/12 shadow-[0_6px_20px_rgba(8,14,12,0.45)] ${
+            investmentSheetOpen ? 'max-sm:hidden' : ''
           }`}
         >
           <header className="px-3 sm:px-6 pt-2.5 pb-2">
             <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 sm:gap-5">
               {/* Left: Mobile Hamburger + Desktop Context */}
-              <div className="flex items-center gap-3 min-w-0 shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0 shrink-0">
                 <button
                   type="button"
                   onClick={() => setMobileDrawerOpen(true)}
-                  className="lg:hidden min-h-[44px] min-w-[44px] -ml-1.5 flex items-center justify-center rounded-xl text-white hover:bg-white/10 transition-colors"
+                  className="lg:hidden min-h-[40px] min-w-[40px] -ml-1 flex items-center justify-center rounded-xl text-[#8CC7B0] hover:bg-white/10 transition-colors"
                   aria-label={t.shell.openMenuAria}
                 >
-                  <Menu className="h-7 w-7 stroke-[2.25]" />
+                  <Menu className="h-6 w-6 stroke-[2.25]" />
                 </button>
 
-                <span className="hidden lg:inline font-display text-sm font-semibold text-white truncate">
+                <span className="hidden lg:inline font-display text-sm font-bold text-[#F5F1E8] truncate">
                   {translatedProfessionName} · {formattedPeriod}
                 </span>
               </div>
 
               {/* Center: Prominent Year X Header on Mobile */}
               <div className="lg:hidden text-center">
-                <div className="font-display text-lg font-bold tracking-wide text-white whitespace-nowrap">
-                  {t.yearLabel} {game.year}
+                <div className="font-display text-lg font-bold tracking-tight text-[#F5F1E8] whitespace-nowrap">
+                  {t.yearLabel} <span className="text-[#8CC7B0]">{game.year}</span>
                 </div>
               </div>
 
               {/* Center/Right: Spaced Passive/Exp & Cash metrics */}
               <div className="hidden sm:flex flex-1 items-center justify-end lg:justify-center gap-3 md:gap-4 min-w-0">
-                <div className="inline-flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.06] px-3 py-1.5 whitespace-nowrap">
-                  <span className="text-xs font-medium text-white/70">{t.shell.passiveExp}</span>
+                <div className="inline-flex items-center gap-2.5 rounded-xl border border-white/12 bg-white/8 px-3 py-1.5 whitespace-nowrap">
+                  <span className="text-xs font-medium text-[#D2DDD8]">{t.shell.passiveExp}</span>
                   <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold tabular-nums">
-                    <span className="text-[#34D399]">{formatCurrency(summary.passiveIncome)}</span>
-                    <span className="text-white/40">/</span>
-                    <span className="text-[#F87171]">{formatCurrency(summary.totalExpenses)}</span>
+                    <span className="text-[#7FD1A6]">{formatCurrency(summary.passiveIncome)}</span>
+                    <span className="text-white/30">/</span>
+                    <span className="text-[#E8A59E]">{formatCurrency(summary.totalExpenses)}</span>
                   </span>
                 </div>
 
-                <div className="hidden md:inline-flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.06] px-3 py-1.5 whitespace-nowrap">
-                  <span className="text-xs font-medium text-white/70">{t.cashOnHand}</span>
-                  <span className="font-mono text-sm font-bold text-[#F7CA44] tabular-nums">
+                <div className="hidden md:inline-flex items-center gap-2.5 rounded-xl border border-white/12 bg-white/8 px-3 py-1.5 whitespace-nowrap">
+                  <span className="text-xs font-medium text-[#D2DDD8]">{t.cashOnHand}</span>
+                  <span className="font-mono text-sm font-bold text-[#D4B47A] tabular-nums">
                     {formatCurrency(summary.cashAsset)}
                   </span>
                 </div>
@@ -401,11 +377,11 @@ export const GameShell: React.FC<GameShellProps> = ({
 
                 {activeSection === 'dashboard' ? (
                   <>
-                    <div className="w-11 sm:hidden" aria-hidden="true" />
+                    <div className="w-10 sm:hidden" aria-hidden="true" />
                     <button
                       type="button"
                       onClick={handleNextMonthClick}
-                      className="hidden sm:inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#F7CA44] hover:bg-[#EBBF36] px-3 sm:px-4 py-1.5 text-xs font-bold text-[#26201C] shadow-sm transition-colors whitespace-nowrap shrink-0"
+                      className="hidden sm:inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#2F6F5E] hover:bg-[#3A8470] px-3.5 sm:px-4 py-1.5 text-xs font-bold text-[#F8F5EF] shadow-[0_4px_14px_rgba(18,28,26,0.35)] transition-colors whitespace-nowrap shrink-0"
                     >
                       <CalendarPlus className="h-3.5 w-3.5" />
                       <span>{t.nextMonth}</span>
@@ -415,7 +391,7 @@ export const GameShell: React.FC<GameShellProps> = ({
                   <button
                     type="button"
                     onClick={handleNextMonthClick}
-                    className="min-h-[40px] inline-flex items-center gap-1.5 rounded-xl bg-[#F7CA44] hover:bg-[#EBBF36] px-3 sm:px-4 py-1.5 text-xs font-bold text-[#26201C] shadow-sm transition-colors whitespace-nowrap shrink-0"
+                    className="min-h-[38px] inline-flex items-center gap-1.5 rounded-xl bg-[#2F6F5E] hover:bg-[#3A8470] px-3 sm:px-4 py-1.5 text-xs font-bold text-[#F8F5EF] shadow-[0_4px_14px_rgba(18,28,26,0.35)] transition-colors whitespace-nowrap shrink-0"
                   >
                     <CalendarPlus className="h-3.5 w-3.5" />
                     <span className="hidden sm:inline">{t.nextMonth}</span>
@@ -426,95 +402,98 @@ export const GameShell: React.FC<GameShellProps> = ({
             </div>
           </header>
 
-          {/* FROZEN TOP 3 WARM CREAM KPI CARDS (বিনিয়োগ, টাকা, সুখ) */}
-          <div className="px-3 sm:px-6 pb-3 pt-1">
-            <section className="mx-auto max-w-6xl grid grid-cols-3 gap-2 sm:gap-4">
-              <button
-                type="button"
-                onClick={() => onChangeSection('investments')}
-                className="min-w-0 rounded-2xl bg-[#F6E7D7] px-2 py-2.5 sm:p-4 text-center shadow-md hover:bg-[#F1DFCC] transition-colors"
-              >
-                <div className="mx-auto flex h-6 w-6 sm:h-8 sm:w-8 items-center justify-center">
-                  <PiggyBank className="h-5 w-5 sm:h-7 sm:w-7 text-[#3B9AE1]" />
-                </div>
-                <div className="mt-0.5 font-mono text-[17px] sm:text-2xl font-bold text-[#26201C] tabular-nums whitespace-nowrap">
-                  {formatCurrency(investedTotal)}
-                </div>
-                <div className="text-xs sm:text-base font-semibold text-[#5E544C] mt-0.5 whitespace-nowrap">
-                  {t.investmentsLabel}
-                </div>
-              </button>
-
-              <div className="min-w-0 rounded-2xl bg-[#F6E7D7] px-2 py-2.5 sm:p-4 text-center shadow-md">
-                <div className="mx-auto flex h-6 w-6 sm:h-8 sm:w-8 items-center justify-center">
-                  <Banknote className="h-5 w-5 sm:h-7 sm:w-7 text-[#169C5E]" />
-                </div>
-                <div className="mt-0.5 font-mono text-[17px] sm:text-2xl font-bold text-[#26201C] tabular-nums whitespace-nowrap">
-                  {formatCurrency(summary.cashAsset)}
-                </div>
-                <div className="text-xs sm:text-base font-semibold text-[#5E544C] mt-0.5 whitespace-nowrap">
-                  {t.cashOnHand}
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleOpenHappinessPanel}
-                className="min-w-0 rounded-2xl bg-[#F6E7D7] px-2 py-2.5 sm:p-4 text-center shadow-md hover:bg-[#F1DFCC] transition-colors"
-              >
-                <div className="mx-auto flex h-6 w-6 sm:h-8 sm:w-8 items-center justify-center">
-                  <Smile className="h-5 w-5 sm:h-7 sm:w-7 text-[#F59E0B]" />
-                </div>
-                <div
-                  className={`mt-0.5 font-mono text-[17px] sm:text-2xl font-bold tabular-nums whitespace-nowrap ${
-                    summary.happiness <= 55
-                      ? 'text-[#DC2626]'
-                      : summary.happiness <= 65
-                        ? 'text-[#D97706]'
-                        : 'text-[#26201C]'
-                  }`}
+          {/* SIGNATURE SPLIT KPI BAR: Eucalyptus hairline above calm Warm Ivory-Linen 3-column KPI grid */}
+          <div className="px-3 sm:px-6 pb-3 pt-0.5">
+            <section className="mx-auto max-w-6xl overflow-hidden rounded-2xl border border-[#C9C1B2]/45 shadow-[0_10px_28px_rgba(18,28,26,0.36)]">
+              <div className="cf-crimson-hero h-1.5 w-full" aria-hidden="true" />
+              <div className="bg-[#F4EFE6] grid grid-cols-3 divide-x divide-[#D3CAB9]">
+                <button
+                  type="button"
+                  onClick={() => handleSelectTab('investments')}
+                  className="min-w-0 px-2 py-2.5 sm:px-4 sm:py-3 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2.5 text-center sm:text-left hover:bg-[#EBE4D8] transition-colors"
                 >
-                  {summary.happiness}
+                  <span className="inline-flex h-6 w-6 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-lg bg-[#E3DBD0] text-[#1F2A28]">
+                    <PiggyBank className="h-4 w-4 sm:h-5 sm:w-5" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="font-mono text-[15px] sm:text-lg font-bold text-[#1F2A28] tabular-nums whitespace-nowrap leading-tight">
+                      {formatCurrency(investedTotal)}
+                    </div>
+                    <div className="text-[11px] sm:text-xs font-medium text-[#5C6864] whitespace-nowrap">
+                      {t.investmentsLabel}
+                    </div>
+                  </div>
+                </button>
+
+                <div className="min-w-0 px-2 py-2.5 sm:px-4 sm:py-3 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2.5 text-center sm:text-left">
+                  <span className="inline-flex h-6 w-6 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-lg bg-[#DDE8E3] text-[#2C6B59]">
+                    <Banknote className="h-4 w-4 sm:h-5 sm:w-5" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="font-mono text-[15px] sm:text-lg font-bold text-[#2C6B59] tabular-nums whitespace-nowrap leading-tight">
+                      {formatCurrency(summary.cashAsset)}
+                    </div>
+                    <div className="text-[11px] sm:text-xs font-medium text-[#5C6864] whitespace-nowrap">
+                      {t.cashOnHand}
+                    </div>
+                  </div>
                 </div>
-                <div className="text-xs sm:text-base font-semibold text-[#5E544C] mt-0.5 whitespace-nowrap">
-                  {t.happinessLabel}
-                </div>
-              </button>
+
+                <button
+                  type="button"
+                  onClick={handleOpenHappinessPanel}
+                  className="min-w-0 px-2 py-2.5 sm:px-4 sm:py-3 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2.5 text-center sm:text-left hover:bg-[#EBE4D8] transition-colors"
+                >
+                  <div className="flex h-6 w-6 sm:h-8 sm:w-8 shrink-0 items-center justify-center">
+                    {summary.happiness <= 55 ? (
+                      <span className="inline-flex h-6 w-6 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-[#9F4B43] text-[#F5F1E8] shadow-sm">
+                        <Frown className="h-4 w-4 sm:h-5 sm:w-5" />
+                      </span>
+                    ) : summary.happiness < 70 ? (
+                      <span className="inline-flex h-6 w-6 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-[#B5894A] text-[#F5F1E8] shadow-sm">
+                        <Meh className="h-4 w-4 sm:h-5 sm:w-5" />
+                      </span>
+                    ) : (
+                      <span className="inline-flex h-6 w-6 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-[#2F6F5E] text-[#F5F1E8] shadow-sm">
+                        <Smile className="h-4 w-4 sm:h-5 sm:w-5" />
+                      </span>
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <div
+                      className={`font-mono text-[16px] sm:text-xl font-extrabold tabular-nums whitespace-nowrap leading-tight ${
+                        summary.happiness <= 55
+                          ? 'text-[#8E322B]'
+                          : summary.happiness < 70
+                            ? 'text-[#9A6F32]'
+                            : 'text-[#2C6B59]'
+                      }`}
+                    >
+                      {summary.happiness}
+                    </div>
+                    <div className="text-[11px] sm:text-xs font-medium text-[#5C6864] whitespace-nowrap">
+                      {t.happinessLabel}
+                    </div>
+                  </div>
+                </button>
+              </div>
             </section>
           </div>
         </div>
 
-        {/* DOCUMENT-FLOW VIEW CONTENT */}
-        <div className="flex-1 flex flex-col">
-          {/* Feedback Toast Banner */}
-          {toast && (
-            <div className="mx-auto w-full max-w-6xl px-4 pt-3 sm:px-6">
-              <div
-                className={`flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold shadow-md ${
-                  toast.type === 'ok'
-                    ? 'bg-[#DCFCE7] text-[#14532D]'
-                    : 'bg-[#FEE2E2] text-[#7F1D1D]'
-                }`}
-              >
-                <span>{toast.text}</span>
-                <button
-                  type="button"
-                  onClick={onDismissToast}
-                  className="opacity-70 hover:opacity-100 shrink-0"
-                  aria-label={t.common.close}
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-          )}
-
+        {/* LOCKED SCROLL REGION — Content physically clips cleanly at top and bottom nav borders */}
+        <div
+          data-scroll-container
+          className={`flex-1 min-h-0 flex flex-col overflow-y-auto overflow-x-hidden overscroll-y-contain cf-scroll-area ${
+            investmentSheetOpen ? 'max-sm:bg-[#293A37]' : ''
+          }`}
+        >
           {/* Active View Content */}
           <main
             className={`mx-auto w-full max-w-6xl ${
               investmentSheetOpen
                 ? 'max-sm:p-0'
-                : 'px-4 py-4 pb-[calc(104px+env(safe-area-inset-bottom,0px))]'
+                : 'px-4 py-4 pb-6'
             } sm:px-6 lg:py-6 lg:pb-8`}
           >
           {activeSection === 'dashboard' && (
@@ -618,10 +597,10 @@ export const GameShell: React.FC<GameShellProps> = ({
           </main>
         </div>
 
-        {/* MOBILE BOTTOM NAVIGATION BAR (< lg) matching Screenshot 3 (#1E2129 + Gold active icons) */}
+        {/* MOBILE BOTTOM NAVIGATION BAR (< lg) — Flush edge-to-edge below scroll container */}
         <nav
           aria-label={t.shell.allSections}
-          className={`lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-white/10 bg-[#1E2129] shadow-[0_-8px_20px_rgba(10,12,18,0.55)] grid grid-cols-4 pt-2 pb-[calc(18px+env(safe-area-inset-bottom,0px))] ${
+          className={`lg:hidden shrink-0 w-full z-40 border-t border-white/12 bg-[#182522] shadow-[0_-6px_20px_rgba(8,14,12,0.5)] grid grid-cols-4 pt-1.5 pb-[calc(12px+env(safe-area-inset-bottom,0px))] ${
             investmentSheetOpen ? 'max-sm:hidden' : ''
           }`}
         >
@@ -636,15 +615,15 @@ export const GameShell: React.FC<GameShellProps> = ({
             <button
               key={tab.id}
               type="button"
-              onClick={() => {
-                setMobileDrawerOpen(false);
-                onChangeSection(tab.id);
-              }}
-              className={`relative flex flex-col items-center justify-center min-h-[44px] px-0.5 text-[13.5px] font-medium transition-colors ${
-                active ? 'text-[#F7CA44]' : 'text-[#8A90A0] hover:text-white'
+              onClick={() => handleSelectTab(tab.id)}
+              className={`relative flex flex-col items-center justify-center min-h-[46px] px-0.5 text-[12px] font-semibold transition-colors ${
+                active ? 'text-[#F5F1E8]' : 'text-[#A8B8B2]/75 hover:text-[#F5F1E8]'
               }`}
             >
-              <Icon className="h-6 w-6 shrink-0" />
+              {active && (
+                <span className="absolute -top-1.5 inset-x-4 h-[2.5px] rounded-full bg-[#8CC7B0] shadow-[0_0_10px_rgba(140,199,176,0.65)]" aria-hidden="true" />
+              )}
+              <Icon className={`h-5 w-5 shrink-0 ${active ? 'text-[#8CC7B0]' : 'text-[#A8B8B2]/75'}`} />
               <span className="mt-0.5 whitespace-nowrap leading-tight">{tab.label}</span>
             </button>
           );
@@ -653,11 +632,14 @@ export const GameShell: React.FC<GameShellProps> = ({
         <button
           type="button"
           onClick={() => setMobileDrawerOpen(true)}
-          className={`flex flex-col items-center justify-center min-h-[44px] px-0.5 text-[13.5px] font-medium transition-colors ${
-            isDrawerSectionActive ? 'text-[#F7CA44]' : 'text-[#8A90A0] hover:text-white'
+          className={`relative flex flex-col items-center justify-center min-h-[46px] px-0.5 text-[12px] font-semibold transition-colors ${
+            isDrawerSectionActive ? 'text-[#F5F1E8]' : 'text-[#A8B8B2]/75 hover:text-[#F5F1E8]'
           }`}
         >
-          <Rocket className="h-6 w-6 shrink-0" />
+          {isDrawerSectionActive && (
+            <span className="absolute -top-1.5 inset-x-4 h-[2.5px] rounded-full bg-[#8CC7B0] shadow-[0_0_10px_rgba(140,199,176,0.65)]" aria-hidden="true" />
+          )}
+          <Rocket className={`h-5 w-5 shrink-0 ${isDrawerSectionActive ? 'text-[#8CC7B0]' : 'text-[#A8B8B2]/75'}`} />
           <span className="mt-0.5 whitespace-nowrap leading-tight">{t.common.more}</span>
         </button>
         </nav>
@@ -669,67 +651,67 @@ export const GameShell: React.FC<GameShellProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label={t.shell.allSections}
-          className="lg:hidden relative z-50 flex flex-col min-h-[100dvh] w-full bg-[#F6E7D7] text-[#26201C]"
+          className="lg:hidden fixed inset-0 z-50 flex flex-col w-full h-[100dvh] bg-[#182522] text-[#F5F1E8] overflow-hidden"
         >
-          {/* Sticky Top Header */}
-          <div className="shrink-0 flex items-center justify-between px-5 py-4 border-b border-[#E2CEB9] bg-[#F6E7D7] sticky top-0 z-10">
+          <CrimsonAmbientBg />
+          {/* Top Header — Flush solid deep pine */}
+          <div className="relative z-10 shrink-0 flex items-center justify-between px-5 py-4 border-b border-white/12 bg-[#182522] text-[#F5F1E8] shadow-[0_6px_20px_rgba(8,14,12,0.45)]">
             <div>
-              <h3 className="font-display text-xl font-bold text-[#26201C]">
+              <h3 className="font-display text-xl font-bold text-[#F5F1E8]">
                 {translatedProfessionName}
               </h3>
-              <div className="font-mono text-xs sm:text-sm text-[#665B53] mt-0.5">
+              <div className="font-mono text-xs sm:text-sm font-semibold text-[#D4B47A] mt-0.5">
                 {formattedPeriod} · {formatCurrency(summary.cashAsset)}
               </div>
             </div>
             <button
               type="button"
               onClick={() => setMobileDrawerOpen(false)}
-              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-[#EAD7C3] hover:bg-[#DFC6AC] text-[#26201C] transition-colors"
+              className="min-h-[42px] min-w-[42px] flex items-center justify-center rounded-xl border border-white/15 bg-white/8 text-[#F5F1E8] hover:bg-[#2F6F5E] hover:border-[#8CC7B0] transition-colors"
               aria-label={t.shell.closeMenuAria}
             >
               <X className="h-5 w-5" />
             </button>
           </div>
 
-          {/* Main Full-Page Sections Grid */}
-          <div className="flex-1 px-5 py-5 flex flex-col justify-between gap-6">
-            <div className="space-y-3">
-              <div className="text-xs font-bold uppercase tracking-wider text-[#665B53]">
+          {/* Main Full-Page Stacked List */}
+          <div className="relative z-10 flex-1 min-h-0 overflow-y-auto cf-scroll-area px-4 py-5 flex flex-col justify-between gap-6">
+            <div className="space-y-2.5">
+              <div
+                className={`px-1 text-xs font-semibold text-[#8CC7B0] ${
+                  lang === 'bn' ? 'tracking-normal' : 'uppercase tracking-[0.18em]'
+                }`}
+              >
                 {t.shell.allSections}
               </div>
-              <div className="grid grid-cols-2 gap-3.5">
+              <div className="space-y-2.5">
                 {mobileDrawerItems.map((item, idx) => {
                   const Icon = item.icon;
                   const active = activeSection === item.id;
-                  const isFullSpanOdd =
-                    idx === mobileDrawerItems.length - 1 && mobileDrawerItems.length % 2 === 1;
+                  const iconColors = [
+                    'text-[#8CC7B0]',
+                    'text-[#D4B47A]',
+                    'text-[#A5C4D4]',
+                    'text-[#9CC9A8]',
+                    'text-[#D9A7A0]',
+                    'text-[#C7B8D6]',
+                  ];
+                  const iconTint = active ? 'text-[#F8F5EF]' : iconColors[idx % iconColors.length];
                   return (
                     <button
                       key={item.id}
                       type="button"
-                      onClick={() => {
-                        onChangeSection(item.id);
-                        setMobileDrawerOpen(false);
-                      }}
-                      className={`flex min-h-[84px] items-center rounded-2xl px-4 py-4 text-base font-bold transition-colors shadow-sm ${
-                        isFullSpanOdd
-                          ? 'col-span-2 justify-center text-center'
-                          : 'justify-between text-left'
-                      } ${
+                      onClick={() => handleSelectTab(item.id)}
+                      className={`flex w-full min-h-[56px] items-center justify-between rounded-2xl border px-4 py-3 text-base font-semibold transition-all shadow-[0_8px_22px_rgba(18,28,26,0.28)] ${
                         active
-                          ? 'bg-[#F7CA44] text-[#26201C]'
-                          : 'bg-white/90 text-[#26201C] hover:bg-white'
+                          ? 'border-[#8CC7B0]/60 bg-[#2F6F5E] text-[#F8F5EF] shadow-[0_8px_22px_rgba(18,28,26,0.35)]'
+                          : 'border-white/12 bg-[#2B3F3B]/92 text-[#F5F1E8] hover:border-[#8CC7B0]/55 hover:bg-[#354E48]'
                       }`}
                     >
-                      <span className="flex items-center gap-3 min-w-0">
-                        <Icon className="h-5 w-5 shrink-0 text-[#26201C]" />
+                      <span className="flex items-center gap-3.5 min-w-0">
+                        <Icon className={`h-5 w-5 shrink-0 ${iconTint}`} />
                         <span className="leading-snug">{item.label}</span>
                       </span>
-                      {item.badge !== undefined && (
-                        <span className="font-mono text-sm font-bold text-[#DC2626] ml-2 shrink-0">
-                          {item.badge}
-                        </span>
-                      )}
                     </button>
                   );
                 })}
@@ -737,17 +719,17 @@ export const GameShell: React.FC<GameShellProps> = ({
             </div>
 
             {/* Bottom Actions */}
-            <div className="border-t border-[#E2CEB9] pt-4 pb-[calc(18px+env(safe-area-inset-bottom,0px))] space-y-3">
-              <div className="flex items-center justify-between gap-3.5">
+            <div className="border-t border-white/10 pt-4 pb-[calc(18px+env(safe-area-inset-bottom,0px))] space-y-3">
+              <div className="grid grid-cols-2 gap-3">
                 <button
                   type="button"
                   onClick={() => {
                     setMobileDrawerOpen(false);
                     onOpenSettings();
                   }}
-                  className="flex-1 min-h-[58px] inline-flex items-center justify-center gap-2.5 rounded-2xl bg-white/90 hover:bg-white text-base font-bold text-[#26201C] shadow-sm transition-colors"
+                  className="min-h-[50px] inline-flex items-center justify-center gap-2 rounded-2xl border border-white/12 bg-[#2B3F3B] hover:bg-[#354E48] text-sm font-bold text-[#F5F1E8] shadow-sm transition-colors"
                 >
-                  <Settings className="h-5 w-5" />
+                  <Settings className="h-4 w-4 text-[#8CC7B0]" />
                   {t.settings}
                 </button>
                 <button
@@ -756,9 +738,9 @@ export const GameShell: React.FC<GameShellProps> = ({
                     setMobileDrawerOpen(false);
                     onReturnToMenu();
                   }}
-                  className="flex-1 min-h-[58px] inline-flex items-center justify-center gap-2.5 rounded-2xl bg-white/90 hover:bg-white text-base font-bold text-[#26201C] shadow-sm transition-colors"
+                  className="min-h-[50px] inline-flex items-center justify-center gap-2 rounded-2xl border border-white/12 bg-[#2B3F3B] hover:bg-[#354E48] text-sm font-bold text-[#F5F1E8] shadow-sm transition-colors"
                 >
-                  <Home className="h-5 w-5" />
+                  <Home className="h-4 w-4 text-[#D4B47A]" />
                   {t.victory.mainMenuBtn}
                 </button>
               </div>
@@ -770,21 +752,6 @@ export const GameShell: React.FC<GameShellProps> = ({
           </div>
         </div>
       )}
-
-      <ConfirmDialog
-        open={confirmNextOpen}
-        title={t.shell.confirmNextTitle}
-        description={confirmNextDesc}
-        confirmLabel={t.nextMonth}
-        cancelLabel={t.common.cancel}
-        closeLabel={t.common.close}
-        tone="gold"
-        onConfirm={() => {
-          setConfirmNextOpen(false);
-          onNextMonth();
-        }}
-        onCancel={() => setConfirmNextOpen(false)}
-      />
     </div>
   );
 };

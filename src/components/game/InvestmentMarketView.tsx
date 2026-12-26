@@ -30,6 +30,7 @@ import {
   RealEstateTierId,
 } from '../../types/game';
 import { RealEstateTierIllustration } from '../common/LifestyleIllustrations';
+import { scrollToTopInstant } from '../../utils/scroll';
 
 type OverviewOrCategory = 'overview' | InvestmentSheetCategory | 'real_estate';
 
@@ -142,12 +143,12 @@ const DollarWithdrawTrayIcon: React.FC<{ className?: string; active?: boolean }>
   active = false,
 }) => (
   <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
-    <circle cx="16" cy="13" r="8.5" fill={active ? '#F7CA44' : '#1E2129'} />
+    <circle cx="16" cy="13" r="8.5" fill={active ? '#F4EFE6' : '#2F6F5E'} />
     <text
       x="16"
       y="16.8"
       textAnchor="middle"
-      fill={active ? '#1E2129' : '#F7CA44'}
+      fill={active ? '#2F6F5E' : '#F4EFE6'}
       fontSize="11.5"
       fontWeight="800"
       fontFamily="Plus Jakarta Sans, sans-serif"
@@ -156,7 +157,7 @@ const DollarWithdrawTrayIcon: React.FC<{ className?: string; active?: boolean }>
     </text>
     <path
       d="M5 17.5V22.5C5 24.433 6.567 26 8.5 26H23.5C25.433 26 27 24.433 27 22.5V17.5"
-      stroke={active ? '#F7CA44' : '#1E2129'}
+      stroke={active ? '#F4EFE6' : '#2F6F5E'}
       strokeWidth="2.8"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -280,13 +281,13 @@ const SmoothRangeSlider: React.FC<{
       {/* Full track */}
       <div
         className={`h-[3.5px] w-full rounded-full ${
-          isDisabled ? 'bg-[#C7BCB0]' : 'bg-[#8D847B]/75'
+          isDisabled ? 'bg-[#CEC6B7]' : 'bg-[#BDB3A1]'
         }`}
       />
       {/* Active filled track */}
       {!isDisabled && displayPct > 0 && (
         <div
-          className="pointer-events-none absolute left-0 h-[3.5px] rounded-full bg-[#1E2129]"
+          className="pointer-events-none absolute left-0 h-[3.5px] rounded-full bg-[#2F6F5E]"
           style={{ width: `${displayPct}%` }}
         />
       )}
@@ -296,8 +297,8 @@ const SmoothRangeSlider: React.FC<{
           isDisabled
             ? 'bg-[#9E948A] border-2 border-[#9E948A]'
             : dragPct !== null
-              ? 'bg-[#1E2129] border-2 border-[#1E2129] scale-115 shadow-[0_3px_10px_rgba(30,33,41,0.38)]'
-              : 'bg-[#1E2129] border-2 border-[#1E2129] shadow-[0_2px_6px_rgba(30,33,41,0.28)]'
+              ? 'bg-[#2F6F5E] border-2 border-[#A8C7BB] scale-115 shadow-[0_3px_10px_rgba(47,111,94,0.45)]'
+              : 'bg-[#2F6F5E] border-2 border-[#A8C7BB] shadow-[0_2px_6px_rgba(47,111,94,0.32)]'
         }`}
         style={{ left: `${displayPct}%` }}
       />
@@ -369,7 +370,7 @@ const CreamSplineChart: React.FC<{ values: number[] }> = React.memo(({ values })
       <path
         d={pathD}
         fill="none"
-        stroke="#FFFFFF"
+        stroke="#F4EFE6"
         strokeWidth="3.8"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -382,7 +383,7 @@ const CreamSplineChart: React.FC<{ values: number[] }> = React.memo(({ values })
           cx={pt.x}
           cy={pt.y}
           r={idx === 0 || idx === points.length - 1 ? 3.8 : 2.2}
-          fill="#FFFFFF"
+          fill="#F4EFE6"
           fillOpacity={idx === 0 || idx === points.length - 1 ? 1 : 0.72}
         />
       ))}
@@ -547,9 +548,7 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
   useEffect(() => {
     const open = activeCategory !== 'overview';
     onSheetOpenChange?.(open);
-    if (window.innerWidth < 640) {
-      window.scrollTo({ top: 0 });
-    }
+    scrollToTopInstant();
     return () => {
       onSheetOpenChange?.(false);
     };
@@ -1117,7 +1116,7 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
               key={card.id}
               type="button"
               onClick={card.onClick}
-              className="group relative overflow-hidden rounded-3xl bg-[#F6E7D7] hover:bg-[#FAF0E6] p-5 text-left text-[#26201C] shadow-xl transition-all min-h-[150px] flex flex-col justify-between"
+              className="group relative overflow-hidden rounded-2xl border border-[#C9C1B2] bg-[#EDE7DC] shadow-[0_12px_28px_rgba(18,28,26,0.26)] hover:bg-[#E3DBD0] hover:border-[#A8C7BB] hover:border-t-[#2F6F5E] active:bg-[#DCE6E2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F6F5E] p-5 text-left text-[#1F2A28] transition-all min-h-[150px] flex flex-col justify-between"
             >
               <svg
                 viewBox="0 0 360 120"
@@ -1128,36 +1127,36 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
                 <path
                   d={card.wavePath}
                   fill="none"
-                  stroke="#FFFFFF"
-                  strokeOpacity="0.72"
+                  stroke="#2F6F5E"
+                  strokeOpacity="0.28"
                   strokeWidth="4.5"
                   strokeLinecap="round"
                 />
               </svg>
 
               <div className="relative z-10 flex items-center gap-2.5">
-                <TrendingUp className="h-5 w-5 text-[#26201C] shrink-0" />
-                <span className="font-display text-xl font-bold text-[#26201C]">
+                <TrendingUp className="h-5 w-5 text-[#2F6F5E] shrink-0" />
+                <span className="font-display text-xl font-extrabold text-[#1F2A28] group-hover:text-[#DC2626] transition-colors">
                   {card.title}
                 </span>
               </div>
 
               <div className="relative z-10 text-right pt-6">
                 <div className="flex items-baseline justify-end gap-2">
-                  <span className="text-sm sm:text-base font-semibold text-[#5E544C] whitespace-nowrap">
+                  <span className="text-sm sm:text-base font-semibold text-[#535F5B] whitespace-nowrap">
                     {card.label}
                   </span>
-                  <span className="font-mono text-2xl sm:text-4xl font-bold text-[#26201C] tabular-nums whitespace-nowrap">
+                  <span className="font-mono text-2xl sm:text-4xl font-bold text-[#1F2A28] tabular-nums whitespace-nowrap">
                     {formatCurrency(card.amount)}
                   </span>
                 </div>
                 <div
                   className={`mt-1 font-mono text-sm sm:text-base font-bold tabular-nums ${
                     card.subtextTone === 'pos'
-                      ? 'text-[#169C5E]'
+                      ? 'text-[#16A34A]'
                       : card.subtextTone === 'neg'
                         ? 'text-[#DC2626]'
-                        : 'text-[#5E544C]'
+                        : 'text-[#535F5B]'
                   }`}
                 >
                   {card.subtext}
@@ -1183,13 +1182,13 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
             aria-modal="true"
             aria-label={sheetData.title}
             onClick={(e) => e.stopPropagation()}
-            className="w-full sm:max-w-lg sm:max-h-[90dvh] sm:overflow-y-auto overscroll-contain rounded-t-[26px] sm:rounded-3xl bg-[#F6E7D7] text-[#26201C] px-4 sm:px-5 pt-4 pb-[calc(24px+env(safe-area-inset-bottom,0px))] shadow-2xl"
+            className="w-full sm:max-w-lg sm:max-h-[90dvh] sm:overflow-y-auto overscroll-contain rounded-t-[26px] sm:rounded-2xl border border-[#C9C1B2] bg-[#EDE7DC] shadow-[0_12px_28px_rgba(18,28,26,0.26)] text-[#1F2A28] px-4 sm:px-5 pt-4 pb-[calc(24px+env(safe-area-inset-bottom,0px))] shadow-[0_18px_42px_rgba(18,28,26,0.28)]"
           >
             {/* Top Row: Invested Badge, Cash Badge, Close Chevron */}
             <div className="flex items-center gap-3">
-              <div className="flex-1 rounded-2xl bg-white px-3 py-2.5 text-center shadow-sm min-w-0">
+              <div className="flex-1 rounded-2xl bg-[#E3DBD0] px-3 py-2.5 text-center shadow-sm min-w-0">
                 <PiggyBank className="h-6 w-6 text-[#3B9AE1] mx-auto" />
-                <div className="mt-0.5 font-mono text-lg sm:text-xl font-bold text-[#1E2129] tabular-nums truncate">
+                <div className="mt-0.5 font-mono text-lg sm:text-xl font-bold text-[#1F2A28] tabular-nums truncate">
                   {formatCleanMoney(
                     tradeMode === 'withdraw'
                       ? Math.max(0, sheetData.investedValue - sheetData.actionAmount)
@@ -1198,9 +1197,9 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
                 </div>
               </div>
 
-              <div className="flex-1 rounded-2xl bg-white px-3 py-2.5 text-center shadow-sm min-w-0">
-                <Banknote className="h-6 w-6 text-[#169C5E] mx-auto" />
-                <div className="mt-0.5 font-mono text-lg sm:text-xl font-bold text-[#1E2129] tabular-nums truncate">
+              <div className="flex-1 rounded-2xl bg-[#E3DBD0] px-3 py-2.5 text-center shadow-sm min-w-0">
+                <Banknote className="h-6 w-6 text-[#16A34A] mx-auto" />
+                <div className="mt-0.5 font-mono text-lg sm:text-xl font-bold text-[#1F2A28] tabular-nums truncate">
                   {formatCleanMoney(
                     tradeMode === 'withdraw'
                       ? summary.cashAsset + sheetData.actionAmount
@@ -1217,15 +1216,15 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
                   setActiveCategory('overview');
                 }}
                 aria-label={t.common.close}
-                className="h-12 w-12 shrink-0 rounded-2xl bg-white hover:bg-white/85 flex items-center justify-center shadow-sm transition-colors"
+                className="h-12 w-12 shrink-0 rounded-xl border border-[#C9C1B2] bg-[#E3DBD0] hover:bg-[#E1D9CC] flex items-center justify-center shadow-sm transition-colors"
               >
-                <ChevronDown className="h-6 w-6 text-[#1E2129] stroke-[2.5]" />
+                <ChevronDown className="h-6 w-6 text-[#1F2A28] stroke-[2.5]" />
               </button>
             </div>
 
             {/* Title & (?) Help Row */}
             <div className="mt-5 flex items-center justify-between gap-3">
-              <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#1E2129]">
+              <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#1F2A28]">
                 {sheetData.title}
               </h3>
 
@@ -1234,7 +1233,7 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
                 onClick={() => setShowHelp((v) => !v)}
                 aria-label={t.market.infoHelpAria}
                 aria-expanded={showHelp}
-                className="h-9 w-9 shrink-0 rounded-full border-2 border-[#4B443E] text-[#4B443E] font-bold text-base flex items-center justify-center hover:bg-white/60 transition-colors"
+                className="h-9 w-9 shrink-0 rounded-full border-2 border-[#A8C7BB] text-[#4A5653] font-bold text-base flex items-center justify-center hover:bg-[#E3DBD0] transition-colors"
               >
                 ?
               </button>
@@ -1242,7 +1241,7 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
 
             {/* Current Price / APY + Quiet Instrument Selector */}
             <div className="mt-1.5 flex items-center justify-between gap-2 flex-wrap">
-              <div className="font-display text-base sm:text-lg font-bold text-[#3B3530] tabular-nums">
+              <div className="font-display text-base sm:text-lg font-bold text-[#1F2A28] tabular-nums">
                 {sheetData.priceLabel}
               </div>
 
@@ -1251,7 +1250,7 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
                   aria-label={sheetData.title}
                   value={sheetData.selectedOptionId}
                   onChange={(e) => sheetData.onSelectOption(e.target.value)}
-                  className="max-w-[175px] min-h-[34px] rounded-xl bg-white/75 border border-[#E2CEB9] px-2.5 py-1 text-xs font-bold text-[#26201C] focus:outline-none truncate"
+                  className="max-w-[175px] min-h-[34px] rounded-xl bg-[#E3DBD0] border border-[#C9C1B2] px-2.5 py-1 text-xs font-bold text-[#1F2A28] focus:outline-none truncate"
                 >
                   {sheetData.selectorOptions.map((opt) => (
                     <option key={opt.id} value={opt.id}>
@@ -1264,7 +1263,7 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
 
             {/* Expandable Help Note */}
             {showHelp && (
-              <div className="mt-3 rounded-2xl bg-white/85 border border-[#E2CEB9] px-3.5 py-2.5 text-xs sm:text-sm text-[#4B443E] leading-relaxed">
+              <div className="mt-3 rounded-2xl bg-[#E3DBD0] border border-[#C9C1B2] px-3.5 py-2.5 text-xs sm:text-sm text-[#4A5653] leading-relaxed">
                 {sheetData.helpText}
               </div>
             )}
@@ -1280,7 +1279,7 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
                   <div className="text-xs sm:text-sm font-medium text-[#756A60]">{col.label}</div>
                   <div
                     className={`mt-0.5 font-mono text-base sm:text-lg font-bold tabular-nums ${
-                      col.val < 0 ? 'text-[#DC2626]' : 'text-[#169C5E]'
+                      col.val < 0 ? 'text-[#DC2626]' : 'text-[#16A34A]'
                     }`}
                   >
                     {col.val}%
@@ -1299,19 +1298,19 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
               <>
                 <div className="mt-3 flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="font-mono text-2xl sm:text-3xl font-bold text-[#26201C] tabular-nums">
+                    <div className="font-mono text-2xl sm:text-3xl font-bold text-[#1F2A28] tabular-nums">
                       {formatCleanMoney(sheetData.investedValue)}
                     </div>
                     <div
                       className={`font-mono text-sm sm:text-base font-bold tabular-nums ${
-                        sheetData.pnl < 0 ? 'text-[#DC2626]' : 'text-[#169C5E]'
+                        sheetData.pnl < 0 ? 'text-[#DC2626]' : 'text-[#16A34A]'
                       }`}
                     >
                       {sheetData.pnl < 0 ? '-' : ''}
                       {formatCleanMoney(Math.abs(sheetData.pnl))} ({Math.round(sheetData.pnlPct)}%)
                     </div>
                     {sheetData.qtyLine && (
-                      <div className="mt-0.5 text-sm sm:text-base font-semibold text-[#3B3530] tabular-nums">
+                      <div className="mt-0.5 text-sm sm:text-base font-semibold text-[#1F2A28] tabular-nums">
                         {sheetData.qtyLine}
                       </div>
                     )}
@@ -1332,8 +1331,8 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
                     aria-label={t.market.withdrawAllAria}
                     className={`h-12 w-16 shrink-0 rounded-2xl active:scale-95 flex items-center justify-center shadow-sm transition-all ${
                       tradeMode === 'withdraw'
-                        ? 'bg-[#1E2129] ring-2 ring-[#F7CA44]'
-                        : 'bg-[#F7CA44] hover:bg-[#EBBF36]'
+                        ? 'bg-[#2F6F5E] ring-2 ring-[#2F6F5E]'
+                        : 'bg-[#2F6F5E] hover:bg-[#255B4D]'
                     }`}
                   >
                     <DollarWithdrawTrayIcon
@@ -1351,7 +1350,7 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
             <div className={sheetData.investedValue > 0 ? 'space-y-3' : 'mt-4 space-y-3'}>
               {tradeMode === 'withdraw' && (
                 <div className="flex items-center justify-between gap-2 px-0.5">
-                  <span className="text-xs sm:text-sm font-bold text-[#169C5E]">
+                  <span className="text-xs sm:text-sm font-bold text-[#16A34A]">
                     {t.market.withdrawModeLabel}
                     {sheetData.actionUnitsLabel ? ` (${sheetData.actionUnitsLabel})` : ''}
                   </span>
@@ -1361,14 +1360,14 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
                       setTradeMode('invest');
                       setSliderStep(0);
                     }}
-                    className="rounded-xl bg-white/85 hover:bg-white border border-[#DFCBB5] px-2.5 py-1 text-xs font-bold text-[#26201C] transition-colors"
+                    className="rounded-xl border border-[#C9C1B2] bg-[#E3DBD0] hover:bg-[#E1D9CC] border border-[#C9C1B2] px-2.5 py-1 text-xs font-bold text-[#1F2A28] transition-colors"
                   >
                     {t.market.backToInvestBtn}
                   </button>
                 </div>
               )}
 
-              <div className="text-center font-mono text-2xl sm:text-3xl font-bold text-[#26201C] tabular-nums">
+              <div className="text-center font-mono text-2xl sm:text-3xl font-bold text-[#1F2A28] tabular-nums">
                 {formatCleanMoney(sheetData.actionAmount)}
               </div>
 
@@ -1398,7 +1397,7 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
                 type="button"
                 disabled={!sheetData.canConfirm}
                 onClick={sheetData.onConfirm}
-                className="w-full min-h-[52px] rounded-2xl bg-[#F7CA44] hover:bg-[#EBBF36] active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#F7CA44] text-base sm:text-lg font-bold text-[#1E2129] shadow-sm transition-all"
+                className="w-full min-h-[52px] rounded-xl bg-[#2F6F5E] hover:bg-[#255B4D] active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#2F6F5E] text-base sm:text-lg font-bold text-white shadow-sm transition-all"
               >
                 {tradeMode === 'withdraw' ? t.market.withdrawToBalanceBtn : t.market.investBtn}
               </button>
@@ -1417,20 +1416,20 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
             aria-modal="true"
             aria-label={t.market.realEstateCardTitle}
             onClick={(e) => e.stopPropagation()}
-            className="w-full sm:max-w-lg sm:max-h-[92dvh] sm:overflow-y-auto overscroll-contain rounded-t-[26px] sm:rounded-3xl bg-[#F6E7D7] text-[#26201C] px-4 sm:px-5 pt-3.5 pb-[calc(24px+env(safe-area-inset-bottom,0px))] shadow-2xl"
+            className="w-full sm:max-w-lg sm:max-h-[92dvh] sm:overflow-y-auto overscroll-contain rounded-t-[26px] sm:rounded-2xl border border-[#C9C1B2] bg-[#EDE7DC] shadow-[0_12px_28px_rgba(18,28,26,0.26)] text-[#1F2A28] px-4 sm:px-5 pt-3.5 pb-[calc(24px+env(safe-area-inset-bottom,0px))] shadow-[0_18px_42px_rgba(18,28,26,0.28)]"
           >
             {/* Top Row: Invested Badge, Cash Badge, Close Chevron */}
             <div className="flex items-center gap-2.5">
-              <div className="flex-1 rounded-2xl bg-white px-3 py-2 text-center shadow-sm min-w-0">
+              <div className="flex-1 rounded-2xl bg-[#E3DBD0] px-3 py-2 text-center shadow-sm min-w-0">
                 <PiggyBank className="h-5 w-5 sm:h-6 sm:w-6 text-[#3B9AE1] mx-auto" />
-                <div className="mt-0.5 font-mono text-base sm:text-xl font-bold text-[#1E2129] tabular-nums truncate">
+                <div className="mt-0.5 font-mono text-base sm:text-xl font-bold text-[#1F2A28] tabular-nums truncate">
                   {formatCleanMoney(summary.realEstateAsset)}
                 </div>
               </div>
 
-              <div className="flex-1 rounded-2xl bg-white px-3 py-2 text-center shadow-sm min-w-0">
-                <Banknote className="h-5 w-5 sm:h-6 sm:w-6 text-[#169C5E] mx-auto" />
-                <div className="mt-0.5 font-mono text-base sm:text-xl font-bold text-[#1E2129] tabular-nums truncate">
+              <div className="flex-1 rounded-2xl bg-[#E3DBD0] px-3 py-2 text-center shadow-sm min-w-0">
+                <Banknote className="h-5 w-5 sm:h-6 sm:w-6 text-[#16A34A] mx-auto" />
+                <div className="mt-0.5 font-mono text-base sm:text-xl font-bold text-[#1F2A28] tabular-nums truncate">
                   {formatCleanMoney(summary.cashAsset)}
                 </div>
               </div>
@@ -1439,15 +1438,15 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
                 type="button"
                 onClick={() => setActiveCategory('overview')}
                 aria-label={t.common.close}
-                className="h-11 w-11 sm:h-12 sm:w-12 shrink-0 rounded-2xl bg-white hover:bg-white/85 flex items-center justify-center shadow-sm transition-colors"
+                className="h-11 w-11 sm:h-12 sm:w-12 shrink-0 rounded-xl border border-[#C9C1B2] bg-[#E3DBD0] hover:bg-[#E1D9CC] flex items-center justify-center shadow-sm transition-colors"
               >
-                <ChevronDown className="h-6 w-6 text-[#1E2129] stroke-[2.5]" />
+                <ChevronDown className="h-6 w-6 text-[#1F2A28] stroke-[2.5]" />
               </button>
             </div>
 
             {/* Title & (?) Help Row */}
             <div className="mt-3 flex items-center justify-between gap-3">
-              <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#1E2129]">
+              <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#1F2A28]">
                 {t.market.realEstateCardTitle}
               </h3>
 
@@ -1456,14 +1455,14 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
                 onClick={() => setShowHelp((v) => !v)}
                 aria-label={t.market.infoHelpAria}
                 aria-expanded={showHelp}
-                className="h-8 w-8 sm:h-9 sm:w-9 shrink-0 rounded-full border-2 border-[#4B443E] text-[#4B443E] font-bold text-sm sm:text-base flex items-center justify-center hover:bg-white/60 transition-colors"
+                className="h-8 w-8 sm:h-9 sm:w-9 shrink-0 rounded-full border-2 border-[#A8C7BB] text-[#4A5653] font-bold text-sm sm:text-base flex items-center justify-center hover:bg-[#E3DBD0] transition-colors"
               >
                 ?
               </button>
             </div>
 
             {showHelp && (
-              <div className="mt-2.5 rounded-2xl bg-white/85 border border-[#E2CEB9] px-3.5 py-2 text-xs sm:text-sm text-[#4B443E] leading-relaxed">
+              <div className="mt-2.5 rounded-2xl bg-[#E3DBD0] border border-[#C9C1B2] px-3.5 py-2 text-xs sm:text-sm text-[#4A5653] leading-relaxed">
                 {t.market.helpRealEstate}
               </div>
             )}
@@ -1503,9 +1502,9 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
                         className="h-3 w-3 sm:h-3.5 sm:w-3.5 rounded-full shrink-0"
                         style={{ backgroundColor: row.color }}
                       />
-                      <span className="font-medium text-[#5E544C] truncate">{row.name}</span>
+                      <span className="font-medium text-[#535F5B] truncate">{row.name}</span>
                     </div>
-                    <div className="col-span-5 text-center font-mono font-semibold text-[#5E544C] tabular-nums">
+                    <div className="col-span-5 text-center font-mono font-semibold text-[#535F5B] tabular-nums">
                       {row.yieldTxt}
                     </div>
                   </div>
@@ -1540,11 +1539,11 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
                     className={`w-[196px] sm:w-[215px] shrink-0 snap-start rounded-[24px] ${item.gradientClass} px-3.5 py-3.5 text-center flex flex-col items-center justify-between shadow-md`}
                   >
                     <div className="w-full shrink-0">
-                      <div className="font-display text-base sm:text-lg font-bold text-[#1E2129] leading-snug">
+                      <div className="font-display text-base sm:text-lg font-bold text-[#1F2A28] leading-snug">
                         {tierLabel}
                       </div>
                       {ownedOfTier > 0 && (
-                        <div className="mt-0.5 text-xs font-bold text-[#26201C]/75">
+                        <div className="mt-0.5 text-xs font-bold text-[#4A5653]">
                           {t.dashboard.ownedBadge}: {ownedOfTier}
                         </div>
                       )}
@@ -1555,7 +1554,7 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
                     </div>
 
                     <div className="w-full space-y-2 shrink-0">
-                      <div className="font-mono text-2xl sm:text-3xl font-bold text-[#3B3530] tabular-nums">
+                      <div className="font-mono text-2xl sm:text-3xl font-bold text-[#1F2A28] tabular-nums">
                         {formatCurrency(item.listing.purchasePrice)}
                       </div>
 
@@ -1565,8 +1564,8 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
                         onClick={() => onBuyProperty(item.listing, false)}
                         className={`w-full min-h-[42px] rounded-2xl text-sm sm:text-base font-bold transition-all shadow-sm ${
                           canAfford
-                            ? 'bg-[#F7CA44] hover:bg-[#EBBF36] active:scale-[0.98] text-[#1E2129]'
-                            : 'bg-[#8A8C8F] text-white/95 cursor-not-allowed'
+                            ? 'bg-[#2F6F5E] hover:bg-[#255B4D] active:scale-[0.98] text-white'
+                            : 'bg-[#CEC6B7] text-[#535F5B] cursor-not-allowed'
                         }`}
                       >
                         {t.market.investBtn}
@@ -1579,8 +1578,8 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
 
             {/* Owned Properties Quick Sell List (only rendered when player owns properties) */}
             {game.properties.length > 0 && (
-              <div className="mt-4 pt-4 border-t-2 border-dotted border-[#A89C90]/60 space-y-2.5">
-                <div className="text-xs font-bold uppercase tracking-wider text-[#665B53]">
+              <div className="mt-4 pt-4 border-t border-dashed border-[#BDB3A1] space-y-2.5">
+                <div className={`text-xs font-semibold text-[#535F5B] ${language === 'bn' ? 'tracking-normal' : 'uppercase tracking-wider'}`}>
                   {t.properties.ownedTitle} ({game.properties.length})
                 </div>
                 <div className="space-y-2">
@@ -1597,13 +1596,13 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
                     return (
                       <div
                         key={prop.id}
-                        className="rounded-2xl bg-white/90 px-3.5 py-2.5 flex items-center justify-between gap-3 shadow-sm"
+                        className="rounded-2xl bg-[#E3DBD0] px-3.5 py-2.5 flex items-center justify-between gap-3 shadow-sm"
                       >
                         <div className="min-w-0">
-                          <div className="text-sm font-bold text-[#26201C] truncate">
+                          <div className="text-sm font-bold text-[#1F2A28] truncate">
                             {loc.name}
                           </div>
-                          <div className="font-mono text-xs text-[#169C5E] font-bold tabular-nums">
+                          <div className="font-mono text-xs text-[#16A34A] font-bold tabular-nums">
                             {formatCurrency(prop.currentValue)} · {formatCurrency(netFlow, true)}
                             {t.common.perMonth}
                           </div>
@@ -1612,7 +1611,7 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
                           type="button"
                           onClick={() => onSellProperty(prop.id)}
                           aria-label={t.properties.sellBtn}
-                          className="h-10 w-12 shrink-0 rounded-xl bg-[#F7CA44] hover:bg-[#EBBF36] active:scale-95 flex items-center justify-center shadow-sm transition-all"
+                          className="h-10 w-12 shrink-0 rounded-xl bg-[#2F6F5E] hover:bg-[#255B4D] active:scale-95 flex items-center justify-center shadow-sm transition-all"
                         >
                           <DollarWithdrawTrayIcon className="h-6 w-6" />
                         </button>

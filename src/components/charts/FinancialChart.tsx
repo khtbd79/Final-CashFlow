@@ -71,7 +71,7 @@ export const FinancialChart: React.FC<FinancialChartProps> = ({
   if (count === 0) {
     return (
       <div
-        className="flex items-center justify-center text-sm text-[#665B53]"
+        className="flex items-center justify-center text-sm text-[#535F5B]"
         style={{ height }}
       >
         {emptyLabel}
@@ -87,19 +87,19 @@ export const FinancialChart: React.FC<FinancialChartProps> = ({
       <div className="mb-2 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex flex-wrap items-center gap-4">
           {series.map((s) => (
-            <div key={s.id} className="flex items-center gap-2 text-[#5E544C]">
+            <div key={s.id} className="flex items-center gap-2 text-[#535F5B]">
               <span
                 className="inline-block h-2.5 w-2.5 rounded-sm"
                 style={{ backgroundColor: s.color }}
               />
               <span>{s.label}</span>
-              <span className="font-mono font-bold text-[#26201C] tabular-nums">
+              <span className="font-mono font-bold text-[#1F2A28] tabular-nums">
                 {valueFormatter(s.values[activeIdx] ?? 0)}
               </span>
             </div>
           ))}
         </div>
-        <span className="font-mono text-[#665B53] tabular-nums">
+        <span className="font-mono text-[#535F5B] tabular-nums">
           {labels[activeIdx] ?? ''}
         </span>
       </div>
@@ -135,7 +135,7 @@ export const FinancialChart: React.FC<FinancialChartProps> = ({
                 y1={y}
                 x2={width - padR}
                 y2={y}
-                stroke="#DFCEBC"
+                stroke="#CEC6B7"
                 strokeDasharray="3 3"
                 strokeWidth="1"
               />
@@ -143,7 +143,7 @@ export const FinancialChart: React.FC<FinancialChartProps> = ({
                 x={padL - 8}
                 y={y + 4}
                 textAnchor="end"
-                className="fill-[#665B53] font-mono text-[13.5px]"
+                className="fill-[#5C6864] font-mono text-[13.5px]"
               >
                 {valueFormatter(Math.round(tick))}
               </text>
@@ -188,7 +188,7 @@ export const FinancialChart: React.FC<FinancialChartProps> = ({
                   cy={getY(s.values[activeIdx])}
                   r="4.5"
                   fill={s.color}
-                  stroke="#F6E7D7"
+                  stroke="#F4EFE6"
                   strokeWidth="2"
                 />
               )}
@@ -217,7 +217,7 @@ export const FinancialChart: React.FC<FinancialChartProps> = ({
               x={getX(i)}
               y={height - 6}
               textAnchor="middle"
-              className="fill-[#665B53] font-mono text-[13.5px]"
+              className="fill-[#5C6864] font-mono text-[13.5px]"
             >
               {lbl}
             </text>
@@ -268,7 +268,7 @@ export const MiniSparkline: React.FC<MiniSparklineProps> = ({
       return `${x.toFixed(1)},${y.toFixed(1)}`;
     })
     .join(' ');
-  const color = positive ? '#169C5E' : '#DC2626';
+  const color = positive ? '#16A34A' : '#DC2626';
 
   return (
     <svg viewBox={`0 0 ${w} ${height}`} className="w-24 shrink-0" style={{ height }}>

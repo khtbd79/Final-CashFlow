@@ -48,17 +48,17 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({
           {t.properties.title}
         </h2>
 
-        <div className="flex items-center justify-center gap-4 rounded-2xl bg-[#F6E7D7] px-5 py-2.5 text-xs text-[#26201C] shadow">
+        <div className="flex items-center justify-center gap-4 rounded-2xl bg-[#EDE7DC] px-5 py-2.5 text-xs text-[#1F2A28] shadow">
           <div>
-            <span className="text-[#665B53] block">{t.properties.cashAvailable}</span>
-            <span className="font-mono text-sm font-bold text-[#169C5E] tabular-nums">
+            <span className="text-[#535F5B] block">{t.properties.cashAvailable}</span>
+            <span className="font-mono text-sm font-bold text-[#16A34A] tabular-nums">
               {formatCurrency(summary.cashAsset)}
             </span>
           </div>
-          <div className="h-7 w-px bg-[#DFCEBC]" />
+          <div className="h-7 w-px bg-[#CEC6B7]" />
           <div>
-            <span className="text-[#665B53] block">{t.properties.borrowingLimit}</span>
-            <span className="font-mono text-sm font-bold text-[#26201C] tabular-nums">
+            <span className="text-[#535F5B] block">{t.properties.borrowingLimit}</span>
+            <span className="font-mono text-sm font-bold text-[#1F2A28] tabular-nums">
               {formatCurrency(summary.remainingBorrowingCapacity)}
             </span>
           </div>
@@ -66,15 +66,15 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({
       </div>
 
       {/* Owned Properties */}
-      <section className="rounded-3xl bg-[#F6E7D7] p-5 sm:p-6 text-[#26201C] shadow-lg">
-        <div className="flex items-center justify-between border-b border-[#E2CEB9] pb-4">
+      <section className="rounded-2xl border border-[#C9C1B2] bg-[#EDE7DC] shadow-[0_12px_28px_rgba(18,28,26,0.26)] p-5 sm:p-6 text-[#1F2A28] shadow-[0_10px_24px_rgba(18,28,26,0.24)]">
+        <div className="flex items-center justify-between border-b border-[#C9C1B2] pb-4">
           <div>
             <h3 className="font-display text-lg font-bold">
               {t.properties.ownedTitle} ({game.properties.length})
             </h3>
-            <p className="text-sm text-[#665B53] mt-0.5">
+            <p className="text-sm text-[#535F5B] mt-0.5">
               {t.properties.rentalIncomeLbl}{' '}
-              <strong className="font-mono text-[#169C5E]">
+              <strong className="font-mono text-[#16A34A]">
                 +{formatCurrency(summary.rentalIncome)}
                 {t.common.perMonth}
               </strong>{' '}
@@ -86,15 +86,15 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({
             </p>
           </div>
           <div className="text-right">
-            <div className="text-sm text-[#665B53]">{t.properties.totalValue}</div>
-            <div className="font-mono text-lg font-bold text-[#26201C] tabular-nums">
+            <div className="text-sm text-[#535F5B]">{t.properties.totalValue}</div>
+            <div className="font-mono text-lg font-bold text-[#1F2A28] tabular-nums">
               {formatCurrency(summary.realEstateAsset)}
             </div>
           </div>
         </div>
 
         {game.properties.length === 0 ? (
-          <div className="py-8 text-center text-sm text-[#665B53]">{t.properties.emptyOwned}</div>
+          <div className="py-8 text-center text-sm text-[#535F5B]">{t.properties.emptyOwned}</div>
         ) : (
           <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
             {game.properties.map((prop) => {
@@ -114,7 +114,7 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({
               return (
                 <div
                   key={prop.id}
-                  className="rounded-2xl bg-white p-4 flex flex-col justify-between gap-3 shadow-sm"
+                  className="rounded-2xl bg-[#E3DBD0] p-4 flex flex-col justify-between gap-3 shadow-sm"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
@@ -124,13 +124,13 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({
                             {t.properties.types[prop.type]} · {loc.location}
                           </span>
                         </div>
-                        <h4 className="font-display text-lg font-bold text-[#26201C] mt-0.5">
+                        <h4 className="font-display text-lg font-bold text-[#1F2A28] mt-0.5">
                           {loc.name}
                         </h4>
                       </div>
                       <span
                         className={`font-mono text-base font-bold tabular-nums ${
-                          netCashFlow >= 0 ? 'text-[#169C5E]' : 'text-[#DC2626]'
+                          netCashFlow >= 0 ? 'text-[#16A34A]' : 'text-[#DC2626]'
                         }`}
                       >
                         {formatCurrency(netCashFlow, true)}
@@ -138,23 +138,23 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({
                       </span>
                     </div>
 
-                    <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2.5 border-t border-[#F0E4D7] pt-3 text-sm font-mono tabular-nums">
+                    <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2.5 border-t border-[#C9C1B2] pt-3 text-sm font-mono tabular-nums">
                       <div>
-                        <span className="text-[#665B53] block font-sans">{t.properties.value}</span>
+                        <span className="text-[#535F5B] block font-sans">{t.properties.value}</span>
                         <span className="font-bold">{formatCurrency(prop.currentValue)}</span>
                       </div>
                       <div>
-                        <span className="text-[#665B53] block font-sans">{t.properties.equity}</span>
-                        <span className="text-[#169C5E] font-bold">{formatCurrency(equity)}</span>
+                        <span className="text-[#535F5B] block font-sans">{t.properties.equity}</span>
+                        <span className="text-[#16A34A] font-bold">{formatCurrency(equity)}</span>
                       </div>
                       <div>
-                        <span className="text-[#665B53] block font-sans">{t.properties.rent}</span>
-                        <span className="text-[#169C5E]">
+                        <span className="text-[#535F5B] block font-sans">{t.properties.rent}</span>
+                        <span className="text-[#16A34A]">
                           +{formatCurrency(effectiveRent)}
                         </span>
                       </div>
                       <div>
-                        <span className="text-[#665B53] block font-sans">
+                        <span className="text-[#535F5B] block font-sans">
                           {t.properties.maintLoan}
                         </span>
                         <span className="text-[#DC2626]">
@@ -164,8 +164,8 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between border-t border-[#F0E4D7] pt-3">
-                    <span className="text-sm text-[#665B53] font-mono">
+                  <div className="flex items-center justify-between border-t border-[#C9C1B2] pt-3">
+                    <span className="text-sm text-[#535F5B] font-mono">
                       {linkedLoan
                         ? `${t.properties.mortgageBal} ${formatCurrency(linkedLoan.remainingBalance)}`
                         : t.properties.debtFree}
@@ -173,7 +173,7 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setSellTargetId(prop.id)}
-                      className="min-h-[40px] rounded-xl bg-[#FEE2E2] hover:bg-[#FECACA] px-4 py-1.5 text-sm font-bold text-[#DC2626] transition-colors"
+                      className="min-h-[40px] rounded-xl bg-[#F3E2DF] hover:bg-[#EED6D2] px-4 py-1.5 text-sm font-bold text-[#DC2626] transition-colors"
                     >
                       {t.properties.sellBtn}
                     </button>
@@ -191,14 +191,14 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({
           <h3 className="font-display text-base sm:text-lg font-bold text-white text-center">
             {t.properties.availableTitle}
           </h3>
-          <div className="flex flex-wrap items-center justify-center gap-1 rounded-2xl bg-[#F6E7D7] p-1">
+          <div className="flex flex-wrap items-center justify-center gap-1 rounded-2xl bg-[#EDE7DC] p-1">
             {(['all', 'rental', 'residential', 'commercial'] as const).map((f) => (
               <button
                 key={f}
                 type="button"
                 onClick={() => setFilter(f)}
                 className={`flex-1 sm:flex-initial min-h-[36px] rounded-xl px-3 py-1 text-xs font-bold transition-colors whitespace-nowrap ${
-                  filter === f ? 'bg-[#F7CA44] text-[#26201C]' : 'text-[#665B53]'
+                  filter === f ? 'bg-[#2F6F5E] text-white' : 'text-[#535F5B]'
                 }`}
               >
                 {f === 'all' ? t.properties.filterAll : t.properties.types[f]}
@@ -231,14 +231,16 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({
             return (
               <div
                 key={item.id}
-                className={`rounded-3xl p-5 text-[#26201C] flex flex-col justify-between gap-4 shadow-lg transition-opacity ${
-                  isCardInactive ? 'bg-[#EAE0D3] opacity-55' : 'bg-[#F6E7D7]'
+                className={`rounded-2xl p-5 text-[#1F2A28] flex flex-col justify-between gap-4 shadow-[0_12px_28px_rgba(18,28,26,0.26)] transition-opacity ${
+                  isCardInactive
+                    ? 'border border-[#D3CAB9] bg-[#DAD2C4]/90 opacity-55'
+                    : 'border border-[#C9C1B2] bg-[#EDE7DC]'
                 }`}
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white text-[#3B9AE1]">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#E3DBD0] text-[#3B9AE1]">
                         {item.type === 'commercial' ? (
                           <Building2 className="h-5 w-5" />
                         ) : (
@@ -255,22 +257,22 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({
                       </div>
                     </div>
                     <div className="text-right shrink-0">
-                      <div className="text-sm text-[#665B53]">{t.properties.price}</div>
+                      <div className="text-sm text-[#535F5B]">{t.properties.price}</div>
                       <div className="font-mono text-lg font-bold tabular-nums">
                         {formatCurrency(item.purchasePrice)}
                       </div>
                     </div>
                   </div>
 
-                  <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5 rounded-2xl bg-white/80 p-3.5 text-sm font-mono tabular-nums">
+                  <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5 rounded-2xl bg-[#E3DBD0] p-3.5 text-sm font-mono tabular-nums">
                     <div>
-                      <span className="text-[#665B53] block font-sans">
+                      <span className="text-[#535F5B] block font-sans">
                         {t.properties.downPayment}
                       </span>
                       <span className="font-bold">{formatCurrency(item.downPayment)}</span>
                     </div>
                     <div>
-                      <span className="text-[#665B53] block font-sans">
+                      <span className="text-[#535F5B] block font-sans">
                         {t.properties.mortgagePmt}
                       </span>
                       <span className="text-[#DC2626]">
@@ -279,16 +281,16 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({
                       </span>
                     </div>
                     <div>
-                      <span className="text-[#665B53] block font-sans">
+                      <span className="text-[#535F5B] block font-sans">
                         {t.properties.rentalIncome}
                       </span>
-                      <span className="text-[#169C5E] font-bold">
+                      <span className="text-[#16A34A] font-bold">
                         +{formatCurrency(effectiveRent)}
                         {t.common.perMonth}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[#665B53] block font-sans">
+                      <span className="text-[#535F5B] block font-sans">
                         {t.properties.maintenance}
                       </span>
                       <span className="text-[#DC2626]">
@@ -299,20 +301,20 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({
                   </div>
 
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
-                    <span className="text-[#665B53]">
+                    <span className="text-[#535F5B]">
                       {t.properties.netWithLoan}{' '}
                       <strong
                         className={`font-mono ${
-                          financedNetFlow >= 0 ? 'text-[#169C5E]' : 'text-[#DC2626]'
+                          financedNetFlow >= 0 ? 'text-[#16A34A]' : 'text-[#DC2626]'
                         }`}
                       >
                         {formatCurrency(financedNetFlow, true)}
                         {t.common.perMonth}
                       </strong>
                     </span>
-                    <span className="text-[#665B53]">
+                    <span className="text-[#535F5B]">
                       {t.properties.netAllCash}{' '}
-                      <strong className="font-mono text-[#169C5E]">
+                      <strong className="font-mono text-[#16A34A]">
                         {formatCurrency(cashNetFlow, true)}
                         {t.common.perMonth}
                       </strong>
@@ -325,7 +327,7 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({
                     type="button"
                     disabled={!canFinance}
                     onClick={() => onBuyProperty(item, true)}
-                    className="min-h-[48px] rounded-2xl bg-[#F7CA44] hover:bg-[#EBBF36] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#F7CA44] px-3 py-2 text-sm font-bold text-[#26201C] transition-colors"
+                    className="min-h-[48px] rounded-xl bg-[#2F6F5E] hover:bg-[#255B4D] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#2F6F5E] px-3 py-2 text-sm font-bold text-white transition-colors"
                   >
                     {t.properties.financeBtn} ({formatCurrency(item.downPayment)})
                   </button>
@@ -333,7 +335,7 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({
                     type="button"
                     disabled={!canAllCash}
                     onClick={() => onBuyProperty(item, false)}
-                    className="min-h-[48px] rounded-2xl bg-white hover:bg-white/80 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white px-3 py-2 text-sm font-bold text-[#26201C] transition-colors"
+                    className="min-h-[48px] rounded-xl border border-[#C9C1B2] bg-[#E3DBD0] hover:bg-[#E1D9CC] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#E3DBD0] px-3 py-2 text-sm font-bold text-[#1F2A28] transition-colors"
                   >
                     {t.properties.allCashBtn} ({formatCurrency(item.purchasePrice)})
                   </button>

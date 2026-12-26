@@ -1,6 +1,8 @@
 import {
   ALL_HAPPINESS_ITEMS,
+  clampHappinessPurchaseGain,
   getAnnualMissingAssetsPenalty,
+  MAX_HAPPINESS_PURCHASE_GAIN,
   getEducationCoursesForProfession,
   getEducationCourseTitle,
   getEffectiveEducationCost,
@@ -1656,12 +1658,13 @@ export function advanceMonth(
   );
   for (const hid of state.purchasedHappinessIdsThisTurn ?? []) {
     const item = happinessPool.find((h) => h.id === hid);
-    if (item && item.happinessGain !== 0) {
+    const gain = item ? clampHappinessPurchaseGain(item.happinessGain) : 0;
+    if (item && gain !== 0) {
       subscriptionImpacts.push({
         id: `hap_${hid}`,
         labelEn: item.nameEn,
         labelBn: item.nameBn,
-        delta: item.happinessGain,
+        delta: gain,
       });
     }
   }
@@ -1671,16 +1674,17 @@ export function advanceMonth(
         id: `ign_${hid}`,
         labelEn: 'Ignored Marriage',
         labelBn: 'বিয়ে এড়িয়ে গেছেন',
-        delta: -18,
+        delta: -MAX_HAPPINESS_PURCHASE_GAIN,
       });
     } else {
       const item = happinessPool.find((h) => h.id === hid);
-      if (item && item.happinessGain !== 0) {
+      const loss = item ? clampHappinessPurchaseGain(item.happinessGain) : 0;
+      if (item && loss !== 0) {
         desireImpacts.push({
           id: `ign_${hid}`,
           labelEn: `${item.nameEn} (Ignored)`,
           labelBn: `${item.nameBn} (ইগনোর)`,
-          delta: -item.happinessGain,
+          delta: -loss,
         });
       }
     }
@@ -1692,7 +1696,7 @@ export function advanceMonth(
       id: 'wedding',
       labelEn: 'Marriage',
       labelBn: 'নতুন বিয়ে',
-      delta: 18,
+      delta: MAX_HAPPINESS_PURCHASE_GAIN,
     });
   }
 
@@ -3865,7 +3869,8 @@ export function buyHappinessItem(
   }
 
   const nextCash = roundMoney(state.cash - effectiveCost);
-  const nextHappiness = currentHappiness + item.happinessGain;
+  const happinessGain = clampHappinessPurchaseGain(item.happinessGain);
+  const nextHappiness = currentHappiness + happinessGain;
   const itemName = getHappinessItemName(item, lang);
 
   const txs = appendTx(
@@ -3874,7 +3879,7 @@ export function buyHappinessItem(
     state.year,
     state.month,
     'Lifestyle',
-    `${item.nameEn} (+${item.happinessGain} Happiness)`,
+    `${item.nameEn} (+${happinessGain} Happiness)`,
     -effectiveCost,
     nextCash
   );
@@ -3893,8 +3898,8 @@ export function buyHappinessItem(
     },
     successMessage:
       lang === 'bn'
-        ? `${itemName} — সুখ +${item.happinessGain} (মোট ${nextHappiness})`
-        : `${itemName} — Happiness +${item.happinessGain} (${nextHappiness})`,
+        ? `${itemName} — সুখ +${happinessGain} (মোট ${nextHappiness})`
+        : `${itemName} — Happiness +${happinessGain} (${nextHappiness})`,
   };
 }
 
@@ -3920,7 +3925,8 @@ export function marryPartner(
   }
 
   const nextCash = roundMoney(state.cash - weddingCost);
-  const nextHappiness = (state.happiness ?? 70) + 18;
+  const marryHappinessGain = MAX_HAPPINESS_PURCHASE_GAIN;
+  const nextHappiness = (state.happiness ?? 70) + marryHappinessGain;
   const inf = state.inflationMultiplier ?? 1;
   const foodDelta = Math.round(110 * inf);
   const entDelta = Math.round(60 * inf);
@@ -3931,7 +3937,7 @@ export function marryPartner(
     state.year,
     state.month,
     'Lifestyle',
-    'Wedding Ceremony (+18 Happiness)',
+    `Wedding Ceremony (+${marryHappinessGain} Happiness)`,
     -weddingCost,
     nextCash
   );
@@ -3956,8 +3962,8 @@ export function marryPartner(
     },
     successMessage:
       lang === 'bn'
-        ? `অভিনন্দন! নতুন বিয়ে সম্পন্ন হয়েছে (+১৮ সুখ)`
-        : `Congratulations! Marriage completed (+18 Happiness).`,
+        ? `অভিনন্দন! নতুন বিয়ে সম্পন্ন হয়েছে (+১০ সুখ)`
+        : `Congratulations! Marriage completed (+${marryHappinessGain} Happiness).`,
   };
 }
 
@@ -4590,7 +4596,7 @@ export function ignoreHappinessCard(
 
   let happinessLoss = 0;
   if (cardId === '__marry__') {
-    happinessLoss = 18;
+    happinessLoss = MAX_HAPPINESS_PURCHASE_GAIN;
   } else {
     const rawPool =
       state.activeHappinessItems && state.activeHappinessItems.length > 0
@@ -4601,7 +4607,7 @@ export function ignoreHappinessCard(
       state.professionId
     );
     const item = pool.find((h) => h.id === cardId);
-    happinessLoss = Math.max(0, item?.happinessGain ?? 0);
+    happinessLoss = clampHappinessPurchaseGain(item?.happinessGain ?? 0);
   }
 
   const nextHappiness = Math.max(0, (state.happiness ?? 70) - happinessLoss);

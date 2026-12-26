@@ -15,96 +15,106 @@ import {
 import { getProfessionById } from './professions';
 export type { HappinessItem };
 
+export const MIN_HAPPINESS_PURCHASE_GAIN = 2;
+export const MAX_HAPPINESS_PURCHASE_GAIN = 10;
+
+export function clampHappinessPurchaseGain(gain: number): number {
+  return Math.max(
+    MIN_HAPPINESS_PURCHASE_GAIN,
+    Math.min(MAX_HAPPINESS_PURCHASE_GAIN, Math.round(gain))
+  );
+}
+
 export const PROFESSION_HAPPINESS_ITEMS: Record<string, HappinessItem[]> = {
   teacher: [
-    { id: 'tea_book', nameEn: 'Rare Book Edition', nameBn: 'দুর্লভ বইয়ের সংগ্রহ', cost: 90, happinessGain: 5 },
-    { id: 'tea_poetry', nameEn: 'Cafe Literature Night', nameBn: 'কফি ও সাহিত্য আড্ডা', cost: 220, happinessGain: 10 },
-    { id: 'tea_garden', nameEn: 'Botanical Retreat', nameBn: 'বোটানিক্যাল গার্ডেন ভ্রমণ', cost: 480, happinessGain: 15 },
-    { id: 'tea_hill', nameEn: 'Hilltop Study Break', nameBn: 'পাহাড়ি অবকাশ ভ্রমণ', cost: 1100, happinessGain: 24 },
-    { id: 'tea_library', nameEn: 'Home Library Studio', nameBn: 'নিজস্ব পাঠাগার সাজানো', cost: 2100, happinessGain: 35 },
+    { id: 'tea_book', nameEn: 'Rare Book Edition', nameBn: 'দুর্লভ বইয়ের সংগ্রহ', cost: 90, happinessGain: 2 },
+    { id: 'tea_poetry', nameEn: 'Cafe Literature Night', nameBn: 'কফি ও সাহিত্য আড্ডা', cost: 220, happinessGain: 4 },
+    { id: 'tea_garden', nameEn: 'Botanical Retreat', nameBn: 'বোটানিক্যাল গার্ডেন ভ্রমণ', cost: 480, happinessGain: 6 },
+    { id: 'tea_hill', nameEn: 'Hilltop Study Break', nameBn: 'পাহাড়ি অবকাশ ভ্রমণ', cost: 1100, happinessGain: 8 },
+    { id: 'tea_library', nameEn: 'Home Library Studio', nameBn: 'নিজস্ব পাঠাগার সাজানো', cost: 2100, happinessGain: 10 },
   ],
   doctor: [
-    { id: 'doc_espresso', nameEn: 'Artisan Espresso Bar', nameBn: 'স্পেশালিটি কফি কর্নার', cost: 250, happinessGain: 5 },
-    { id: 'doc_dining', nameEn: 'Family Fine Dining', nameBn: 'পারিবারিক ফাইন ডাইনিং', cost: 680, happinessGain: 10 },
-    { id: 'doc_spa', nameEn: 'Private Recovery Spa', nameBn: 'প্রাইভেট স্পা ও থেরাপি', cost: 1450, happinessGain: 15 },
-    { id: 'doc_resort', nameEn: 'Coastal Resort Stay', nameBn: 'সমুদ্র রিসোর্ট অবকাশ', cost: 3200, happinessGain: 24 },
-    { id: 'doc_club', nameEn: 'Country Club Membership', nameBn: 'প্রাইভেট ক্লাব সদস্যপদ', cost: 5800, happinessGain: 35 },
+    { id: 'doc_espresso', nameEn: 'Artisan Espresso Bar', nameBn: 'স্পেশালিটি কফি কর্নার', cost: 250, happinessGain: 2 },
+    { id: 'doc_dining', nameEn: 'Family Fine Dining', nameBn: 'পারিবারিক ফাইন ডাইনিং', cost: 680, happinessGain: 4 },
+    { id: 'doc_spa', nameEn: 'Private Recovery Spa', nameBn: 'প্রাইভেট স্পা ও থেরাপি', cost: 1450, happinessGain: 6 },
+    { id: 'doc_resort', nameEn: 'Coastal Resort Stay', nameBn: 'সমুদ্র রিসোর্ট অবকাশ', cost: 3200, happinessGain: 8 },
+    { id: 'doc_club', nameEn: 'Country Club Membership', nameBn: 'প্রাইভেট ক্লাব সদস্যপদ', cost: 5800, happinessGain: 10 },
   ],
   engineer: [
-    { id: 'eng_tools', nameEn: 'Precision Hobby Kit', nameBn: 'শখের কারিগরি টুলকিট', cost: 160, happinessGain: 5 },
-    { id: 'eng_gadget', nameEn: 'Smart Home Upgrade', nameBn: 'স্মার্ট হোম গ্যাজেট', cost: 420, happinessGain: 10 },
-    { id: 'eng_sim', nameEn: 'Racing Sim Rig', nameBn: 'রেসিং সিমুলেটর সেটআপ', cost: 950, happinessGain: 15 },
-    { id: 'eng_drive', nameEn: 'Mountain Road Trip', nameBn: 'পাহাড়ি রোড-ট্রিপ ভ্রমণ', cost: 2000, happinessGain: 24 },
-    { id: 'eng_lounge', nameEn: 'Workshop Studio Setup', nameBn: 'আধুনিক স্টুডিও ও লাউঞ্জ', cost: 3900, happinessGain: 35 },
+    { id: 'eng_tools', nameEn: 'Precision Hobby Kit', nameBn: 'শখের কারিগরি টুলকিট', cost: 160, happinessGain: 2 },
+    { id: 'eng_gadget', nameEn: 'Smart Home Upgrade', nameBn: 'স্মার্ট হোম গ্যাজেট', cost: 420, happinessGain: 4 },
+    { id: 'eng_sim', nameEn: 'Racing Sim Rig', nameBn: 'রেসিং সিমুলেটর সেটআপ', cost: 950, happinessGain: 6 },
+    { id: 'eng_drive', nameEn: 'Mountain Road Trip', nameBn: 'পাহাড়ি রোড-ট্রিপ ভ্রমণ', cost: 2000, happinessGain: 8 },
+    { id: 'eng_lounge', nameEn: 'Workshop Studio Setup', nameBn: 'আধুনিক স্টুডিও ও লাউঞ্জ', cost: 3900, happinessGain: 10 },
   ],
   government_employee: [
-    { id: 'gov_tea', nameEn: 'Classic Music & Tea', nameBn: 'সন্ধ্যার চা ও সংগীত', cost: 85, happinessGain: 5 },
-    { id: 'gov_feast', nameEn: 'Community Family Feast', nameBn: 'পারিবারিক ও সামাজিক ভোজ', cost: 240, happinessGain: 10 },
-    { id: 'gov_club', nameEn: 'Heritage Club Pass', nameBn: 'হেরিটেজ ক্লাব সদস্যপদ', cost: 520, happinessGain: 15 },
-    { id: 'gov_tour', nameEn: 'Historic Family Tour', nameBn: 'পরিবারসহ ঐতিহাসিক ভ্রমণ', cost: 1200, happinessGain: 24 },
-    { id: 'gov_veranda', nameEn: 'Garden Veranda Makeover', nameBn: 'বাগান ও বারান্দা সাজানো', cost: 2300, happinessGain: 35 },
+    { id: 'gov_tea', nameEn: 'Classic Music & Tea', nameBn: 'সন্ধ্যার চা ও সংগীত', cost: 85, happinessGain: 2 },
+    { id: 'gov_feast', nameEn: 'Community Family Feast', nameBn: 'পারিবারিক ও সামাজিক ভোজ', cost: 240, happinessGain: 4 },
+    { id: 'gov_club', nameEn: 'Heritage Club Pass', nameBn: 'হেরিটেজ ক্লাব সদস্যপদ', cost: 520, happinessGain: 6 },
+    { id: 'gov_tour', nameEn: 'Historic Family Tour', nameBn: 'পরিবারসহ ঐতিহাসিক ভ্রমণ', cost: 1200, happinessGain: 8 },
+    { id: 'gov_veranda', nameEn: 'Garden Veranda Makeover', nameBn: 'বাগান ও বারান্দা সাজানো', cost: 2300, happinessGain: 10 },
   ],
   business_owner: [
-    { id: 'biz_lounge', nameEn: 'Executive Lounge Hour', nameBn: 'লাউঞ্জ ও প্রিমিয়াম কফি', cost: 220, happinessGain: 5 },
-    { id: 'biz_golf', nameEn: 'Golf Club Morning', nameBn: 'গলফ ক্লাব ডে-পাস', cost: 620, happinessGain: 10 },
-    { id: 'biz_watch', nameEn: 'Signature Watch Care', nameBn: 'সংগ্রহের ঘড়ি সংযোজন', cost: 1350, happinessGain: 15 },
-    { id: 'biz_yacht', nameEn: 'Private Boat Charter', nameBn: 'প্রাইভেট বোট ও নদী ভ্রমণ', cost: 2900, happinessGain: 24 },
-    { id: 'biz_villa', nameEn: 'Family Villa Retreat', nameBn: 'পরিবারসহ বিলাসবহুল ভিলা', cost: 5200, happinessGain: 35 },
+    { id: 'biz_lounge', nameEn: 'Executive Lounge Hour', nameBn: 'লাউঞ্জ ও প্রিমিয়াম কফি', cost: 220, happinessGain: 2 },
+    { id: 'biz_golf', nameEn: 'Golf Club Morning', nameBn: 'গলফ ক্লাব ডে-পাস', cost: 620, happinessGain: 4 },
+    { id: 'biz_watch', nameEn: 'Signature Watch Care', nameBn: 'সংগ্রহের ঘড়ি সংযোজন', cost: 1350, happinessGain: 6 },
+    { id: 'biz_yacht', nameEn: 'Private Boat Charter', nameBn: 'প্রাইভেট বোট ও নদী ভ্রমণ', cost: 2900, happinessGain: 8 },
+    { id: 'biz_villa', nameEn: 'Family Villa Retreat', nameBn: 'পরিবারসহ বিলাসবহুল ভিলা', cost: 5200, happinessGain: 10 },
   ],
   office_clerk: [
-    { id: 'clk_cinema', nameEn: 'Street Food & Cinema', nameBn: 'সিনেমা ও স্ট্রিট ফুড', cost: 65, happinessGain: 5 },
-    { id: 'clk_picnic', nameEn: 'Weekend Picnic Day', nameBn: 'সাপ্তাহিক পিকনিক ও আড্ডা', cost: 160, happinessGain: 10 },
-    { id: 'clk_sports', nameEn: 'Badminton Club Pass', nameBn: 'ব্যাডমিন্টন ক্লাব ফি', cost: 350, happinessGain: 15 },
-    { id: 'clk_cruise', nameEn: 'River Cruise Trip', nameBn: 'নৌ-ভ্রমণ ও পারিবারিক দিন', cost: 820, happinessGain: 24 },
-    { id: 'clk_home', nameEn: 'Living Room Refresh', nameBn: 'বসার ঘর সাজানো', cost: 1650, happinessGain: 35 },
+    { id: 'clk_cinema', nameEn: 'Street Food & Cinema', nameBn: 'সিনেমা ও স্ট্রিট ফুড', cost: 65, happinessGain: 2 },
+    { id: 'clk_picnic', nameEn: 'Weekend Picnic Day', nameBn: 'সাপ্তাহিক পিকনিক ও আড্ডা', cost: 160, happinessGain: 4 },
+    { id: 'clk_sports', nameEn: 'Badminton Club Pass', nameBn: 'ব্যাডমিন্টন ক্লাব ফি', cost: 350, happinessGain: 6 },
+    { id: 'clk_cruise', nameEn: 'River Cruise Trip', nameBn: 'নৌ-ভ্রমণ ও পারিবারিক দিন', cost: 820, happinessGain: 8 },
+    { id: 'clk_home', nameEn: 'Living Room Refresh', nameBn: 'বসার ঘর সাজানো', cost: 1650, happinessGain: 10 },
   ],
   software_developer: [
-    { id: 'dev_kb', nameEn: 'Custom Mechanical Keys', nameBn: 'কাস্টম মেকানিক্যাল কিবোর্ড', cost: 180, happinessGain: 5 },
-    { id: 'dev_show', nameEn: 'Live Synth Concert', nameBn: 'কনসার্ট ও সাউন্ড শো', cost: 450, happinessGain: 10 },
-    { id: 'dev_desk', nameEn: 'Ultrawide Desk Gear', nameBn: 'আল্ট্রাওয়াইড ডেস্ক সেটআপ', cost: 1100, happinessGain: 15 },
-    { id: 'dev_cabin', nameEn: 'Mountain Cabin Week', nameBn: 'পাহাড়ি কেবিন ভ্রমণ', cost: 2400, happinessGain: 24 },
-    { id: 'dev_vr', nameEn: 'Home Cinema & Gaming', nameBn: 'হোম থিয়েটার ও গেমিং রুম', cost: 4400, happinessGain: 35 },
+    { id: 'dev_kb', nameEn: 'Custom Mechanical Keys', nameBn: 'কাস্টম মেকানিক্যাল কিবোর্ড', cost: 180, happinessGain: 2 },
+    { id: 'dev_show', nameEn: 'Live Synth Concert', nameBn: 'কনসার্ট ও সাউন্ড শো', cost: 450, happinessGain: 4 },
+    { id: 'dev_desk', nameEn: 'Ultrawide Desk Gear', nameBn: 'আল্ট্রাওয়াইড ডেস্ক সেটআপ', cost: 1100, happinessGain: 6 },
+    { id: 'dev_cabin', nameEn: 'Mountain Cabin Week', nameBn: 'পাহাড়ি কেবিন ভ্রমণ', cost: 2400, happinessGain: 8 },
+    { id: 'dev_vr', nameEn: 'Home Cinema & Gaming', nameBn: 'হোম থিয়েটার ও গেমিং রুম', cost: 4400, happinessGain: 10 },
   ],
   lawyer: [
-    { id: 'law_theatre', nameEn: 'Theatre Box Tickets', nameBn: 'মঞ্চনাটক ভিআইপি টিকিট', cost: 240, happinessGain: 5 },
-    { id: 'law_vintage', nameEn: 'Rare Antique Piece', nameBn: 'দুর্লভ অ্যান্টিক সংগ্রহ', cost: 650, happinessGain: 10 },
-    { id: 'law_tailor', nameEn: 'Bespoke Suit Tailoring', nameBn: 'কাস্টম ডিজাইনার পোশাক', cost: 1400, happinessGain: 15 },
-    { id: 'law_city', nameEn: 'Heritage City Tour', nameBn: 'ঐতিহ্যবাহী শহর ভ্রমণ', cost: 3100, happinessGain: 24 },
-    { id: 'law_art', nameEn: 'Original Gallery Art', nameBn: 'নিজস্ব চিত্রকলা সংগ্রহ', cost: 5500, happinessGain: 35 },
+    { id: 'law_theatre', nameEn: 'Theatre Box Tickets', nameBn: 'মঞ্চনাটক ভিআইপি টিকিট', cost: 240, happinessGain: 2 },
+    { id: 'law_vintage', nameEn: 'Rare Antique Piece', nameBn: 'দুর্লভ অ্যান্টিক সংগ্রহ', cost: 650, happinessGain: 4 },
+    { id: 'law_tailor', nameEn: 'Bespoke Suit Tailoring', nameBn: 'কাস্টম ডিজাইনার পোশাক', cost: 1400, happinessGain: 6 },
+    { id: 'law_city', nameEn: 'Heritage City Tour', nameBn: 'ঐতিহ্যবাহী শহর ভ্রমণ', cost: 3100, happinessGain: 8 },
+    { id: 'law_art', nameEn: 'Original Gallery Art', nameBn: 'নিজস্ব চিত্রকলা সংগ্রহ', cost: 5500, happinessGain: 10 },
   ],
   banker: [
-    { id: 'bnk_dining', nameEn: 'Chef Tasting Menu', nameBn: 'গুরমেট ডিনার সন্ধ্যা', cost: 210, happinessGain: 5 },
-    { id: 'bnk_club', nameEn: 'Athletic Wellness Spa', nameBn: 'অ্যাথলেটিক ক্লাব ও স্পা', cost: 580, happinessGain: 10 },
-    { id: 'bnk_watch', nameEn: 'Collector Timepiece', nameBn: 'সংগ্রাহক ঘড়ি সংযোজন', cost: 1300, happinessGain: 15 },
-    { id: 'bnk_ski', nameEn: 'Alpine Resort Retreat', nameBn: 'পাহাড়ি রিসোর্ট ছুটি', cost: 2850, happinessGain: 24 },
-    { id: 'bnk_decor', nameEn: 'Penthouse Interior Upgrade', nameBn: 'বাসভবন প্রিমিয়াম সাজসজ্জা', cost: 4900, happinessGain: 35 },
+    { id: 'bnk_dining', nameEn: 'Chef Tasting Menu', nameBn: 'গুরমেট ডিনার সন্ধ্যা', cost: 210, happinessGain: 2 },
+    { id: 'bnk_club', nameEn: 'Athletic Wellness Spa', nameBn: 'অ্যাথলেটিক ক্লাব ও স্পা', cost: 580, happinessGain: 4 },
+    { id: 'bnk_watch', nameEn: 'Collector Timepiece', nameBn: 'সংগ্রাহক ঘড়ি সংযোজন', cost: 1300, happinessGain: 6 },
+    { id: 'bnk_ski', nameEn: 'Alpine Resort Retreat', nameBn: 'পাহাড়ি রিসোর্ট ছুটি', cost: 2850, happinessGain: 8 },
+    { id: 'bnk_decor', nameEn: 'Penthouse Interior Upgrade', nameBn: 'বাসভবন প্রিমিয়াম সাজসজ্জা', cost: 4900, happinessGain: 10 },
   ],
   freelancer: [
-    { id: 'frl_sketch', nameEn: 'Pour-Over & Sketchbook', nameBn: 'কফি ও স্কেচবুক সময়', cost: 95, happinessGain: 5 },
-    { id: 'frl_studio', nameEn: 'Art Studio Pass', nameBn: 'আর্ট স্টুডিও ও গ্যালারি', cost: 260, happinessGain: 10 },
-    { id: 'frl_camera', nameEn: 'Camera Lens Kit', nameBn: 'ফটোগ্রাফি লেন্স কিট', cost: 590, happinessGain: 15 },
-    { id: 'frl_island', nameEn: 'Island Nature Escape', nameBn: 'দ্বীপ ও প্রকৃতি ভ্রমণ', cost: 1350, happinessGain: 24 },
-    { id: 'frl_loft', nameEn: 'Creative Loft Makeover', nameBn: 'সৃজনশীল স্টুডিও সাজানো', cost: 2600, happinessGain: 35 },
+    { id: 'frl_sketch', nameEn: 'Pour-Over & Sketchbook', nameBn: 'কফি ও স্কেচবুক সময়', cost: 95, happinessGain: 2 },
+    { id: 'frl_studio', nameEn: 'Art Studio Pass', nameBn: 'আর্ট স্টুডিও ও গ্যালারি', cost: 260, happinessGain: 4 },
+    { id: 'frl_camera', nameEn: 'Camera Lens Kit', nameBn: 'ফটোগ্রাফি লেন্স কিট', cost: 590, happinessGain: 6 },
+    { id: 'frl_island', nameEn: 'Island Nature Escape', nameBn: 'দ্বীপ ও প্রকৃতি ভ্রমণ', cost: 1350, happinessGain: 8 },
+    { id: 'frl_loft', nameEn: 'Creative Loft Makeover', nameBn: 'সৃজনশীল স্টুডিও সাজানো', cost: 2600, happinessGain: 10 },
   ],
 };
 
 export const UNIVERSAL_HAPPINESS_ITEMS: HappinessItem[] = [
-  { id: 'uni_sunset_walk', nameEn: 'Lakeside Boat & Tea', nameBn: 'লেকে নৌ-ভ্রমণ ও চা', cost: 110, happinessGain: 6 },
-  { id: 'uni_music_night', nameEn: 'Acoustic Live Music Night', nameBn: 'সরাসরি সংগীত সন্ধ্যা', cost: 260, happinessGain: 9 },
-  { id: 'uni_wellness', nameEn: 'Full-Day Sauna & Massage', nameBn: 'সারা দিনের স্পা ও ম্যাসাজ', cost: 480, happinessGain: 12 },
-  { id: 'uni_charity', nameEn: 'Community Charity Feast', nameBn: 'সামাজিক কল্যাণ ও দান', cost: 620, happinessGain: 14 },
-  { id: 'uni_family_out', nameEn: 'Theme Park & Dinner', nameBn: 'থিম পার্ক ও রাতের খাবার', cost: 780, happinessGain: 15 },
-  { id: 'uni_cooking', nameEn: 'Chef Cooking Workshop', nameBn: 'রন্ধন ও বেকিং কর্মশালা', cost: 340, happinessGain: 10 },
-  { id: 'uni_camping', nameEn: 'Stargazing Forest Camp', nameBn: 'বনাঞ্চলে রাত্রিযাপন ও ক্যাম্পিং', cost: 920, happinessGain: 18 },
-  { id: 'uni_cycle', nameEn: 'Carbon Road Bicycle', nameBn: 'আধুনিক রোড বাইসাইকেল', cost: 1250, happinessGain: 20 },
-  { id: 'uni_garden', nameEn: 'Rooftop Orchid Garden', nameBn: 'ছাদবাগান ও অর্কিড সজ্জা', cost: 1550, happinessGain: 22 },
-  { id: 'uni_cruise', nameEn: 'Luxury River Cruise Weekend', nameBn: 'সাপ্তাহিক বিলাসবহুল নৌ-ভ্রমণ', cost: 2300, happinessGain: 27 },
-  { id: 'uni_overseas', nameEn: 'International City Escape', nameBn: 'বিদেশি পর্যটন শহর ভ্রমণ', cost: 3800, happinessGain: 34 },
-  { id: 'uni_piano', nameEn: 'Home Music & Lounge Corner', nameBn: 'গৃহ সংগীত ও বিশ্রাম কর্নার', cost: 1850, happinessGain: 24 },
-  { id: 'uni_pottery', nameEn: 'Artisan Pottery & Art Day', nameBn: 'মৃৎশিল্প ও চিত্রাঙ্কন দিন', cost: 190, happinessGain: 8 },
-  { id: 'uni_sports_vip', nameEn: 'Championship Stadium Box', nameBn: 'ফাইনাল ম্যাচ ভিআইপি গ্যালারি', cost: 860, happinessGain: 16 },
-  { id: 'uni_gym', nameEn: 'Boutique Fitness Membership', nameBn: 'প্রিমিয়াম ফিটনেস ক্লাব', cost: 540, happinessGain: 13 },
-  { id: 'uni_bakery', nameEn: 'Gourmet Dessert Tasting', nameBn: 'বিশেষ মিষ্টান্ন ও বেকারি স্বাদ', cost: 145, happinessGain: 7 },
+  { id: 'uni_sunset_walk', nameEn: 'Lakeside Boat & Tea', nameBn: 'লেকে নৌ-ভ্রমণ ও চা', cost: 110, happinessGain: 2 },
+  { id: 'uni_music_night', nameEn: 'Acoustic Live Music Night', nameBn: 'সরাসরি সংগীত সন্ধ্যা', cost: 260, happinessGain: 3 },
+  { id: 'uni_wellness', nameEn: 'Full-Day Sauna & Massage', nameBn: 'সারা দিনের স্পা ও ম্যাসাজ', cost: 480, happinessGain: 5 },
+  { id: 'uni_charity', nameEn: 'Community Charity Feast', nameBn: 'সামাজিক কল্যাণ ও দান', cost: 620, happinessGain: 6 },
+  { id: 'uni_family_out', nameEn: 'Theme Park & Dinner', nameBn: 'থিম পার্ক ও রাতের খাবার', cost: 780, happinessGain: 6 },
+  { id: 'uni_cooking', nameEn: 'Chef Cooking Workshop', nameBn: 'রন্ধন ও বেকিং কর্মশালা', cost: 340, happinessGain: 4 },
+  { id: 'uni_camping', nameEn: 'Stargazing Forest Camp', nameBn: 'বনাঞ্চলে রাত্রিযাপন ও ক্যাম্পিং', cost: 920, happinessGain: 7 },
+  { id: 'uni_cycle', nameEn: 'Carbon Road Bicycle', nameBn: 'আধুনিক রোড বাইসাইকেল', cost: 1250, happinessGain: 8 },
+  { id: 'uni_garden', nameEn: 'Rooftop Orchid Garden', nameBn: 'ছাদবাগান ও অর্কিড সজ্জা', cost: 1550, happinessGain: 8 },
+  { id: 'uni_cruise', nameEn: 'Luxury River Cruise Weekend', nameBn: 'সাপ্তাহিক বিলাসবহুল নৌ-ভ্রমণ', cost: 2300, happinessGain: 9 },
+  { id: 'uni_overseas', nameEn: 'International City Escape', nameBn: 'বিদেশি পর্যটন শহর ভ্রমণ', cost: 3800, happinessGain: 10 },
+  { id: 'uni_piano', nameEn: 'Home Music & Lounge Corner', nameBn: 'গৃহ সংগীত ও বিশ্রাম কর্নার', cost: 1850, happinessGain: 9 },
+  { id: 'uni_pottery', nameEn: 'Artisan Pottery & Art Day', nameBn: 'মৃৎশিল্প ও চিত্রাঙ্কন দিন', cost: 190, happinessGain: 3 },
+  { id: 'uni_sports_vip', nameEn: 'Championship Stadium Box', nameBn: 'ফাইনাল ম্যাচ ভিআইপি গ্যালারি', cost: 860, happinessGain: 7 },
+  { id: 'uni_gym', nameEn: 'Boutique Fitness Membership', nameBn: 'প্রিমিয়াম ফিটনেস ক্লাব', cost: 540, happinessGain: 5 },
+  { id: 'uni_bakery', nameEn: 'Gourmet Dessert Tasting', nameBn: 'বিশেষ মিষ্টান্ন ও বেকারি স্বাদ', cost: 145, happinessGain: 2 },
 ];
 
 export const PILGRIMAGE_HAPPINESS_ITEMS: HappinessItem[] = [
@@ -114,7 +124,7 @@ export const PILGRIMAGE_HAPPINESS_ITEMS: HappinessItem[] = [
     nameEn: 'Umrah Pilgrimage',
     nameBn: 'ওমরা হজ',
     cost: 1800,
-    happinessGain: 22,
+    happinessGain: 8,
   },
   {
     id: 'pilgrimage_hajj',
@@ -122,7 +132,7 @@ export const PILGRIMAGE_HAPPINESS_ITEMS: HappinessItem[] = [
     nameEn: 'Major Hajj',
     nameBn: 'বড় হজ',
     cost: 5500,
-    happinessGain: 40,
+    happinessGain: 10,
   },
 ];
 
@@ -142,6 +152,7 @@ function buildScaledPilgrimageItems(professionId: string): HappinessItem[] {
     id: item.id,
     templateId: item.templateId ?? item.id,
     cost: Math.max(500, Math.round((item.cost * scale) / 50) * 50),
+    happinessGain: clampHappinessPurchaseGain(item.happinessGain),
   }));
 }
 
@@ -195,8 +206,8 @@ export function rollMonthlyHappinessItems(
       ? tpl.cost
       : Math.max(35, Math.round((tpl.cost * randomRange(0.68, 1.48)) / 5) * 5);
     const randomizedGain = isPilgrimage
-      ? tpl.happinessGain
-      : Math.max(4, Math.min(40, tpl.happinessGain + randomInt(-2, 3)));
+      ? clampHappinessPurchaseGain(tpl.happinessGain)
+      : clampHappinessPurchaseGain(tpl.happinessGain + randomInt(-1, 2));
     return {
       ...tpl,
       id: uid(tpl.id),
