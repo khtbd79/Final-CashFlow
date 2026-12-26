@@ -14,6 +14,7 @@ export type NavSection =
   | 'businesses'
   | 'loans'
   | 'take_loan'
+  | 'credit_card'
   | 'zakat'
   | 'tax'
   | 'events'
@@ -60,6 +61,16 @@ export interface ProfessionProfile {
 }
 
 export type LoanCategory = 'bank' | 'credit_card' | 'property' | 'business' | 'personal' | 'other';
+
+export type CreditCardId = 'visa' | 'mastercard' | 'amex';
+
+export interface OwnedCreditCard {
+  id: CreditCardId;
+  issuedTurn: number;
+  creditLimit: number;
+  usedBalance: number;
+  apr: number;
+}
 
 export interface LoanRecord {
   id: string;
@@ -517,6 +528,7 @@ export interface LotteryTicketDef {
   bigWinChance: number;
   smallWinChance: number;
   jackpotHappinessBonus: number;
+  guaranteedPrize?: boolean;
 }
 
 export interface MarketState {
@@ -580,11 +592,13 @@ export interface GameState {
   businesses: OwnedBusiness[];
   fixedIncome: OwnedFixedIncome[];
   loans: LoanRecord[];
+  ownedCreditCard?: OwnedCreditCard | null;
   market: MarketState;
   pendingEvents: GameEventCard[];
   pendingOpportunityDeals?: PendingOpportunityDeal[];
   pendingVentureDeals?: PendingVentureDeal[];
   pendingLotteryTickets?: LotteryTicketId[];
+  pendingLotteryCosts?: Partial<Record<LotteryTicketId, number>>;
   turnActivityCards?: TurnEventSummaryCard[];
   eventHistory: GameEventCard[];
   transactions: TransactionRecord[];

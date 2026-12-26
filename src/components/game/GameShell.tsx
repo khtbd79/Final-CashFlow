@@ -5,13 +5,11 @@ import {
   Briefcase,
   Building2,
   CalendarPlus,
-  Coins,
   CreditCard,
   Flame,
   Frown,
   Gem,
   Home,
-  Landmark,
   Meh,
   Menu,
   PiggyBank,
@@ -26,6 +24,7 @@ import { InvestmentSheetCategory } from '../../engine/gameEngine';
 import { formatCurrency, formatShortLabel, formatYearMonth } from '../../engine/prng';
 import {
   BusinessListing,
+  CreditCardId,
   FinancialSummary,
   GameSettings,
   GameState,
@@ -39,17 +38,18 @@ import menuWealthHeroImg from '../../assets/images/menu_wealth_hero_179532446117
 import victoryFreedomEmblemImg from '../../assets/images/victory_freedom_emblem_1795324460380.webp';
 import { CashflowLogo } from '../common/CashflowLogo';
 import { CrimsonAmbientBg } from '../common/CrimsonAmbientBg';
+import { preloadCreditCardImages } from '../../data/creditCards';
 import { preloadAllIllustrations } from '../common/LifestyleIllustrations';
 import { PWAInstallButton } from '../common/PWAInstallButton';
 import { scrollToTopInstant } from '../../utils/scroll';
 import { BusinessesView } from './BusinessesView';
+import { CreditCardsView } from './CreditCardsView';
 import { DashboardView } from './DashboardView';
 import { EventsView } from './EventsView';
 import { InvestmentMarketView } from './InvestmentMarketView';
 import { LoansView } from './LoansView';
 import { PropertiesView } from './PropertiesView';
 import { ReportsView } from './ReportsView';
-import { ZakatTaxView } from './ZakatTaxView';
 
 interface GameShellProps {
   game: GameState;
@@ -98,8 +98,11 @@ interface GameShellProps {
   onPlayLottery: (
     ticketId: LotteryTicketId
   ) => { outcomeType: 'win' | 'loss'; delta: number; ticketId: LotteryTicketId } | undefined;
-  onPayZakat: (mode: 'due' | 'accrued') => void;
-  onPayIncomeTax: (mode: 'due' | 'accrued') => void;
+  onIssueCreditCard: (cardId: CreditCardId) => void;
+  onDrawCreditCard: (amount: number) => void;
+  onRepayCreditCard: (amount: number) => void;
+  onIncreaseCreditCardLimit: () => void;
+  onCancelCreditCard: () => void;
   onViewLastTurnSummary?: () => void;
   onOpenSettings: () => void;
   onReturnToMenu: () => void;
@@ -142,8 +145,11 @@ export const GameShell: React.FC<GameShellProps> = ({
   onToggleInsurance,
   onTryVenture,
   onPlayLottery,
-  onPayZakat,
-  onPayIncomeTax,
+  onIssueCreditCard,
+  onDrawCreditCard,
+  onRepayCreditCard,
+  onIncreaseCreditCardLimit,
+  onCancelCreditCard,
   onViewLastTurnSummary,
   onOpenSettings,
   onReturnToMenu,
@@ -153,6 +159,7 @@ export const GameShell: React.FC<GameShellProps> = ({
 
   useEffect(() => {
     preloadAllIllustrations();
+    preloadCreditCardImages();
     [menuWealthHeroImg, victoryFreedomEmblemImg].forEach((url) => {
       const img = new Image();
       img.decoding = 'async';
@@ -202,8 +209,11 @@ export const GameShell: React.FC<GameShellProps> = ({
     { id: 'businesses', label: t.nav.businesses, icon: Briefcase },
     { id: 'loans', label: t.nav.loans, icon: CreditCard },
     { id: 'take_loan', label: t.nav.takeLoan, icon: Banknote },
-    { id: 'zakat', label: t.nav.zakat, icon: Coins },
-    { id: 'tax', label: t.nav.tax, icon: Landmark },
+    {
+      id: 'credit_card',
+      label: lang === 'bn' ? 'ক্রেডিট কার্ড' : 'Credit Card',
+      icon: CreditCard,
+    },
     { id: 'events', label: t.nav.events, icon: Flame },
     { id: 'reports', label: t.nav.reports, icon: BarChart3 },
   ];
@@ -215,8 +225,11 @@ export const GameShell: React.FC<GameShellProps> = ({
   }[] = [
     { id: 'dashboard', label: t.nav.dashboard, icon: Gem },
     { id: 'take_loan', label: t.nav.takeLoan, icon: Banknote },
-    { id: 'zakat', label: t.nav.zakat, icon: Coins },
-    { id: 'tax', label: t.nav.tax, icon: Landmark },
+    {
+      id: 'credit_card',
+      label: lang === 'bn' ? 'ক্রেডিট কার্ড' : 'Credit Card',
+      icon: CreditCard,
+    },
     { id: 'reports', label: t.nav.reports, icon: BarChart3 },
   ];
 
@@ -229,8 +242,7 @@ export const GameShell: React.FC<GameShellProps> = ({
     'businesses',
     'loans',
     'take_loan',
-    'zakat',
-    'tax',
+    'credit_card',
     'reports',
   ].includes(activeSection);
 
@@ -345,8 +357,13 @@ export const GameShell: React.FC<GameShellProps> = ({
 
               {/* Center: Prominent Year X Header on Mobile */}
               <div className="lg:hidden text-center">
-                <div className="font-display text-lg font-bold tracking-tight text-[#F5F1E8] whitespace-nowrap">
-                  {t.yearLabel} <span className="text-[#8CC7B0]">{game.year}</span>
+                <div className="font-year-heading text-[28px] sm:text-[32px] leading-none font-bold text-[#F5F1E8] whitespace-nowrap drop-shadow-[0_2px_8px_rgba(0,0,0,0.28)]">
+                  <span>{t.yearLabel}</span>{' '}
+                  <span className="text-[#9ED5BE]">
+                    {lang === 'bn'
+                      ? String(game.year).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)])
+                      : game.year}
+                  </span>
                 </div>
               </div>
 
@@ -419,7 +436,7 @@ export const GameShell: React.FC<GameShellProps> = ({
                     <div className="font-mono text-[15px] sm:text-lg font-bold text-[#1F2A28] tabular-nums whitespace-nowrap leading-tight">
                       {formatCurrency(investedTotal)}
                     </div>
-                    <div className="text-[11px] sm:text-xs font-medium text-[#5C6864] whitespace-nowrap">
+                    <div className="font-display text-[14.5px] sm:text-[15px] font-bold text-[#1F2A28] whitespace-nowrap leading-tight mt-0.5">
                       {t.investmentsLabel}
                     </div>
                   </div>
@@ -433,7 +450,7 @@ export const GameShell: React.FC<GameShellProps> = ({
                     <div className="font-mono text-[15px] sm:text-lg font-bold text-[#2C6B59] tabular-nums whitespace-nowrap leading-tight">
                       {formatCurrency(summary.cashAsset)}
                     </div>
-                    <div className="text-[11px] sm:text-xs font-medium text-[#5C6864] whitespace-nowrap">
+                    <div className="font-display text-[14.5px] sm:text-[15px] font-bold text-[#1F2A28] whitespace-nowrap leading-tight mt-0.5">
                       {t.cashOnHand}
                     </div>
                   </div>
@@ -471,7 +488,7 @@ export const GameShell: React.FC<GameShellProps> = ({
                     >
                       {summary.happiness}
                     </div>
-                    <div className="text-[11px] sm:text-xs font-medium text-[#5C6864] whitespace-nowrap">
+                    <div className="font-display text-[14.5px] sm:text-[15px] font-bold text-[#1F2A28] whitespace-nowrap leading-tight mt-0.5">
                       {t.happinessLabel}
                     </div>
                   </div>
@@ -564,14 +581,16 @@ export const GameShell: React.FC<GameShellProps> = ({
               onRepayLoan={onRepayLoan}
             />
           )}
-          {(activeSection === 'zakat' || activeSection === 'tax') && (
-            <ZakatTaxView
+          {activeSection === 'credit_card' && (
+            <CreditCardsView
               game={game}
               summary={summary}
               language={lang}
-              mode={activeSection === 'zakat' ? 'zakat' : 'tax'}
-              onPayZakat={onPayZakat}
-              onPayIncomeTax={onPayIncomeTax}
+              onIssueCard={onIssueCreditCard}
+              onDrawCard={onDrawCreditCard}
+              onRepayCard={onRepayCreditCard}
+              onIncreaseLimit={onIncreaseCreditCardLimit}
+              onCancelCard={onCancelCreditCard}
             />
           )}
           {activeSection === 'events' && (

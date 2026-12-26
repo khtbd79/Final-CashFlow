@@ -14,6 +14,7 @@ import {
   getHappinessItemsForProfession,
   getInsurancePlanName,
   getLotteryTicketById,
+  getLotteryTicketCost,
   getLotteryTicketName,
   getPersonalAssetById,
   getPersonalAssetName,
@@ -48,9 +49,16 @@ import {
   REAL_ESTATE_TIER_LISTINGS,
   STOCK_CATALOG,
 } from '../data/markets';
+import {
+  getCreditCardDef,
+  getCreditCardName,
+  getEligibleCreditLimit,
+  isCreditCardUnlocked,
+} from '../data/creditCards';
 import { getProfessionById } from '../data/professions';
 import {
   BusinessListing,
+  CreditCardId,
   GameEventCard,
   GameState,
   LanguageCode,
@@ -248,11 +256,13 @@ export function createNewGame(professionId: string): GameState {
     businesses: [],
     fixedIncome: [],
     loans,
+    ownedCreditCard: null,
     market,
     pendingEvents: [],
     pendingOpportunityDeals: [],
     pendingVentureDeals: [],
     pendingLotteryTickets: [],
+    pendingLotteryCosts: {},
     turnActivityCards: [],
     eventHistory: [],
     transactions: [],
@@ -391,22 +401,7 @@ export function advanceMonth(
     };
   }
 
-  // Require resolving mandatory emergencies or life events unless Events section is ignored
-  if (!ignoreEvents) {
-    const blockingEvents = state.pendingEvents.filter(
-      (e) => !e.resolved && (e.category === 'expense_emergency' || e.category === 'life_event')
-    );
-    if (blockingEvents.length > 0) {
-      return {
-        state,
-        redirectTo: 'events',
-        error:
-          lang === 'bn'
-            ? `পরবর্তী মাসে যাওয়ার আগে ঘটনা বিভাগে ${blockingEvents.length}টি জরুরি বা জীবনের ঘটনা সমাধান করুন।`
-            : `Resolve ${blockingEvents.length} pending emergency or life event(s) in the Events tab before advancing to next month.`,
-      };
-    }
-  }
+  // Unresolved opportunities/events auto-settle silently when the month ends.
 
   const nextMonth = state.month === 12 ? 1 : state.month + 1;
   const nextYear = state.month === 12 ? state.year + 1 : state.year;
@@ -684,10 +679,16 @@ export function advanceMonth(
     if (loan.remainingBalance <= 0.01) continue;
     const monthlyInterest = roundMoney(loan.remainingBalance * (loan.annualInterestRate / 12));
     const payoffCap = roundMoney(loan.remainingBalance + monthlyInterest);
-    const actualPayment = roundMoney(Math.min(loan.monthlyPayment, payoffCap));
-    const principalReduced = roundMoney(actualPayment - monthlyInterest);
-    const newBalance = roundMoney(Math.max(0, loan.remainingBalance - principalReduced));
     const newRemainingMonths = Math.max(0, loan.remainingMonths - 1);
+    const actualPayment =
+      newRemainingMonths === 0
+        ? payoffCap
+        : roundMoney(Math.min(loan.monthlyPayment, payoffCap));
+    const principalReduced = roundMoney(actualPayment - monthlyInterest);
+    const newBalance =
+      newRemainingMonths === 0
+        ? 0
+        : roundMoney(Math.max(0, loan.remainingBalance - principalReduced));
 
     loanPaymentsPaid = roundMoney(loanPaymentsPaid + actualPayment);
 
@@ -714,6 +715,16 @@ export function advanceMonth(
       -loanPaymentsPaid,
       runningCash
     );
+  }
+
+  // Accrue modest monthly interest on any used credit card balance
+  let updatedCreditCard = state.ownedCreditCard ?? null;
+  if (updatedCreditCard && updatedCreditCard.usedBalance > 0) {
+    const ccInterest = roundMoney(updatedCreditCard.usedBalance * (updatedCreditCard.apr / 12));
+    updatedCreditCard = {
+      ...updatedCreditCard,
+      usedBalance: roundMoney(updatedCreditCard.usedBalance + ccInterest),
+    };
   }
 
   // 8. Require sufficient cash after scheduled bills & debt installments (never auto-load credit)
@@ -971,12 +982,34 @@ export function advanceMonth(
   for (let idx = 0; idx < pendingLotteries.length; idx++) {
     const ticketId = pendingLotteries[idx];
     const ticket = getLotteryTicketById(ticketId);
+    const paidCost =
+      state.pendingLotteryCosts?.[ticketId] ?? getLotteryTicketCost(ticket, runningCash);
     const roll = randomFloat();
     let grossPrize = 0;
     let hapGain = 0;
     let tier: 'jackpot' | 'big' | 'small' | 'none' = 'none';
 
-    if (roll < ticket.jackpotChance) {
+    if (ticket.guaranteedPrize) {
+      if (roll < ticket.jackpotChance) {
+        tier = 'jackpot';
+        const jMin = Math.max(ticket.jackpotMin, Math.round(paidCost * 3));
+        const jMax = Math.max(ticket.jackpotMax, Math.round(paidCost * 5));
+        grossPrize = Math.round(randomRange(jMin, jMax) / 100) * 100;
+        hapGain = ticket.jackpotHappinessBonus;
+      } else if (roll < ticket.jackpotChance + ticket.bigWinChance) {
+        tier = 'big';
+        const bMin = Math.max(1000, Math.round(paidCost * 1.15));
+        const bMax = Math.max(bMin + 500, Math.round(paidCost * 1.85));
+        grossPrize = Math.round(randomRange(bMin, bMax) / 50) * 50;
+        hapGain = 6;
+      } else {
+        tier = 'small';
+        const sMin = Math.max(1000, Math.round(paidCost * 0.25));
+        const sMax = Math.max(sMin + 500, Math.round(paidCost * 0.65));
+        grossPrize = Math.max(1000, Math.round(randomRange(sMin, sMax) / 50) * 50);
+        hapGain = 3;
+      }
+    } else if (roll < ticket.jackpotChance) {
       tier = 'jackpot';
       grossPrize = Math.round(randomRange(ticket.jackpotMin, ticket.jackpotMax) / 100) * 100;
       hapGain = ticket.jackpotHappinessBonus;
@@ -1223,14 +1256,45 @@ export function advanceMonth(
   let uninsuredAccidentCashLoss: number | undefined;
   let uninsuredAccidentHappinessLoss: number | undefined;
 
+  let uninsuredHealthSicknessLoss = 0;
+  let uninsuredHealthHappinessLoss = 0;
+  if (nextTurn >= 2 && !state.healthInsured) {
+    if (randomFloat() < 0.22) {
+      const healthPlan = INSURANCE_PLANS.find((p) => p.id === 'health')!;
+      const rawHealthCost = getEffectiveInsurancePlanPremium(healthPlan, state);
+      uninsuredHealthSicknessLoss = Math.min(Math.max(0, runningCash), rawHealthCost);
+      uninsuredHealthHappinessLoss = 5;
+      if (uninsuredHealthSicknessLoss > 0) {
+        runningCash = roundMoney(runningCash - uninsuredHealthSicknessLoss);
+        txs = appendTx(
+          txs,
+          nextTurn,
+          nextYear,
+          nextMonth,
+          'Lifestyle',
+          'Uninsured Illness Expense',
+          -uninsuredHealthSicknessLoss,
+          runningCash
+        );
+      }
+      notes.push(
+        `Uninsured Illness: -${formatCurrency(uninsuredHealthSicknessLoss)} & -${uninsuredHealthHappinessLoss} Happiness.`
+      );
+    }
+  }
+
   const uninsuredOwned = (state.personalAssets ?? []).filter((a) => !a.insured);
   if (nextTurn >= 2 && uninsuredOwned.length > 0) {
-    const accidentChance = Math.min(0.45, 0.2 + (uninsuredOwned.length - 1) * 0.08);
+    const accidentChance = Math.min(0.45, 0.22 + (uninsuredOwned.length - 1) * 0.08);
     if (randomFloat() < accidentChance) {
       const victim = randomPick(uninsuredOwned);
       const tpl = getPersonalAssetById(victim.id);
+      const monthlyIns = getEffectivePersonalAssetInsurance(tpl, state);
       const dmgPct = randomRange(tpl.accidentLossMinPct, tpl.accidentLossMaxPct);
-      const rawDamage = Math.max(400, Math.round((victim.purchasePrice * dmgPct) / 100) * 100);
+      const rawDamage = Math.max(
+        monthlyIns,
+        Math.round((victim.purchasePrice * dmgPct) / 100) * 100
+      );
       const cashLoss = Math.min(Math.max(0, runningCash), rawDamage);
       if (cashLoss > 0) {
         runningCash = roundMoney(runningCash - cashLoss);
@@ -1255,28 +1319,16 @@ export function advanceMonth(
     }
   }
 
-  // 11. Keep unresolved 12-month Annual opportunities across months; expire Monthly (or finished Annual) ones
+  // 11. Silently auto-settle all unresolved opportunities/events at end of month
   const unresolvedPending = state.pendingEvents.filter((e) => !e.resolved);
-  const carriedAnnualEvents: GameEventCard[] = ignoreEvents
-    ? []
-    : unresolvedPending
-        .filter((e) => e.durationType === 'annual' && (e.remainingMonths ?? 12) > 1)
-        .map((e) => ({
-          ...e,
-          remainingMonths: (e.remainingMonths ?? 12) - 1,
-        }));
-  const carriedAnnualIds = new Set(carriedAnnualEvents.map((e) => e.id));
-  const expiredOpportunities: GameEventCard[] = unresolvedPending
-    .filter((e) => !carriedAnnualIds.has(e.id))
-    .map((e) => ({
-      ...e,
-      resolved: true,
-      resolutionNote: ignoreEvents
-        ? 'Ignored (Events disabled).'
-        : e.durationType === 'annual'
-          ? 'Annual opportunity expired after 12 months.'
-          : 'Opportunity expired at end of month.',
-    }));
+  const carriedAnnualEvents: GameEventCard[] = [];
+  const expiredOpportunities: GameEventCard[] = unresolvedPending.map((e) => ({
+    ...e,
+    resolved: true,
+    resolutionNote: ignoreEvents
+      ? 'Ignored (Events disabled).'
+      : 'Auto-settled at end of month.',
+  }));
 
   const recentIds = [...state.eventHistory, ...expiredOpportunities].map((e) => e.templateId);
   const eventSummary = computeFinancialSummary({
@@ -1329,7 +1381,8 @@ export function advanceMonth(
     familyHappinessDelta +
     lotteryHappinessDelta -
     (yearlyMissingAssetsHappinessLoss ?? 0) -
-    (uninsuredAccidentHappinessLoss ?? 0);
+    (uninsuredAccidentHappinessLoss ?? 0) -
+    uninsuredHealthHappinessLoss;
   const nextHappiness = Math.max(0, (state.happiness ?? 70) + happinessDelta);
 
   const netTurnCashChange = roundMoney(runningCash - state.cash);
@@ -1362,6 +1415,9 @@ export function advanceMonth(
     actionsUsedThisTurn: 0,
     monthlyExpensePaidThisTurn: false,
     monthlyExpensePaidAmountThisTurn: 0,
+    healthInsured: false,
+    propertyInsured: false,
+    personalAssets: (state.personalAssets ?? []).map((a) => ({ ...a, insured: false })),
     activeVentures: rollVenturesForProfession(state.professionId, 2),
     activeHappinessItems: rollMonthlyHappinessItems(state.professionId, 5),
     purchasedHappinessIdsThisTurn: [],
@@ -1375,6 +1431,7 @@ export function advanceMonth(
     divorceCount: nextDivorceCount,
     fixedIncome: updatedFixedIncome,
     loans: updatedLoans,
+    ownedCreditCard: updatedCreditCard,
     properties: updatedProperties,
     businesses: updatedBusinesses,
     market: nextMarket,
@@ -1382,6 +1439,7 @@ export function advanceMonth(
     pendingOpportunityDeals: [],
     pendingVentureDeals: [],
     pendingLotteryTickets: [],
+    pendingLotteryCosts: {},
     turnActivityCards: [],
     eventHistory: [...expiredOpportunities, ...state.eventHistory].slice(0, 100),
     transactions: txs,
@@ -1391,41 +1449,18 @@ export function advanceMonth(
     taxableIncomeYTD: updatedTaxableYTD,
   };
 
-  const preZakatSummary = computeFinancialSummary(nextState);
-  let nextZakatAccrualMonths = state.zakatAccrualMonths ?? 0;
-  if (preZakatSummary.zakatEligible) {
-    nextZakatAccrualMonths = Math.min(12, nextZakatAccrualMonths + 1);
-  }
+  const zakatAssessedThisYearEnd: number | undefined = undefined;
+  const taxAssessedThisYearEnd: number | undefined = undefined;
+
   nextState = {
     ...nextState,
-    zakatAccrualMonths: nextZakatAccrualMonths,
+    zakatDueBalance: 0,
+    zakatAccrualMonths: 0,
+    zakatPaidAdvanceThisYear: 0,
+    incomeTaxDueBalance: 0,
+    taxableIncomeYTD: 0,
+    incomeTaxPaidAdvanceThisYear: 0,
   };
-
-  let zakatAssessedThisYearEnd: number | undefined;
-  let taxAssessedThisYearEnd: number | undefined;
-
-  if (nextMonth === 1) {
-    const yearEndSummary = computeFinancialSummary(nextState);
-    const zakatAssessed = yearEndSummary.zakatAccruedCurrent;
-    const taxAssessed = yearEndSummary.incomeTaxAccruedCurrent;
-    if (zakatAssessed > 0) {
-      zakatAssessedThisYearEnd = zakatAssessed;
-      notes.push(`Year-End Islamic Zakat due: ${formatCurrency(zakatAssessed)} (2.5% on eligible wealth).`);
-    }
-    if (taxAssessed > 0) {
-      taxAssessedThisYearEnd = taxAssessed;
-      notes.push(`Year-End Income Tax assessed: ${formatCurrency(taxAssessed)}.`);
-    }
-    nextState = {
-      ...nextState,
-      zakatDueBalance: roundMoney((state.zakatDueBalance ?? 0) + zakatAssessed),
-      zakatAccrualMonths: 0,
-      zakatPaidAdvanceThisYear: 0,
-      incomeTaxDueBalance: roundMoney((state.incomeTaxDueBalance ?? 0) + taxAssessed),
-      taxableIncomeYTD: 0,
-      incomeTaxPaidAdvanceThisYear: 0,
-    };
-  }
 
   const summaryAfter = computeFinancialSummary(nextState);
   const newVictoryTriggered = !state.victoryAchieved && summaryAfter.isFinanciallyFree;
@@ -3126,10 +3161,22 @@ export function applyForLoan(
   category: LoanCategory,
   name: string,
   amount: number,
-  termMonths: number,
+  _termMonths: number,
   annualInterestRate: number,
   lang: LanguageCode = 'en'
 ): EngineActionResult {
+  const hasActiveLoan = state.loans.some((l) => l.category !== 'property');
+  if (hasActiveLoan) {
+    return {
+      state,
+      error:
+        lang === 'bn'
+          ? 'আপনার একটি চলমান লোন আছে। সেটি সম্পূর্ণ পরিশোধ করার পর নতুন লোন নিতে পারবেন।'
+          : 'You already have an active loan. Pay it off completely before taking another loan.',
+    };
+  }
+
+  const fixedTermMonths = 12;
   const principal = roundMoney(amount);
   if (principal < 500) {
     return {
@@ -3149,7 +3196,7 @@ export function applyForLoan(
     };
   }
 
-  const monthlyPayment = calculateMonthlyLoanPayment(principal, annualInterestRate, termMonths);
+  const monthlyPayment = calculateMonthlyLoanPayment(principal, annualInterestRate, fixedTermMonths);
   const newLoan: LoanRecord = {
     id: uid('loan'),
     name: name.trim() || 'Personal Credit Facility',
@@ -3157,8 +3204,8 @@ export function applyForLoan(
     principal,
     remainingBalance: principal,
     annualInterestRate,
-    termMonths,
-    remainingMonths: termMonths,
+    termMonths: fixedTermMonths,
+    remainingMonths: fixedTermMonths,
     monthlyPayment,
     originTurn: state.currentTurn,
   };
@@ -3393,29 +3440,20 @@ export function resolveEventChoice(
               : `Insufficient cash. Need ${formatCurrency(totalCost)}, have ${formatCurrency(workingState.cash)}.`,
         };
       }
-      const nextCash = roundMoney(workingState.cash - totalCost);
+      const afterBuyCash = roundMoney(workingState.cash - totalCost);
       const enCard = localizeEventCard(eventCard, 'en');
-      const bnCard = localizeEventCard(eventCard, 'bn');
-      const deal: PendingOpportunityDeal = {
-        id: uid('opp_deal'),
-        eventId: eventCard.id,
-        templateId: eventCard.templateId,
-        titleEn: enCard.title,
-        titleBn: bnCard.title,
-        descriptionEn: enCard.description,
-        descriptionBn: bnCard.description,
-        symbol,
-        shares,
-        offerPrice,
-        cost: totalCost,
-        turnPurchased: workingState.currentTurn,
-      };
+      const settleUnitPrice = Math.max(
+        marketPrice,
+        roundMoney(offerPrice * (0.96 + randomFloat() * 0.36))
+      );
+      const payout = roundMoney(shares * settleUnitPrice);
+      const profit = roundMoney(payout - totalCost);
+      const nextCash = roundMoney(afterBuyCash + payout);
       workingState.cash = nextCash;
-      workingState.pendingOpportunityDeals = [
-        ...(workingState.pendingOpportunityDeals ?? []),
-        deal,
-      ];
-      workingState.transactions = appendTx(
+      workingState.realizedInvestmentPnL = roundMoney(
+        (workingState.realizedInvestmentPnL ?? 0) + profit
+      );
+      let nextTxs = appendTx(
         workingState.transactions,
         workingState.currentTurn,
         workingState.year,
@@ -3423,13 +3461,24 @@ export function resolveEventChoice(
         'Event',
         `Opportunity Investment: ${shares} ${symbol} @ ${formatCurrency(offerPrice)}`,
         -totalCost,
+        afterBuyCash
+      );
+      nextTxs = appendTx(
+        nextTxs,
+        workingState.currentTurn,
+        workingState.year,
+        workingState.month,
+        'Event',
+        `Opportunity Settled: ${enCard.title} (${formatCurrency(payout)})`,
+        payout,
         nextCash
       );
-      resolutionNote = 'Pending month-end settlement';
+      workingState.transactions = nextTxs;
+      resolutionNote = `Instant payout: ${formatCurrency(payout)}`;
       toastNote =
         lang === 'bn'
-          ? `${formatCurrency(totalCost)} বিনিয়োগ সম্পন্ন — ফলাফল মাস শেষে দেখা যাবে।`
-          : `Invested ${formatCurrency(totalCost)} — result will be shown at month close.`;
+          ? `তাৎক্ষণিক পরিশোধ: ${formatCurrency(payout)} মূল ব্যালেন্সে যোগ হয়েছে।`
+          : `Instant payout: ${formatCurrency(payout)} added to cash.`;
       break;
     }
 
@@ -3509,34 +3558,24 @@ export function resolveEventChoice(
               : `Insufficient cash. Need ${formatCurrency(investCost)}, have ${formatCurrency(workingState.cash)}.`,
         };
       }
-      const nextCash = roundMoney(workingState.cash - investCost);
+      const afterInvestCash = roundMoney(workingState.cash - investCost);
       const enCard = localizeEventCard(eventCard, 'en');
-      const bnCard = localizeEventCard(eventCard, 'bn');
-      const deal: PendingVentureDeal = {
-        id: uid('ven_deal'),
-        eventId: eventCard.id,
-        templateId: eventCard.templateId,
-        kind: 'venture_opportunity',
-        titleEn: enCard.title,
-        titleBn: bnCard.title,
-        successDescEn: sigCfg
-          ? `Your ${enCard.title} generated a reliable monthly profit.`
-          : `Your ${enCard.title.toLowerCase()} succeeded and generated strong returns.`,
-        successDescBn: sigCfg
-          ? `${bnCard.title} সুযোগটি সফল হয়েছে এবং নিয়মিত মুনাফা দিয়েছে।`
-          : `${bnCard.title} সফল হয়েছে এবং আপনি মুনাফা পেয়েছেন।`,
-        failDescEn: `${enCard.title} was unsuccessful`,
-        failDescBn: `${bnCard.title} অসফল ছিল`,
-        cost: investCost,
-        winChance: sigCfg ? sigCfg.winChance : 0.55,
-        payoutMin: minPayout,
-        payoutMax: maxPayout,
-        safeReturnOnMiss: Boolean(sigCfg),
-        turnPurchased: workingState.currentTurn,
-      };
+      const winChance = sigCfg ? sigCfg.winChance : 0.55;
+      const succeeded = winChance >= 1 || randomFloat() < winChance;
+      const payout = succeeded
+        ? minPayout >= maxPayout
+          ? roundMoney(minPayout)
+          : Math.round(randomRange(minPayout, maxPayout) / 10) * 10
+        : sigCfg
+          ? investCost
+          : 0;
+      const netProfit = roundMoney(payout - investCost);
+      const nextCash = roundMoney(afterInvestCash + payout);
       workingState.cash = nextCash;
-      workingState.pendingVentureDeals = [...(workingState.pendingVentureDeals ?? []), deal];
-      workingState.transactions = appendTx(
+      workingState.realizedInvestmentPnL = roundMoney(
+        (workingState.realizedInvestmentPnL ?? 0) + netProfit
+      );
+      let nextTxs = appendTx(
         workingState.transactions,
         workingState.currentTurn,
         workingState.year,
@@ -3544,13 +3583,29 @@ export function resolveEventChoice(
         'Event',
         `Opportunity Investment: ${enCard.title}`,
         -investCost,
-        nextCash
+        afterInvestCash
       );
-      resolutionNote = 'Pending month-end settlement';
+      if (payout > 0) {
+        nextTxs = appendTx(
+          nextTxs,
+          workingState.currentTurn,
+          workingState.year,
+          workingState.month,
+          'Event',
+          `Venture Settled: ${enCard.title} (+${formatCurrency(payout)})`,
+          payout,
+          nextCash
+        );
+      }
+      workingState.transactions = nextTxs;
+      resolutionNote =
+        payout > 0 ? `Instant payout: ${formatCurrency(payout)}` : 'Opportunity unsuccessful';
       toastNote =
         lang === 'bn'
-          ? `${formatCurrency(investCost)} বিনিয়োগ সম্পন্ন — ফলাফল সারসংক্ষেপে দেখা যাবে।`
-          : `Invested ${formatCurrency(investCost)} — outcome will appear in Turn Summary.`;
+          ? payout > 0
+            ? `তাৎক্ষণিক পরিশোধ: ${formatCurrency(payout)} মূল ব্যালেন্সে যোগ হয়েছে।`
+            : `${formatCurrency(investCost)} বিনিয়োগ সফল হয়নি।`
+          : resolutionNote;
       break;
     }
 
@@ -3566,29 +3621,15 @@ export function resolveEventChoice(
               : `Need ${formatCurrency(travelCost)} cash to cover travel expenses.`,
         };
       }
-      const nextCash = roundMoney(workingState.cash - travelCost);
+      const afterTravelCash = roundMoney(workingState.cash - travelCost);
       const enCard = localizeEventCard(eventCard, 'en');
-      const bnCard = localizeEventCard(eventCard, 'bn');
-      const deal: PendingVentureDeal = {
-        id: uid('spk_deal'),
-        eventId: eventCard.id,
-        templateId: eventCard.templateId,
-        kind: 'speaking_opportunity',
-        titleEn: enCard.title,
-        titleBn: bnCard.title,
-        successDescEn: 'You delivered a presentation on a new healthcare approach and received a speaker fee.',
-        successDescBn: 'আপনি একটি নতুন চিকিৎসা পদ্ধতি নিয়ে বক্তৃতা দিয়েছেন এবং পারিশ্রমিক পেয়েছেন।',
-        failDescEn: `${enCard.title} was cancelled`,
-        failDescBn: `${bnCard.title} বাতিল হয়েছে`,
-        cost: travelCost,
-        winChance: 1,
-        payoutMin: honorarium,
-        payoutMax: honorarium,
-        turnPurchased: workingState.currentTurn,
-      };
+      const netProfit = roundMoney(honorarium - travelCost);
+      const nextCash = roundMoney(afterTravelCash + honorarium);
       workingState.cash = nextCash;
-      workingState.pendingVentureDeals = [...(workingState.pendingVentureDeals ?? []), deal];
-      workingState.transactions = appendTx(
+      workingState.realizedInvestmentPnL = roundMoney(
+        (workingState.realizedInvestmentPnL ?? 0) + netProfit
+      );
+      let nextTxs = appendTx(
         workingState.transactions,
         workingState.currentTurn,
         workingState.year,
@@ -3596,13 +3637,24 @@ export function resolveEventChoice(
         'Event',
         `Conference Travel Expense: ${enCard.title}`,
         -travelCost,
+        afterTravelCash
+      );
+      nextTxs = appendTx(
+        nextTxs,
+        workingState.currentTurn,
+        workingState.year,
+        workingState.month,
+        'Event',
+        `Speaker Fee Credited: ${enCard.title} (+${formatCurrency(honorarium)})`,
+        honorarium,
         nextCash
       );
-      resolutionNote = 'Pending month-end settlement';
+      workingState.transactions = nextTxs;
+      resolutionNote = `Instant fee: ${formatCurrency(honorarium)}`;
       toastNote =
         lang === 'bn'
-          ? `ভ্রমণ খরচ ${formatCurrency(travelCost)} পরিশোধিত — পারিশ্রমিক সারসংক্ষেপে যুক্ত হবে।`
-          : `Travel expense paid (${formatCurrency(travelCost)}) — speaker fee settles in Turn Summary.`;
+          ? `পারিশ্রমিক ${formatCurrency(honorarium)} সরাসরি মূল ব্যালেন্সে যোগ হয়েছে।`
+          : `Speaker fee ${formatCurrency(honorarium)} added directly to cash.`;
       break;
     }
 
@@ -3981,15 +4033,7 @@ export function toggleInsurancePlan(
   const planName = getInsurancePlanName(plan, lang);
 
   if (currentlyActive) {
-    return {
-      state: {
-        ...state,
-        healthInsured: isHealth ? false : state.healthInsured,
-        propertyInsured: !isHealth ? false : state.propertyInsured,
-      },
-      successMessage:
-        lang === 'bn' ? `${planName} বীমা বাতিল হয়েছে।` : `${planName} Insurance cancelled.`,
-    };
+    return { state };
   }
 
   const premium = getEffectiveInsurancePlanPremium(plan, state);
@@ -4204,7 +4248,7 @@ export function buyPersonalAsset(
     {
       id: assetId,
       purchasePrice: price,
-      insured: true,
+      insured: false,
       purchasedTurn: state.currentTurn,
     },
   ];
@@ -4256,17 +4300,7 @@ export function togglePersonalAssetInsurance(
   const name = getPersonalAssetName(tpl, lang);
 
   if (target.insured) {
-    const nextOwned = existing.map((a) => (a.id === assetId ? { ...a, insured: false } : a));
-    return {
-      state: {
-        ...state,
-        personalAssets: nextOwned,
-      },
-      successMessage:
-        lang === 'bn'
-          ? `${name}-এর বীমা বাতিল করা হয়েছে।`
-          : `Cancelled insurance for ${name}.`,
-    };
+    return { state };
   }
 
   const premium = getEffectivePersonalAssetInsurance(tpl, state);
@@ -4324,45 +4358,114 @@ export function playLottery(
   }
 
   const ticket = getLotteryTicketById(ticketId);
+  const ticketCost = getLotteryTicketCost(ticket, state.cash);
   const name = getLotteryTicketName(ticket, lang);
 
-  if (state.cash < ticket.cost) {
+  if (state.cash < ticketCost) {
     return {
       state,
       error:
         lang === 'bn'
-          ? `পর্যাপ্ত নগদ নেই। প্রয়োজন ${formatCurrency(ticket.cost)}।`
-          : `Insufficient cash. Need ${formatCurrency(ticket.cost)}.`,
+          ? `পর্যাপ্ত নগদ নেই। প্রয়োজন ${formatCurrency(ticketCost)}।`
+          : `Insufficient cash. Need ${formatCurrency(ticketCost)}.`,
     };
   }
 
-  const nextCash = roundMoney(state.cash - ticket.cost);
+  const afterTicketCash = roundMoney(state.cash - ticketCost);
   const nextPlayed = [...played, ticketId];
-  const nextPendingLotteries = [...(state.pendingLotteryTickets ?? []), ticketId];
 
-  const txs = appendTx(
+  // Draw immediately and credit any prize straight into main cash balance
+  const roll = randomFloat();
+  let grossPrize = 0;
+  let hapGain = 0;
+  let tier: 'jackpot' | 'big' | 'small' | 'none' = 'none';
+
+  if (ticket.guaranteedPrize) {
+    if (roll < ticket.jackpotChance) {
+      tier = 'jackpot';
+      const jMin = Math.max(ticket.jackpotMin, Math.round(ticketCost * 3));
+      const jMax = Math.max(ticket.jackpotMax, Math.round(ticketCost * 5));
+      grossPrize = Math.round(randomRange(jMin, jMax) / 100) * 100;
+      hapGain = ticket.jackpotHappinessBonus;
+    } else if (roll < ticket.jackpotChance + ticket.bigWinChance) {
+      tier = 'big';
+      const bMin = Math.max(1000, Math.round(ticketCost * 1.15));
+      const bMax = Math.max(bMin + 500, Math.round(ticketCost * 1.85));
+      grossPrize = Math.round(randomRange(bMin, bMax) / 50) * 50;
+      hapGain = 6;
+    } else {
+      tier = 'small';
+      const sMin = Math.max(1000, Math.round(ticketCost * 0.25));
+      const sMax = Math.max(sMin + 500, Math.round(ticketCost * 0.65));
+      grossPrize = Math.max(1000, Math.round(randomRange(sMin, sMax) / 50) * 50);
+      hapGain = 3;
+    }
+  } else if (roll < ticket.jackpotChance) {
+    tier = 'jackpot';
+    grossPrize = Math.round(randomRange(ticket.jackpotMin, ticket.jackpotMax) / 100) * 100;
+    hapGain = ticket.jackpotHappinessBonus;
+  } else if (roll < ticket.jackpotChance + ticket.bigWinChance) {
+    tier = 'big';
+    grossPrize = Math.round(randomRange(ticket.bigWinMin, ticket.bigWinMax) / 50) * 50;
+    hapGain = 6;
+  } else if (roll < ticket.jackpotChance + ticket.bigWinChance + ticket.smallWinChance) {
+    tier = 'small';
+    grossPrize = Math.round(randomRange(ticket.smallWinMin, ticket.smallWinMax) / 5) * 5;
+    hapGain = 2;
+  }
+
+  const nextCash = roundMoney(afterTicketCash + grossPrize);
+  const nextHappiness = (state.happiness ?? 70) + hapGain;
+
+  let txs = appendTx(
     state.transactions,
     state.currentTurn,
     state.year,
     state.month,
     'Event',
     `Lottery Ticket: ${ticket.nameEn}`,
-    -ticket.cost,
-    nextCash
+    -ticketCost,
+    afterTicketCash
   );
+  if (grossPrize > 0) {
+    const winDesc =
+      tier === 'jackpot'
+        ? `Lottery Jackpot: ${ticket.nameEn}`
+        : `Lottery Win: ${ticket.nameEn}`;
+    txs = appendTx(
+      txs,
+      state.currentTurn,
+      state.year,
+      state.month,
+      'Event',
+      winDesc,
+      grossPrize,
+      nextCash
+    );
+  }
+
+  const nextState = checkVictory({
+    ...state,
+    cash: nextCash,
+    happiness: nextHappiness,
+    playedLotteryIdsThisTurn: nextPlayed,
+    pendingLotteryCosts: {
+      ...(state.pendingLotteryCosts ?? {}),
+      [ticketId]: ticketCost,
+    },
+    transactions: txs,
+  });
 
   return {
-    state: {
-      ...state,
-      cash: nextCash,
-      playedLotteryIdsThisTurn: nextPlayed,
-      pendingLotteryTickets: nextPendingLotteries,
-      transactions: txs,
-    },
+    state: nextState,
     successMessage:
-      lang === 'bn'
-        ? `${name} কেনা হয়েছে — ফলাফল মাস শেষে সারসংক্ষেপে দেখা যাবে।`
-        : `${name} purchased — draw result will appear in Turn Summary.`,
+      grossPrize > 0
+        ? lang === 'bn'
+          ? `${name} — পুরস্কার +${formatCurrency(grossPrize)} মূল ব্যালেন্সে যোগ হয়েছে!`
+          : `${name} — Won +${formatCurrency(grossPrize)}, added to cash!`
+        : lang === 'bn'
+          ? `${name} কেনা হয়েছে।`
+          : `${name} purchased.`,
   };
 }
 
@@ -4733,9 +4836,248 @@ export function completeEducationCourse(
   };
 }
 
+// ==========================================
+// CREDIT CARDS (VISA, MASTERCARD, AMEX)
+// ==========================================
+export function issueCreditCard(
+  state: GameState,
+  cardId: CreditCardId,
+  lang: LanguageCode = 'en'
+): EngineActionResult {
+  if (state.ownedCreditCard) {
+    return {
+      state,
+      error:
+        lang === 'bn'
+          ? 'আপনার ইতিমধ্যেই একটি সক্রিয় ক্রেডিট কার্ড আছে।'
+          : 'You already have an active credit card.',
+    };
+  }
 
+  const def = getCreditCardDef(cardId);
+  const summary = computeFinancialSummary(state);
+  if (!isCreditCardUnlocked(def, state.cash, summary.netWorth)) {
+    const reqLabel = lang === 'bn' ? def.requirementLabelBn : def.requirementLabelEn;
+    return {
+      state,
+      error:
+        lang === 'bn'
+          ? `${def.nameBn} আনলক করতে প্রয়োজন: ${reqLabel}।`
+          : `To unlock ${def.nameEn}, you need: ${reqLabel}.`,
+    };
+  }
 
+  const name = getCreditCardName(def, lang);
+  const nextHappiness = (state.happiness ?? 70) + def.happinessBonus;
+  const nextCash = roundMoney(state.cash + def.creditLimit);
 
+  const txs = appendTx(
+    state.transactions,
+    state.currentTurn,
+    state.year,
+    state.month,
+    'Loan',
+    `Issued ${def.nameEn} (${formatCurrency(def.creditLimit)})`,
+    def.creditLimit,
+    nextCash
+  );
 
+  return {
+    state: {
+      ...state,
+      cash: nextCash,
+      happiness: nextHappiness,
+      ownedCreditCard: {
+        id: cardId,
+        issuedTurn: state.currentTurn,
+        creditLimit: def.creditLimit,
+        usedBalance: def.creditLimit,
+        apr: def.apr,
+      },
+      transactions: txs,
+    },
+    successMessage:
+      lang === 'bn'
+        ? `${name} চালু হয়েছে — ${formatCurrency(def.creditLimit)} আপনার ব্যালেন্সে যোগ হয়েছে।`
+        : `${name} activated — ${formatCurrency(def.creditLimit)} added to your balance.`,
+  };
+}
 
+export function drawCreditCard(
+  state: GameState,
+  amount: number,
+  lang: LanguageCode = 'en'
+): EngineActionResult {
+  const card = state.ownedCreditCard;
+  if (!card) {
+    return {
+      state,
+      error: lang === 'bn' ? 'কোনো সক্রিয় ক্রেডিট কার্ড নেই।' : 'No active credit card.',
+    };
+  }
 
+  const available = Math.max(0, roundMoney(card.creditLimit - card.usedBalance));
+  const drawAmt = roundMoney(Math.min(amount, available));
+  if (drawAmt <= 0) {
+    return {
+      state,
+      error: lang === 'bn' ? 'পর্যাপ্ত ক্রেডিট সীমা নেই।' : 'Insufficient credit limit.',
+    };
+  }
+
+  const def = getCreditCardDef(card.id);
+  const nextCash = roundMoney(state.cash + drawAmt);
+  const nextUsed = roundMoney(card.usedBalance + drawAmt);
+
+  const txs = appendTx(
+    state.transactions,
+    state.currentTurn,
+    state.year,
+    state.month,
+    'Loan',
+    `${def.nameEn} Draw (${formatCurrency(drawAmt)})`,
+    drawAmt,
+    nextCash
+  );
+
+  return {
+    state: {
+      ...state,
+      cash: nextCash,
+      ownedCreditCard: { ...card, usedBalance: nextUsed },
+      transactions: txs,
+    },
+    successMessage:
+      lang === 'bn'
+        ? `${formatCurrency(drawAmt)} উত্তোলন করা হয়েছে।`
+        : `Withdrew ${formatCurrency(drawAmt)} from credit card.`,
+  };
+}
+
+export function repayCreditCard(
+  state: GameState,
+  amount: number,
+  lang: LanguageCode = 'en'
+): EngineActionResult {
+  const card = state.ownedCreditCard;
+  if (!card || card.usedBalance <= 0) {
+    return {
+      state,
+      error: lang === 'bn' ? 'পরিশোধ করার মতো কোনো বকেয়া নেই।' : 'No credit card balance due.',
+    };
+  }
+
+  const payAmt = roundMoney(Math.min(amount, card.usedBalance));
+  if (payAmt <= 0 || state.cash < payAmt) {
+    return {
+      state,
+      error: lang === 'bn' ? 'পর্যাপ্ত নগদ নেই।' : 'Insufficient cash.',
+    };
+  }
+
+  const def = getCreditCardDef(card.id);
+  const nextCash = roundMoney(state.cash - payAmt);
+  const nextUsed = roundMoney(Math.max(0, card.usedBalance - payAmt));
+  const cleared = nextUsed <= 0.01 ? 0 : nextUsed;
+
+  const txs = appendTx(
+    state.transactions,
+    state.currentTurn,
+    state.year,
+    state.month,
+    'Loan Payment',
+    `${def.nameEn} Bill Payment`,
+    -payAmt,
+    nextCash
+  );
+
+  return {
+    state: checkVictory({
+      ...state,
+      cash: nextCash,
+      ownedCreditCard: { ...card, usedBalance: cleared },
+      transactions: txs,
+    }),
+    successMessage:
+      lang === 'bn'
+        ? `${formatCurrency(payAmt)} বিল পরিশোধিত হয়েছে।`
+        : `Paid ${formatCurrency(payAmt)} on credit card.`,
+  };
+}
+
+export function increaseCreditCardLimit(
+  state: GameState,
+  lang: LanguageCode = 'en'
+): EngineActionResult {
+  const card = state.ownedCreditCard;
+  if (!card) {
+    return {
+      state,
+      error: lang === 'bn' ? 'কোনো সক্রিয় ক্রেডিট কার্ড নেই।' : 'No active credit card.',
+    };
+  }
+
+  const def = getCreditCardDef(card.id);
+  const summary = computeFinancialSummary(state);
+  const eligibleLimit = getEligibleCreditLimit(def, state.cash, summary.netWorth);
+  if (eligibleLimit <= card.creditLimit) {
+    return {
+      state,
+      error:
+        lang === 'bn'
+          ? 'এখনও লিমিট বৃদ্ধির উপযোগী সম্পদ হয়নি।'
+          : 'Not yet eligible for a credit limit increase.',
+    };
+  }
+
+  const txs = appendTx(
+    state.transactions,
+    state.currentTurn,
+    state.year,
+    state.month,
+    'Loan',
+    `${def.nameEn} Limit Increased to ${formatCurrency(eligibleLimit)}`,
+    0,
+    state.cash
+  );
+
+  return {
+    state: {
+      ...state,
+      ownedCreditCard: {
+        ...card,
+        creditLimit: eligibleLimit,
+      },
+      transactions: txs,
+    },
+    successMessage:
+      lang === 'bn'
+        ? `ক্রেডিট লিমিট ${formatCurrency(eligibleLimit)}-এ বৃদ্ধি পেয়েছে।`
+        : `Credit limit increased to ${formatCurrency(eligibleLimit)}.`,
+  };
+}
+
+export function cancelCreditCard(
+  state: GameState,
+  lang: LanguageCode = 'en'
+): EngineActionResult {
+  const card = state.ownedCreditCard;
+  if (!card) return { state };
+  if (card.usedBalance > 0.01) {
+    return {
+      state,
+      error:
+        lang === 'bn'
+          ? 'কার্ড বাতিল করার আগে সম্পূর্ণ বকেয়া পরিশোধ করুন।'
+          : 'Pay off the full balance before cancelling your card.',
+    };
+  }
+  return {
+    state: {
+      ...state,
+      ownedCreditCard: null,
+    },
+    successMessage:
+      lang === 'bn' ? 'ক্রেডিট কার্ড বাতিল করা হয়েছে।' : 'Credit card cancelled.',
+  };
+}

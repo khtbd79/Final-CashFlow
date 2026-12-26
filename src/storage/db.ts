@@ -271,6 +271,18 @@ export function normalizeGameState(state: GameState): GameState {
     pendingLotteryTickets: Array.isArray(state.pendingLotteryTickets)
       ? state.pendingLotteryTickets
       : [],
+    pendingLotteryCosts:
+      state.pendingLotteryCosts && typeof state.pendingLotteryCosts === 'object'
+        ? state.pendingLotteryCosts
+        : {},
+    ownedCreditCard:
+      state.ownedCreditCard &&
+      typeof state.ownedCreditCard === 'object' &&
+      (state.ownedCreditCard.id === 'visa' ||
+        state.ownedCreditCard.id === 'mastercard' ||
+        state.ownedCreditCard.id === 'amex')
+        ? state.ownedCreditCard
+        : null,
     turnActivityCards: Array.isArray(state.turnActivityCards) ? state.turnActivityCards : [],
     playedLotteryIdsThisTurn: Array.isArray(state.playedLotteryIdsThisTurn)
       ? state.playedLotteryIdsThisTurn
@@ -312,23 +324,16 @@ export function normalizeGameState(state: GameState): GameState {
     childrenCount: typeof state.childrenCount === 'number' ? state.childrenCount : 0,
     marriageCount: typeof state.marriageCount === 'number' ? state.marriageCount : 0,
     divorceCount: typeof state.divorceCount === 'number' ? state.divorceCount : 0,
-    zakatAccrualMonths: typeof state.zakatAccrualMonths === 'number' ? state.zakatAccrualMonths : 0,
-    zakatDueBalance: typeof state.zakatDueBalance === 'number' ? state.zakatDueBalance : 0,
-    zakatPaidTotal: typeof state.zakatPaidTotal === 'number' ? state.zakatPaidTotal : 0,
-    zakatPaidAdvanceThisYear:
-      typeof state.zakatPaidAdvanceThisYear === 'number' ? state.zakatPaidAdvanceThisYear : 0,
-    zakatHappinessAwardedYear:
-      typeof state.zakatHappinessAwardedYear === 'number' ? state.zakatHappinessAwardedYear : 0,
-    taxableIncomeYTD: typeof state.taxableIncomeYTD === 'number' ? state.taxableIncomeYTD : 0,
-    incomeTaxDueBalance:
-      typeof state.incomeTaxDueBalance === 'number' ? state.incomeTaxDueBalance : 0,
-    incomeTaxPaidTotal: typeof state.incomeTaxPaidTotal === 'number' ? state.incomeTaxPaidTotal : 0,
-    incomeTaxPaidAdvanceThisYear:
-      typeof state.incomeTaxPaidAdvanceThisYear === 'number'
-        ? state.incomeTaxPaidAdvanceThisYear
-        : 0,
-    taxHappinessAwardedYear:
-      typeof state.taxHappinessAwardedYear === 'number' ? state.taxHappinessAwardedYear : 0,
+    zakatAccrualMonths: 0,
+    zakatDueBalance: 0,
+    zakatPaidTotal: 0,
+    zakatPaidAdvanceThisYear: 0,
+    zakatHappinessAwardedYear: 0,
+    taxableIncomeYTD: 0,
+    incomeTaxDueBalance: 0,
+    incomeTaxPaidTotal: 0,
+    incomeTaxPaidAdvanceThisYear: 0,
+    taxHappinessAwardedYear: 0,
     gameOver: isOver,
     gameOverTurn: isOver ? state.gameOverTurn ?? state.currentTurn : null,
   };

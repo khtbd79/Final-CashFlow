@@ -186,17 +186,8 @@ export function computeFinancialSummary(state: GameState): FinancialSummary {
       otherLivingExpense
   );
 
-  const healthPlan = INSURANCE_PLANS.find((p) => p.id === 'health')!;
-  const propPlan = INSURANCE_PLANS.find((p) => p.id === 'property')!;
-  const personalAssetsInsurance = (state.personalAssets ?? []).reduce((sum, asset) => {
-    if (!asset.insured) return sum;
-    return sum + getEffectivePersonalAssetInsurance(getPersonalAssetById(asset.id), state);
-  }, 0);
-  const insuranceMonthlyCost = roundMoney(
-    (state.healthInsured ? getEffectiveInsurancePlanPremium(healthPlan, state) : 0) +
-      (state.propertyInsured ? getEffectiveInsurancePlanPremium(propPlan, state) : 0) +
-      personalAssetsInsurance
-  );
+  // Insurance premiums are paid manually by clicking each month (never auto-deducted).
+  const insuranceMonthlyCost = 0;
 
   let loanPaymentsTotal = 0;
   for (const loan of state.loans) {
@@ -312,6 +303,10 @@ export function computeFinancialSummary(state: GameState): FinancialSummary {
     }
   }
 
+  if (state.ownedCreditCard && state.ownedCreditCard.usedBalance > 0) {
+    creditCardLiability += state.ownedCreditCard.usedBalance;
+  }
+
   bankLoansLiability = roundMoney(bankLoansLiability);
   creditCardLiability = roundMoney(creditCardLiability);
   propertyLoansLiability = roundMoney(propertyLoansLiability);
@@ -362,56 +357,19 @@ export function computeFinancialSummary(state: GameState): FinancialSummary {
       realEstateAsset +
       businessesAsset
   );
-  const zakatableNetWealth = Math.max(0, roundMoney(zakatableAssets - totalLiabilities));
-  const zakatEligible = zakatableNetWealth >= ZAKAT_NISAB;
-  const zakatAccrualMonths = Math.max(0, Math.min(12, state.zakatAccrualMonths ?? 0));
-  const zakatAccruedPct = zakatEligible
-    ? Number(((zakatAccrualMonths / 12) * 2.5).toFixed(2))
-    : 0;
-  const zakatProjectedAnnual = zakatEligible
-    ? roundMoney(zakatableNetWealth * ZAKAT_ANNUAL_RATE)
-    : 0;
-  const zakatGrossAccrued = zakatEligible
-    ? roundMoney(zakatableNetWealth * ZAKAT_ANNUAL_RATE * (zakatAccrualMonths / 12))
-    : 0;
-  const zakatAccruedCurrent = Math.max(
-    0,
-    roundMoney(zakatGrossAccrued - (state.zakatPaidAdvanceThisYear ?? 0))
-  );
-  const rawZakatDue = Math.max(0, state.zakatDueBalance ?? 0);
-  // Scales down automatically if wealth drops below assessed level or below Nisab
-  const zakatDueEffective =
-    rawZakatDue <= 0
-      ? 0
-      : zakatEligible
-        ? roundMoney(Math.min(rawZakatDue, zakatProjectedAnnual))
-        : 0;
+  // 7 & 8. Zakat & Income Tax disabled
+  const zakatableNetWealth = 0;
+  const zakatEligible = false;
+  const zakatAccrualMonths = 0;
+  const zakatAccruedPct = 0;
+  const zakatProjectedAnnual = 0;
+  const zakatAccruedCurrent = 0;
+  const zakatDueEffective = 0;
 
-  // 8. Income Tax (Progressive + responds dynamically to losses & net worth reduction)
-  const taxableIncomeYTD = Math.max(0, state.taxableIncomeYTD ?? 0);
-  const accruedMonthCount = Math.max(1, state.month ?? 1);
-  const annualizedIncomeEst =
-    taxableIncomeYTD > 0
-      ? (taxableIncomeYTD / Math.max(1, accruedMonthCount - 1 || 1)) * 12
-      : totalIncome * 12;
-  const incomeTaxRatePct = computeProgressiveTaxRatePct(
-    Math.max(taxableIncomeYTD, annualizedIncomeEst * 0.5),
-    netWorth
-  );
-  const incomeTaxLossRelief = Math.max(0, roundMoney(-unrealizedInvestmentPnL * 0.2));
-  const grossTaxAccrued = Math.max(
-    0,
-    roundMoney(taxableIncomeYTD * (incomeTaxRatePct / 100) - incomeTaxLossRelief)
-  );
-  const incomeTaxAccruedCurrent = Math.max(
-    0,
-    roundMoney(grossTaxAccrued - (state.incomeTaxPaidAdvanceThisYear ?? 0))
-  );
-  const rawTaxDue = Math.max(0, state.incomeTaxDueBalance ?? 0);
-  const incomeTaxDueEffective =
-    rawTaxDue <= 0
-      ? 0
-      : Math.max(0, roundMoney(rawTaxDue - Math.max(0, -unrealizedInvestmentPnL * 0.1)));
+  const incomeTaxRatePct = 0;
+  const incomeTaxLossRelief = 0;
+  const incomeTaxAccruedCurrent = 0;
+  const incomeTaxDueEffective = 0;
 
   return {
     salaryIncome,

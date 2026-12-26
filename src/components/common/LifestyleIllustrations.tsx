@@ -1,5 +1,5 @@
 import React from 'react';
-import { PersonalAssetId, TurnEventSummaryCard } from '../../types/game';
+import { LotteryTicketId, PersonalAssetId, TurnEventSummaryCard } from '../../types/game';
 
 import clayInsuranceHealthImg from '../../assets/images/clay_insurance_health_1795582952109.webp';
 import clayInsuranceAssetImg from '../../assets/images/clay_insurance_asset_1795582951915.webp';
@@ -13,6 +13,9 @@ import clayEduDegreeImg from '../../assets/images/clay_edu_degree_1795582957458.
 import clayEduExchangeImg from '../../assets/images/clay_edu_exchange_1795582958371.webp';
 import clayEduMbaImg from '../../assets/images/clay_edu_mba_1795583136103.webp';
 import clayLotteryImg from '../../assets/images/clay_lottery_1795583136209.webp';
+import ticketScratchImg from '../../assets/images/ticket_scratch_clean.webp';
+import ticketNationalImg from '../../assets/images/ticket_national_clean.webp';
+import ticketJackpotImg from '../../assets/images/ticket_jackpot_clean.webp';
 import clayReEconomyImg from '../../assets/images/clay_re_economy_1795582965510.webp';
 import clayReStandardImg from '../../assets/images/clay_re_standard_1795583137045.webp';
 import clayRePremiumImg from '../../assets/images/clay_re_premium_1795583137201.webp';
@@ -159,9 +162,29 @@ export const VentureIllustration: React.FC<{ className?: string }> = ({
   className = 'w-24 h-24',
 }) => <ClayIllustrationImg src={clayEventStocksImg} className={className} />;
 
-export const LotteryIllustration: React.FC<{ className?: string }> = ({
-  className = 'w-24 h-24',
-}) => <ClayIllustrationImg src={clayLotteryImg} className={className} />;
+const LOTTERY_TICKET_IMAGES: Record<LotteryTicketId, string> = {
+  scratch_25: ticketScratchImg,
+  national_75: ticketNationalImg,
+  grand_200: ticketJackpotImg,
+};
+
+export const LotteryIllustration: React.FC<{
+  ticketId?: LotteryTicketId;
+  className?: string;
+}> = ({ ticketId, className = 'w-[126px] h-[84px]' }) => {
+  const src = ticketId ? LOTTERY_TICKET_IMAGES[ticketId] : clayLotteryImg;
+  return (
+    <img
+      src={src}
+      alt=""
+      aria-hidden="true"
+      loading="eager"
+      decoding="sync"
+      referrerPolicy="no-referrer"
+      className={`${className} object-cover rounded-lg shadow-[0_6px_14px_rgba(18,28,26,0.28)] select-none pointer-events-none`}
+    />
+  );
+};
 
 const EDUCATION_TIER_IMAGES: Record<1 | 2 | 3 | 4 | 5, string> = {
   1: clayEduOnlineImg,

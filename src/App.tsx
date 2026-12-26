@@ -32,18 +32,21 @@ import {
   continueAfterVictory,
   createCustomBusiness,
   createNewGame,
+  cancelCreditCard,
   dismissPendingEvent,
+  drawCreditCard,
   EngineActionResult,
   ignoreAllPendingEvents,
   ignoreHappinessCard,
+  increaseCreditCardLimit,
   investFixedIncome,
   InvestmentSheetCategory,
+  issueCreditCard,
   marryPartner,
-  payIncomeTax,
   payMonthlyExpenses,
-  payZakat,
   playLottery,
   redeemFixedIncome,
+  repayCreditCard,
   repayLoan,
   resolveEventChoice,
   sellBusiness,
@@ -85,8 +88,7 @@ const VALID_SECTIONS: NavSection[] = [
   'businesses',
   'loans',
   'take_loan',
-  'zakat',
-  'tax',
+  'credit_card',
   'events',
   'reports',
 ];
@@ -575,8 +577,13 @@ export default function App() {
             ? { outcomeType: res.outcomeType, delta: res.outcomeDelta ?? 0, ticketId }
             : undefined;
         }}
-        onPayZakat={(mode) => applyEngineResult(payZakat(game, mode, lang))}
-        onPayIncomeTax={(mode) => applyEngineResult(payIncomeTax(game, mode, lang))}
+        onIssueCreditCard={(cardId) => applyEngineResult(issueCreditCard(game, cardId, lang))}
+        onDrawCreditCard={(amount) => applyEngineResult(drawCreditCard(game, amount, lang))}
+        onRepayCreditCard={(amount) => applyEngineResult(repayCreditCard(game, amount, lang))}
+        onIncreaseCreditCardLimit={() =>
+          applyEngineResult(increaseCreditCardLimit(game, lang), 'cash')
+        }
+        onCancelCreditCard={() => applyEngineResult(cancelCreditCard(game, lang), 'click')}
         onViewLastTurnSummary={() => {
           if (game.lastTurnSummary) {
             sound.click();
@@ -602,13 +609,6 @@ export default function App() {
           setTurnSummaryModal(null);
           scrollToTopInstant();
         }}
-        onGoToTax={() =>
-          setActiveSection(
-            summary.zakatDueEffective > 0 && summary.incomeTaxDueEffective === 0
-              ? 'zakat'
-              : 'tax'
-          )
-        }
       />
 
       <VictoryModal

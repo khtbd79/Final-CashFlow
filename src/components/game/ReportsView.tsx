@@ -63,7 +63,6 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
     'Loan',
     'Event',
     'Lifestyle',
-    'Zakat & Tax',
   ];
 
   return (

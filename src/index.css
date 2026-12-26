@@ -124,6 +124,10 @@
     font-variant-numeric: tabular-nums lining-nums;
     letter-spacing: -0.02em;
   }
+  .font-year-heading {
+    font-family: 'Playfair Display', 'Tiro Bangla', 'Hind Siliguri', Georgia, serif;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
 }
 
 /* Custom calm eucalyptus scrollbar */

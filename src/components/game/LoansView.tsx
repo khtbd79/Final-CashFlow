@@ -62,8 +62,10 @@ export const LoansView: React.FC<LoansViewProps> = ({
   const t = getT(language);
   const [selectedProdId, setSelectedProdId] = useState(LOAN_PRODUCTS[0].id);
   const [loanAmount, setLoanAmount] = useState('5000');
-  const [termMonths, setTermMonths] = useState(36);
   const [repayInputs, setRepayInputs] = useState<Record<string, string>>({});
+
+  const FIXED_TERM_MONTHS = 12;
+  const hasActiveLoan = game.loans.some((l) => l.category !== 'property');
 
   const selectedProd =
     LOAN_PRODUCTS.find((p) => p.id === selectedProdId) ?? LOAN_PRODUCTS[0];
@@ -71,9 +73,9 @@ export const LoansView: React.FC<LoansViewProps> = ({
   const previewMonthly = calculateMonthlyLoanPayment(
     parsedAmount,
     selectedProd.rate,
-    termMonths
+    FIXED_TERM_MONTHS
   );
-  const totalInterest = Math.max(0, previewMonthly * termMonths - parsedAmount);
+  const totalInterest = Math.max(0, previewMonthly * FIXED_TERM_MONTHS - parsedAmount);
 
   const activeFacilityLabel =
     language === 'bn'
@@ -227,15 +229,13 @@ export const LoansView: React.FC<LoansViewProps> = ({
               </label>
               <select
                 value={selectedProdId}
+                disabled={hasActiveLoan}
                 onChange={(e) => {
                   const next =
                     LOAN_PRODUCTS.find((p) => p.id === e.target.value) ?? LOAN_PRODUCTS[0];
                   setSelectedProdId(next.id);
-                  if (!next.terms.includes(termMonths)) {
-                    setTermMonths(next.terms[0]);
-                  }
                 }}
-                className="w-full min-h-[44px] rounded-xl border border-[#C9C1B2] bg-[#E3DBD0] px-3 text-sm font-semibold text-[#1F2A28] focus:outline-none"
+                className="w-full min-h-[44px] rounded-xl border border-[#C9C1B2] bg-[#E3DBD0] px-3 text-sm font-semibold text-[#1F2A28] focus:outline-none disabled:opacity-50"
               >
                 {LOAN_PRODUCTS.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -254,9 +254,10 @@ export const LoansView: React.FC<LoansViewProps> = ({
                 type="number"
                 min={500}
                 step={500}
+                disabled={hasActiveLoan}
                 value={loanAmount}
                 onChange={(e) => setLoanAmount(e.target.value)}
-                className="w-full min-h-[44px] rounded-xl border border-[#C9C1B2] bg-[#E3DBD0] px-3 font-mono text-sm font-bold text-[#1F2A28] focus:outline-none"
+                className="w-full min-h-[44px] rounded-xl border border-[#C9C1B2] bg-[#E3DBD0] px-3 font-mono text-sm font-bold text-[#1F2A28] focus:outline-none disabled:opacity-50"
               />
             </div>
 
@@ -264,21 +265,8 @@ export const LoansView: React.FC<LoansViewProps> = ({
               <label className="block text-sm font-medium text-[#535F5B] mb-1">
                 {t.loans.repaymentPeriod}
               </label>
-              <div className="grid grid-cols-3 gap-2">
-                {selectedProd.terms.map((tm) => (
-                  <button
-                    key={tm}
-                    type="button"
-                    onClick={() => setTermMonths(tm)}
-                    className={`min-h-[42px] rounded-xl text-sm font-mono font-bold transition-colors whitespace-nowrap ${
-                      termMonths === tm
-                        ? 'bg-[#2F6F5E] text-white'
-                        : 'bg-[#E3DBD0] text-[#535F5B] hover:text-[#1F2A28]'
-                    }`}
-                  >
-                    {tm} {t.common.monthsShort}
-                  </button>
-                ))}
+              <div className="min-h-[42px] rounded-xl bg-[#2F6F5E] text-[#F5F1E8] px-3.5 py-2 text-sm font-bold flex items-center justify-center">
+                {language === 'bn' ? '১২টি মাসিক কিস্তি (স্থায়ী)' : '12 Monthly Installments (Fixed)'}
               </div>
             </div>
           </div>
@@ -303,15 +291,27 @@ export const LoansView: React.FC<LoansViewProps> = ({
             </div>
           </div>
 
+          {hasActiveLoan && (
+            <div className="rounded-xl border border-[#D4B47A]/60 bg-[#E6DDD0] px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-[#5A4B2C]">
+              {language === 'bn'
+                ? 'একবারে মাত্র একটি লোন নেওয়া যাবে। চলমান লোনটি পরিশোধ করার পর নতুন লোন নিতে পারবেন।'
+                : 'Only one loan is allowed at a time. Pay off your active loan before taking a new one.'}
+            </div>
+          )}
+
             <button
               type="button"
-              disabled={parsedAmount < 500 || parsedAmount > summary.remainingBorrowingCapacity}
+              disabled={
+                hasActiveLoan ||
+                parsedAmount < 500 ||
+                parsedAmount > summary.remainingBorrowingCapacity
+              }
               onClick={() =>
                 onApplyLoan(
                   selectedProd.category,
                   selectedProd.name,
                   parsedAmount,
-                  termMonths,
+                  FIXED_TERM_MONTHS,
                   selectedProd.rate
                 )
               }

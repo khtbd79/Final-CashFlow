@@ -973,24 +973,46 @@ export const LOTTERY_TICKETS: LotteryTicketDef[] = [
   },
   {
     id: 'grand_200',
-    nameEn: 'Grand Fortune Jackpot',
-    nameBn: 'মহাভাগ্য জ্যাকপট টিকিট',
-    cost: 200,
+    nameEn: 'Jackpot Ticket',
+    nameBn: 'জ্যাকপট টিকিট',
+    cost: 6000,
     jackpotMin: 120000,
     jackpotMax: 300000,
     bigWinMin: 15000,
     bigWinMax: 45000,
-    smallWinMin: 800,
-    smallWinMax: 2500,
-    jackpotChance: 0.005,
-    bigWinChance: 0.02,
-    smallWinChance: 0.05,
+    smallWinMin: 1500,
+    smallWinMax: 4500,
+    jackpotChance: 0.04,
+    bigWinChance: 0.26,
+    smallWinChance: 0.7,
     jackpotHappinessBonus: 18,
+    guaranteedPrize: true,
   },
 ];
 
 export function getLotteryTicketById(id: LotteryTicketId): LotteryTicketDef {
   return LOTTERY_TICKETS.find((t) => t.id === id) ?? LOTTERY_TICKETS[0];
+}
+
+/**
+ * Lottery ticket price:
+ * - Standard tickets (scratch_25, national_75) stay permanently fixed.
+ * - Jackpot Ticket (grand_200) scales proportionally to cash (~65%, min $6,000)
+ *   so it always requires real effort/commitment to buy.
+ */
+export function getLotteryTicketCost(ticket: LotteryTicketDef, cash: number): number {
+  if (ticket.id !== 'grand_200') {
+    return ticket.cost;
+  }
+  const safeCash = Math.max(0, cash);
+  return Math.max(ticket.cost, Math.round((safeCash * 0.65) / 100) * 100);
+}
+
+export function getLotteryTicketJackpotMax(ticket: LotteryTicketDef, ticketCost: number): number {
+  if (ticket.id !== 'grand_200') {
+    return ticket.jackpotMax;
+  }
+  return Math.max(ticket.jackpotMax, Math.round((ticketCost * 5) / 1000) * 1000);
 }
 
 export function getLotteryTicketName(

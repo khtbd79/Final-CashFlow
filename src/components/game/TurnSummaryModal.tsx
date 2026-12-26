@@ -567,21 +567,6 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
 
         {/* Bottom Action Buttons */}
         <div className="pt-1 space-y-2.5">
-          {((summary.zakatAssessedThisYearEnd ?? 0) > 0 ||
-            (summary.taxAssessedThisYearEnd ?? 0) > 0) &&
-            onGoToTax && (
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onGoToTax();
-                }}
-                className="w-full min-h-[48px] rounded-2xl bg-[#16A34A] hover:bg-[#12834E] px-4 py-2.5 text-sm font-bold text-white shadow-md transition-colors"
-              >
-                {t.turnSummary.payZakatTaxBtn}
-              </button>
-            )}
-
           <button
             type="button"
             onClick={onClose}

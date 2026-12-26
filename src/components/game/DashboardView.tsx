@@ -1,12 +1,10 @@
 import React, { useRef } from 'react';
 import {
-  ArrowRight,
   Baby,
   Check,
   Frown,
   Lock,
   Plus,
-  Scale,
   Smile,
   X,
 } from 'lucide-react';
@@ -23,6 +21,8 @@ import {
   getHappinessCardDescription,
   getHappinessItemsForProfession,
   getInsurancePlanName,
+  getLotteryTicketCost,
+  getLotteryTicketJackpotMax,
   getLotteryTicketName,
   getPersonalAssetById,
   getPersonalAssetName,
@@ -372,51 +372,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       )}
 
-      {/* YEAR-END ZAKAT & INCOME TAX DUE REMINDER */}
-      {(summary.zakatDueEffective > 0 || summary.incomeTaxDueEffective > 0) && (
-        <section className="rounded-2xl border border-[#C9C1B2] bg-[#EDE7DC] shadow-[0_12px_28px_rgba(18,28,26,0.26)] p-5 text-[#1F2A28] shadow-[0_14px_30px_rgba(18,28,26,0.28)] flex flex-col sm:flex-row sm:items-center justify-between gap-4 ring-2 ring-[#2F6F5E]/75">
-          <div className="flex items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#16A34A]/15 text-[#16A34A]">
-              <Scale className="h-5 w-5" />
-            </div>
-            <div className="space-y-1">
-              <div className="font-display text-lg font-bold text-[#1F2A28]">
-                {t.dashboard.zakatTaxReminderTitle}
-              </div>
-              <p className="text-sm text-[#4A5653] leading-snug">{t.dashboard.zakatTaxReminderDesc}</p>
-              <div className="flex flex-wrap items-center gap-3 pt-0.5 font-mono text-sm font-bold tabular-nums">
-                {summary.zakatDueEffective > 0 && (
-                  <span className="text-[#16A34A]">
-                    {t.turnSummary.yearEndZakatAssessed}: {formatCurrency(summary.zakatDueEffective)}
-                  </span>
-                )}
-                {summary.incomeTaxDueEffective > 0 && (
-                  <span className="text-[#D97706]">
-                    {t.turnSummary.yearEndTaxAssessed}:{' '}
-                    {formatCurrency(summary.incomeTaxDueEffective)}
-                  </span>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() =>
-              onNavigate(
-                summary.zakatDueEffective > 0 && summary.incomeTaxDueEffective === 0
-                  ? 'zakat'
-                  : 'tax'
-              )
-            }
-            className="min-h-[48px] shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-[#2F6F5E] hover:bg-[#255B4D] px-5 py-2.5 text-sm sm:text-base font-bold text-white shadow-sm transition-colors"
-          >
-            <span>{t.dashboard.openZakatTaxBtn}</span>
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        </section>
-      )}
-
       {/* 0. EDUCATION / SKILL UPGRADES HORIZONTAL CAROUSEL (শিক্ষা — 5 per character, 1 per year) */}
       <section className="space-y-3">
         <SectionHeader
@@ -565,17 +520,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   </div>
 
                   {active ? (
-                    <button
-                      type="button"
-                      onClick={() => onToggleInsurance(plan.id)}
-                      className="mx-auto flex items-center justify-center gap-2 rounded-xl bg-[#2F6F5E] hover:bg-[#255B4D] px-3.5 py-2 text-sm font-extrabold text-white shadow-sm transition-colors"
+                    <div
+                      className="mx-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#2F6F5E] px-3.5 py-2 text-sm font-extrabold text-white shadow-sm"
                       aria-label={getInsurancePlanName(plan, lang)}
                     >
                       <span className="h-4 w-4 rounded-full bg-[#E3DBD0] flex items-center justify-center">
-                        <Check className="h-3 w-3 text-[#16A34A] stroke-[3]" />
+                        <Check className="h-3 w-3 text-[#2C6B59] stroke-[3]" />
                       </span>
-                      <span>{t.dashboard.insuranceActive}</span>
-                    </button>
+                      <span>{lang === 'bn' ? 'পরিশোধিত' : 'Paid'}</span>
+                    </div>
                   ) : (
                     <button
                       type="button"
@@ -632,17 +585,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   </div>
 
                   {active ? (
-                    <button
-                      type="button"
-                      onClick={() => onTogglePersonalAssetInsurance(ownedAsset.id)}
-                      className="mx-auto flex items-center justify-center gap-2 rounded-xl bg-[#2F6F5E] hover:bg-[#255B4D] px-3.5 py-2 text-sm font-extrabold text-white shadow-sm transition-colors"
+                    <div
+                      className="mx-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#2F6F5E] px-3.5 py-2 text-sm font-extrabold text-white shadow-sm"
                       aria-label={assetName}
                     >
                       <span className="h-4 w-4 rounded-full bg-[#E3DBD0] flex items-center justify-center">
-                        <Check className="h-3 w-3 text-[#16A34A] stroke-[3]" />
+                        <Check className="h-3 w-3 text-[#2C6B59] stroke-[3]" />
                       </span>
-                      <span>{t.dashboard.insuranceActive}</span>
-                    </button>
+                      <span>{lang === 'bn' ? 'পরিশোধিত' : 'Paid'}</span>
+                    </div>
                   ) : (
                     <button
                       type="button"
@@ -758,7 +709,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="flex gap-3.5 overflow-x-auto overscroll-x-contain touch-pan-x touch-pan-y pb-2 snap-x snap-proximity -mx-4 px-4 sm:mx-0 sm:px-0">
           {LOTTERY_TICKETS.map((ticket) => {
             const alreadyPlayed = playedLotteryIds.has(ticket.id);
-            const affordable = !alreadyPlayed && summary.cashAsset >= ticket.cost;
+            const liveCost = getLotteryTicketCost(ticket, summary.cashAsset);
+            const displayCost =
+              alreadyPlayed && game.pendingLotteryCosts?.[ticket.id] !== undefined
+                ? game.pendingLotteryCosts[ticket.id]!
+                : liveCost;
+            const jackpotMax = getLotteryTicketJackpotMax(ticket, displayCost);
+            const affordable = !alreadyPlayed && summary.cashAsset >= liveCost;
             const title = getLotteryTicketName(ticket, lang);
             return (
               <div
@@ -776,17 +733,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     {title}
                   </div>
                   <div className="text-sm font-mono font-bold text-[#16A34A] mt-1">
-                    +{formatCurrency(ticket.jackpotMax)}
+                    +{formatCurrency(jackpotMax)}
                   </div>
                 </div>
 
-                <div className="my-2 flex h-20 w-full items-center justify-center">
-                  <LotteryIllustration className="w-24 h-20" />
+                <div className="my-2.5 flex h-[92px] w-full items-center justify-center">
+                  <LotteryIllustration
+                    ticketId={ticket.id}
+                    className="h-[84px] w-[126px]"
+                  />
                 </div>
 
                 <div className="w-full space-y-2">
                   <div className="font-mono text-xl font-bold text-[#1F2A28] tabular-nums">
-                    {formatCurrency(ticket.cost)}
+                    {formatCurrency(displayCost)}
                   </div>
 
                   {alreadyPlayed ? (
