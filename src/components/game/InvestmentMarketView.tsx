@@ -169,36 +169,60 @@ const DollarWithdrawTrayIcon: React.FC<{ className?: string; active?: boolean }>
   </svg>
 );
 
+const SNAP_PERCENTS = [0, 25, 50, 100] as const;
+type SnapPercent = (typeof SNAP_PERCENTS)[number];
+
+function stepForPct(maxSteps: number, pct: SnapPercent): number {
+  if (maxSteps <= 0 || pct <= 0) return 0;
+  if (pct >= 100) return maxSteps;
+  return Math.min(maxSteps, Math.max(1, Math.round((maxSteps * pct) / 100)));
+}
+
+function ratioToSnapPercent(ratio: number): SnapPercent {
+  if (ratio < 0.16) return 0;
+  if (ratio < 0.5) return 25;
+  if (ratio < 0.83) return 50;
+  return 100;
+}
+
+function snapPercentToVisualPct(pct: SnapPercent): number {
+  switch (pct) {
+    case 25:
+      return 100 / 3;
+    case 50:
+      return (100 * 2) / 3;
+    case 100:
+      return 100;
+    default:
+      return 0;
+  }
+}
+
 const SmoothRangeSlider: React.FC<{
-  value: number;
-  max: number;
+  value: SnapPercent;
   disabled?: boolean;
   ariaLabel: string;
-  onChange: (nextVal: number) => void;
-}> = ({ value, max, disabled = false, ariaLabel, onChange }) => {
+  onChange: (nextPct: SnapPercent) => void;
+}> = ({ value, disabled = false, ariaLabel, onChange }) => {
   const trackRef = useRef<HTMLDivElement>(null);
   const pointerIdRef = useRef<number | null>(null);
-  const [dragPct, setDragPct] = useState<number | null>(null);
+  const [dragging, setDragging] = useState(false);
 
-  const safeMax = Math.max(0, max);
-  const isDisabled = disabled || safeMax <= 0;
+  const isDisabled = disabled;
 
   const updateFromClientX = useCallback(
-    (clientX: number, keepContinuous: boolean) => {
+    (clientX: number) => {
       const el = trackRef.current;
       if (!el || isDisabled) return;
       const rect = el.getBoundingClientRect();
       if (rect.width <= 0) return;
       const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-      if (keepContinuous) {
-        setDragPct(ratio * 100);
-      } else {
-        setDragPct(null);
+      const nextSnap = ratioToSnapPercent(ratio);
+      if (nextSnap !== value) {
+        onChange(nextSnap);
       }
-      const nextStep = Math.round(ratio * safeMax);
-      onChange(nextStep);
     },
-    [isDisabled, onChange, safeMax]
+    [isDisabled, onChange, value]
   );
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -206,24 +230,26 @@ const SmoothRangeSlider: React.FC<{
     e.preventDefault();
     e.stopPropagation();
     pointerIdRef.current = e.pointerId;
+    setDragging(true);
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
       // Ignore capture errors on non-standard WebViews
     }
-    updateFromClientX(e.clientX, true);
+    updateFromClientX(e.clientX);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (isDisabled || pointerIdRef.current !== e.pointerId) return;
     e.preventDefault();
     e.stopPropagation();
-    updateFromClientX(e.clientX, true);
+    updateFromClientX(e.clientX);
   };
 
   const finishDrag = (e: React.PointerEvent<HTMLDivElement>) => {
     if (pointerIdRef.current !== e.pointerId) return;
     pointerIdRef.current = null;
+    setDragging(false);
     try {
       if (e.currentTarget.hasPointerCapture(e.pointerId)) {
         e.currentTarget.releasePointerCapture(e.pointerId);
@@ -231,81 +257,119 @@ const SmoothRangeSlider: React.FC<{
     } catch {
       // Ignore
     }
-    setDragPct(null);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (isDisabled) return;
-    const stepJump = Math.max(1, Math.round(safeMax / 20));
-    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+    const idx = SNAP_PERCENTS.indexOf(value);
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'PageUp') {
       e.preventDefault();
-      onChange(Math.min(safeMax, value + 1));
-    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+      const next = SNAP_PERCENTS[Math.min(SNAP_PERCENTS.length - 1, idx + 1)];
+      onChange(next);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown' || e.key === 'PageDown') {
       e.preventDefault();
-      onChange(Math.max(0, value - 1));
-    } else if (e.key === 'PageUp') {
-      e.preventDefault();
-      onChange(Math.min(safeMax, value + stepJump));
-    } else if (e.key === 'PageDown') {
-      e.preventDefault();
-      onChange(Math.max(0, value - stepJump));
+      const prev = SNAP_PERCENTS[Math.max(0, idx - 1)];
+      onChange(prev);
     } else if (e.key === 'Home') {
       e.preventDefault();
       onChange(0);
     } else if (e.key === 'End') {
       e.preventDefault();
-      onChange(safeMax);
+      onChange(100);
     }
   };
 
-  const restPct = safeMax > 0 ? Math.max(0, Math.min(100, (value / safeMax) * 100)) : 0;
-  const displayPct = isDisabled ? 0 : dragPct !== null ? dragPct : restPct;
+  const displayPct = isDisabled ? 0 : snapPercentToVisualPct(value);
+  const stopPositions = [0, 100 / 3, (100 * 2) / 3, 100];
 
   return (
-    <div
-      ref={trackRef}
-      role="slider"
-      tabIndex={isDisabled ? -1 : 0}
-      aria-label={ariaLabel}
-      aria-valuemin={0}
-      aria-valuemax={safeMax}
-      aria-valuenow={isDisabled ? 0 : value}
-      aria-disabled={isDisabled}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={finishDrag}
-      onPointerCancel={finishDrag}
-      onLostPointerCapture={finishDrag}
-      onKeyDown={handleKeyDown}
-      style={{ touchAction: 'none' }}
-      className={`relative flex h-11 w-full items-center select-none focus:outline-none ${
-        isDisabled ? 'opacity-45 cursor-not-allowed pointer-events-none' : 'cursor-pointer'
-      }`}
-    >
-      {/* Full track */}
+    <div className="space-y-2.5">
       <div
-        className={`h-[3.5px] w-full rounded-full ${
-          isDisabled ? 'bg-[#CEC6B7]' : 'bg-[#BDB3A1]'
+        ref={trackRef}
+        role="slider"
+        tabIndex={isDisabled ? -1 : 0}
+        aria-label={ariaLabel}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={isDisabled ? 0 : value}
+        aria-valuetext={`${isDisabled ? 0 : value}%`}
+        aria-disabled={isDisabled}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={finishDrag}
+        onPointerCancel={finishDrag}
+        onLostPointerCapture={finishDrag}
+        onKeyDown={handleKeyDown}
+        style={{ touchAction: 'none' }}
+        className={`relative flex h-11 w-full items-center select-none focus:outline-none ${
+          isDisabled ? 'opacity-45 cursor-not-allowed pointer-events-none' : 'cursor-pointer'
         }`}
-      />
-      {/* Active filled track */}
-      {!isDisabled && displayPct > 0 && (
+      >
+        {/* Full track */}
         <div
-          className="pointer-events-none absolute left-0 h-[3.5px] rounded-full bg-[#2F6F5E]"
-          style={{ width: `${displayPct}%` }}
+          className={`h-[4px] w-full rounded-full ${
+            isDisabled ? 'bg-[#CEC6B7]' : 'bg-[#BDB3A1]'
+          }`}
         />
-      )}
-      {/* Thumb */}
-      <div
-        className={`pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 h-[24px] w-[24px] rounded-full transition-transform ${
-          isDisabled
-            ? 'bg-[#9E948A] border-2 border-[#9E948A]'
-            : dragPct !== null
-              ? 'bg-[#2F6F5E] border-2 border-[#A8C7BB] scale-115 shadow-[0_3px_10px_rgba(47,111,94,0.45)]'
-              : 'bg-[#2F6F5E] border-2 border-[#A8C7BB] shadow-[0_2px_6px_rgba(47,111,94,0.32)]'
-        }`}
-        style={{ left: `${displayPct}%` }}
-      />
+        {/* Active filled track */}
+        {!isDisabled && displayPct > 0 && (
+          <div
+            className="pointer-events-none absolute left-0 h-[4px] rounded-full bg-[#2F6F5E] transition-[width] duration-150 ease-out"
+            style={{ width: `${displayPct}%` }}
+          />
+        )}
+        {/* Snap detent ticks (0%, 25%, 50%, 100%) */}
+        {stopPositions.map((pos, idx) => {
+          const tickVal = SNAP_PERCENTS[idx];
+          const reached = !isDisabled && value >= tickVal && value > 0;
+          return (
+            <span
+              key={tickVal}
+              aria-hidden="true"
+              className={`pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 h-2.5 w-2.5 rounded-full border transition-colors ${
+                reached
+                  ? 'bg-[#2F6F5E] border-[#EDE7DC]'
+                  : 'bg-[#EDE7DC] border-[#9E948A]'
+              }`}
+              style={{ left: `${pos}%` }}
+            />
+          );
+        })}
+        {/* Thumb */}
+        <div
+          className={`pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 h-[24px] w-[24px] rounded-full transition-[left,transform] duration-150 ease-out ${
+            isDisabled
+              ? 'bg-[#9E948A] border-2 border-[#9E948A]'
+              : dragging
+                ? 'bg-[#2F6F5E] border-2 border-[#A8C7BB] scale-115 shadow-[0_3px_10px_rgba(47,111,94,0.45)]'
+                : 'bg-[#2F6F5E] border-2 border-[#A8C7BB] shadow-[0_2px_6px_rgba(47,111,94,0.32)]'
+          }`}
+          style={{ left: `${displayPct}%` }}
+        />
+      </div>
+
+      {/* 25% / 50% / 100% Quick Snap Buttons */}
+      <div className="grid grid-cols-3 gap-2.5">
+        {([25, 50, 100] as const).map((pct) => {
+          const active = !isDisabled && value === pct;
+          return (
+            <button
+              key={pct}
+              type="button"
+              disabled={isDisabled}
+              aria-pressed={active}
+              onClick={() => onChange(active ? 0 : pct)}
+              className={`min-h-[42px] rounded-2xl border font-mono text-sm sm:text-base font-bold transition-all active:scale-[0.97] disabled:opacity-45 disabled:cursor-not-allowed tabular-nums ${
+                active
+                  ? 'border-[#2F6F5E] bg-[#2F6F5E] text-white shadow-sm'
+                  : 'border-[#BDB3A1] bg-[#E8E1D5] hover:bg-[#DFD7C8] text-[#1F2A28]'
+              }`}
+            >
+              {pct}%
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 };
@@ -544,7 +608,7 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
   const [selectedCryptoSym, setSelectedCryptoSym] = useState(CRYPTO_CATALOG[0].symbol);
   const [selectedBondId, setSelectedBondId] = useState(FIXED_INCOME_PRODUCTS[0].id);
   const [tradeMode, setTradeMode] = useState<'invest' | 'withdraw'>('invest');
-  const [sliderStep, setSliderStep] = useState<number>(0);
+  const [snapPct, setSnapPct] = useState<SnapPercent>(0);
   const [showHelp, setShowHelp] = useState(false);
 
   useEffect(() => {
@@ -592,7 +656,7 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
 
   const openCategorySheet = (cat: InvestmentSheetCategory) => {
     setTradeMode('invest');
-    setSliderStep(0);
+    setSnapPct(0);
     setShowHelp(false);
     if (cat === 'stocks') {
       const heldFirst = equityHoldings[0]?.symbol;
@@ -672,7 +736,7 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
       wavePath: WAVE_PATHS[3],
       onClick: () => {
         setTradeMode('invest');
-        setSliderStep(0);
+        setSnapPct(0);
         setShowHelp(false);
         setActiveCategory('real_estate');
       },
@@ -737,7 +801,7 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
       const maxSteps = isWithdraw
         ? Math.max(0, selectedHolding?.shares ?? 0)
         : Math.max(0, Math.floor(maxInvestableCash / unitPrice));
-      const clampedSteps = Math.min(sliderStep, maxSteps);
+      const clampedSteps = stepForPct(maxSteps, snapPct);
       const actionAmount = roundMoney(clampedSteps * unitPrice);
       const actionUnitsLabel =
         isWithdraw && clampedSteps > 0 ? `${clampedSteps} ${t.common.sharesShort}` : '';
@@ -774,7 +838,7 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
           } else {
             onBuyStock(def.symbol, clampedSteps);
           }
-          setSliderStep(0);
+          setSnapPct(0);
         },
         ensureWithdrawSelection: () => {
           if (activeCategory === 'stocks' && !selectedHolding && equityHoldings[0]) {
@@ -794,7 +858,7 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
         selectedOptionId: def.symbol,
         onSelectOption: (id: string) => {
           setSelectedStockSym(id);
-          setSliderStep(0);
+          setSnapPct(0);
         },
       };
     }
@@ -823,13 +887,13 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
 
       if (isWithdraw) {
         maxSteps = heldProdTotal <= 0 ? 0 : heldProdTotal < 100 ? Math.max(1, Math.round(heldProdTotal)) : 100;
-        clampedSteps = Math.min(sliderStep, maxSteps);
+        clampedSteps = stepForPct(maxSteps, snapPct);
         actionAmount =
-          clampedSteps <= 0 || maxSteps <= 0
+          snapPct <= 0 || heldProdTotal <= 0
             ? 0
-            : clampedSteps >= maxSteps
+            : snapPct >= 100
               ? heldProdTotal
-              : Math.min(heldProdTotal, Math.max(1, Math.round((heldProdTotal * clampedSteps) / maxSteps)));
+              : Math.min(heldProdTotal, Math.max(1, roundMoney((heldProdTotal * snapPct) / 100)));
       } else {
         const maxInvestableCash = Math.max(0, roundMoney(summary.cashAsset - 1));
         const canAffordMin = maxInvestableCash >= prod.minAmount;
@@ -837,11 +901,18 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
         maxSteps = canAffordMin
           ? 1 + Math.floor((maxInvestableCash - prod.minAmount) / dollarStep)
           : 0;
-        clampedSteps = Math.min(sliderStep, maxSteps);
-        actionAmount =
-          clampedSteps <= 0
-            ? 0
-            : roundMoney(prod.minAmount + (clampedSteps - 1) * dollarStep);
+        clampedSteps = stepForPct(maxSteps, snapPct);
+        if (!canAffordMin || snapPct <= 0) {
+          actionAmount = 0;
+        } else if (snapPct >= 100) {
+          actionAmount = roundMoney(prod.minAmount + (maxSteps - 1) * dollarStep);
+        } else {
+          const targetDollar = Math.floor(((maxInvestableCash * snapPct) / 100) / dollarStep) * dollarStep;
+          actionAmount = Math.min(
+            roundMoney(prod.minAmount + (maxSteps - 1) * dollarStep),
+            Math.max(prod.minAmount, targetDollar)
+          );
+        }
       }
 
       const qtyLine =
@@ -877,7 +948,7 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
             if (actionAmount < prod.minAmount) return;
             onInvestFixed(prod.id, actionAmount);
           }
-          setSliderStep(0);
+          setSnapPct(0);
         },
         ensureWithdrawSelection: () => {
           if (heldProdTotal <= 0 && game.fixedIncome[0]) {
@@ -896,7 +967,7 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
         selectedOptionId: prod.id,
         onSelectOption: (id: string) => {
           setSelectedBondId(id);
-          setSliderStep(0);
+          setSnapPct(0);
         },
       };
     }
@@ -935,15 +1006,15 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
 
     if (isWithdraw) {
       maxSteps = heldUnits <= 0 ? 0 : Math.min(100, Math.max(10, Math.round(heldCoinVal)));
-      clampedSteps = Math.min(sliderStep, maxSteps);
-      if (clampedSteps > 0 && maxSteps > 0) {
-        if (clampedSteps >= maxSteps) {
+      clampedSteps = stepForPct(maxSteps, snapPct);
+      if (snapPct > 0 && maxSteps > 0) {
+        if (snapPct >= 100) {
           unitsToTrade = heldUnits;
           actionAmount = heldCoinVal;
         } else {
           unitsToTrade = Math.min(
             heldUnits,
-            Math.max(0.000001, roundCryptoUnits((heldUnits * clampedSteps) / maxSteps))
+            Math.max(0.000001, roundCryptoUnits((heldUnits * snapPct) / 100))
           );
           actionAmount = roundMoney(unitsToTrade * unitPrice);
         }
@@ -956,13 +1027,13 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
           : availableCash < 1
             ? 1
             : Math.min(200, Math.max(10, Math.round(availableCash)));
-      clampedSteps = Math.min(sliderStep, maxSteps);
-      if (clampedSteps > 0 && maxSteps > 0) {
-        if (clampedSteps >= maxSteps) {
+      clampedSteps = stepForPct(maxSteps, snapPct);
+      if (snapPct > 0 && maxSteps > 0) {
+        if (snapPct >= 100) {
           actionAmount = availableCash;
           unitsToTrade = roundCryptoUnits(availableCash / unitPrice);
         } else {
-          const targetDollar = roundMoney((availableCash * clampedSteps) / maxSteps);
+          const targetDollar = roundMoney((availableCash * snapPct) / 100);
           actionAmount = Math.min(availableCash, Math.max(0.01, targetDollar));
           unitsToTrade = roundCryptoUnits(actionAmount / unitPrice);
         }
@@ -1014,7 +1085,7 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
         } else {
           onBuyCrypto(coin.symbol, unitsToTrade, actionAmount);
         }
-        setSliderStep(0);
+        setSnapPct(0);
       },
       ensureWithdrawSelection: () => {
         if (!heldCoin && game.crypto[0]) {
@@ -1031,7 +1102,7 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
       selectedOptionId: coin.symbol,
       onSelectOption: (id: string) => {
         setSelectedCryptoSym(id);
-        setSliderStep(0);
+        setSnapPct(0);
       },
     };
   }, [
@@ -1040,7 +1111,7 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
     selectedCryptoSym,
     selectedBondId,
     tradeMode,
-    sliderStep,
+    snapPct,
     game,
     summary.cashAsset,
     summary.interestIncome,
@@ -1073,7 +1144,7 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
   useEffect(() => {
     if (tradeMode === 'withdraw' && sheetData && sheetData.investedValue <= 0) {
       setTradeMode('invest');
-      setSliderStep(0);
+      setSnapPct(0);
     }
   }, [tradeMode, sheetData]);
 
@@ -1164,7 +1235,7 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
           className="relative z-50 min-h-[100dvh] bg-black/50 backdrop-blur-[2px] flex items-end pt-10 sm:fixed sm:inset-0 sm:lg:left-64 sm:items-center sm:justify-center sm:p-6"
           onClick={() => {
             setTradeMode('invest');
-            setSliderStep(0);
+            setSnapPct(0);
             setActiveCategory('overview');
           }}
         >
@@ -1203,7 +1274,7 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
                 type="button"
                 onClick={() => {
                   setTradeMode('invest');
-                  setSliderStep(0);
+                  setSnapPct(0);
                   setActiveCategory('overview');
                 }}
                 aria-label={t.common.close}
@@ -1317,7 +1388,7 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
                     type="button"
                     aria-pressed={tradeMode === 'withdraw'}
                     onClick={() => {
-                      setSliderStep(0);
+                      setSnapPct(0);
                       if (tradeMode === 'withdraw') {
                         setTradeMode('invest');
                       } else {
@@ -1355,7 +1426,7 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
                     type="button"
                     onClick={() => {
                       setTradeMode('invest');
-                      setSliderStep(0);
+                      setSnapPct(0);
                     }}
                     className="rounded-xl border border-[#C9C1B2] bg-[#E3DBD0] hover:bg-[#E1D9CC] border border-[#C9C1B2] px-2.5 py-1 text-xs font-bold text-[#1F2A28] transition-colors"
                   >
@@ -1373,10 +1444,9 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
                   ariaLabel={
                     tradeMode === 'withdraw' ? t.market.withdrawToBalanceBtn : t.market.investBtn
                   }
-                  max={sheetData.maxSteps}
                   disabled={sheetData.maxSteps <= 0}
-                  value={sheetData.clampedSteps}
-                  onChange={setSliderStep}
+                  value={sheetData.maxSteps <= 0 ? 0 : snapPct}
+                  onChange={setSnapPct}
                 />
               </div>
 

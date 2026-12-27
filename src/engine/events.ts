@@ -47,28 +47,6 @@ export function computeIndieFilmTerms(turn: number, inflationMultiplier = 1) {
   };
 }
 
-/**
- * Computes time- and inflation-scaled terms for the Actress's persistent
- * Indie Film Production opportunity (starts at $1,000 cost, $10k–$50k payout,
- * growing ~12.7%/yr compounded with inflation while keeping the 10x–50x ratio).
- */
-export function computeIndieFilmTerms(turn: number, inflationMultiplier = 1) {
-  const timeFactor = Math.pow(1.01, Math.max(0, turn - 1));
-  const scale = Math.max(1, timeFactor * inflationMultiplier);
-  const cost = Math.max(1000, Math.round((1000 * scale) / 50) * 50);
-  const minPayout = cost * 10;
-  const maxPayout = cost * 50;
-  const shortK = (val: number) =>
-    val % 1000 === 0 ? `$${val / 1000}k` : `$${(val / 1000).toFixed(1)}k`;
-  return {
-    cost,
-    minPayout,
-    maxPayout,
-    payoutLabel: `${shortK(minPayout)}–${shortK(maxPayout)}`,
-    winChance: 0.22,
-  };
-}
-
 function isTemplateEligible(
   t: EventTemplate,
   turn: number,
@@ -201,6 +179,7 @@ export function buildCharacterSignatureOpportunityCard(
         effectType: 'venture_opportunity',
         amount: investCost,
         secondaryAmount: maxPayout,
+        winChance: cfg.winChance,
         requiresCashCheck: true,
         tone: 'positive',
       },

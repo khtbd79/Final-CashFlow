@@ -622,7 +622,7 @@ export async function exportWebIntoAppZip(): Promise<void> {
   const blob = new Blob([zipBytes.slice().buffer], {
     type: 'application/zip',
   });
-  triggerBlobDownload(blob, 'CASHFLOW-WebIntoApp.zip');
+  triggerBlobDownload(blob, 'APP ZIP.zip');
 }
 
 export async function exportOfflineBatLauncher(): Promise<void> {

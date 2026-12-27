@@ -868,8 +868,8 @@ const EN: TranslationPack = {
     resetConfirmBtn: 'Delete Saved Game',
     offlineBatBtn: 'CASHFLOW-Offline.bat',
     offlineBatOk: 'Downloaded CASHFLOW-Offline.bat.',
-    webIntoAppZipBtn: 'WebIntoApp ZIP (.zip)',
-    webIntoAppZipOk: 'Downloaded CASHFLOW-WebIntoApp.zip (index.html at root, ready for WebIntoApp).',
+    webIntoAppZipBtn: 'APP ZIP',
+    webIntoAppZipOk: 'Downloaded APP ZIP.zip (index.html at root, ready for WebIntoApp).',
     webIntoAppZipNote:
       'WebIntoApp Mobile App Package: Includes self-contained index.html directly in the ZIP root (no nested folder) with all scripts, styles, fonts, and images bundled offline.',
   },
@@ -1647,8 +1647,8 @@ const BN: TranslationPack = {
     resetConfirmBtn: 'সেভ মুছে ফেলুন',
     offlineBatBtn: 'CASHFLOW-Offline.bat',
     offlineBatOk: 'CASHFLOW-Offline.bat ফাইলটি ডাউনলোড হয়েছে।',
-    webIntoAppZipBtn: 'WebIntoApp জিপ (.zip)',
-    webIntoAppZipOk: 'CASHFLOW-WebIntoApp.zip ডাউনলোড হয়েছে (রুটে index.html সহ WebIntoApp-এর জন্য প্রস্তুত)।',
+    webIntoAppZipBtn: 'APP ZIP',
+    webIntoAppZipOk: 'APP ZIP.zip ডাউনলোড হয়েছে (রুটে index.html সহ WebIntoApp-এর জন্য প্রস্তুত)।',
     webIntoAppZipNote:
       'WebIntoApp মোবাইল অ্যাপ প্যাকেজ: জিপ ফাইলের মূল ডিরেক্টরিতে (কোনো আলাদা ফোল্ডার ছাড়াই) সম্পূর্ণ অফলাইন index.html, ফন্ট, স্টাইল ও ছবি সংযুক্ত থাকে—সরাসরি webintoapp.com-এ আপলোড করে মোবাইল অ্যাপ তৈরি করতে পারবেন।',
   },

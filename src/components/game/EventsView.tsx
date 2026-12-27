@@ -23,6 +23,320 @@ interface EventMetricRow {
   value: string;
 }
 
+type RiskTier = 'none' | 'low' | 'medium' | 'high';
+
+interface EventCardTiles {
+  payoutLabel: string;
+  payoutValue: string;
+  riskLabel: string;
+  riskText: string;
+  riskTier: RiskTier;
+  riskAriaLabel: string;
+  costLabel: string;
+  costValue: string;
+  footnote?: string;
+}
+
+function formatCompactMoney(val: number): string {
+  const abs = Math.abs(val);
+  const sign = val < 0 ? '-' : '';
+  if (abs >= 1000) {
+    return abs % 1000 === 0
+      ? `${sign}$${abs / 1000}k`
+      : `${sign}$${(abs / 1000).toFixed(1)}k`;
+  }
+  return formatCurrency(val);
+}
+
+function formatRangeCompact(minVal: number, maxVal: number): string {
+  if (minVal >= 1000 || maxVal >= 1000) {
+    const minStr = minVal >= 1000 ? formatCompactMoney(minVal) : `$${minVal}`;
+    const maxStr = maxVal >= 1000 ? formatCompactMoney(maxVal) : `$${maxVal}`;
+    return `${minStr}–${maxStr}`;
+  }
+  return `$${minVal}–$${maxVal}`;
+}
+
+function formatTileCost(val: number): string {
+  return val >= 100000 ? formatCompactMoney(val) : formatCurrency(val);
+}
+
+function classifyRisk(
+  riskPct: number,
+  isBn: boolean,
+  customAria?: string
+): Pick<EventCardTiles, 'riskLabel' | 'riskText' | 'riskTier' | 'riskAriaLabel'> {
+  const pct = Math.max(0, Math.min(100, Math.round(riskPct)));
+  const riskLabel = isBn ? 'ঝুঁকি' : 'Risk';
+  if (pct <= 0) {
+    return {
+      riskLabel,
+      riskText: isBn ? 'নেই 0%' : 'None 0%',
+      riskTier: 'none',
+      riskAriaLabel: customAria ?? (isBn ? 'কোনো ঝুঁকি নেই (0%)' : 'No risk (0%)'),
+    };
+  }
+  if (pct <= 15) {
+    return {
+      riskLabel,
+      riskText: isBn ? `কম ${pct}%` : `Low ${pct}%`,
+      riskTier: 'low',
+      riskAriaLabel:
+        customAria ?? (isBn ? `কম ঝুঁকি (${pct}%)` : `Low risk (${pct}%)`),
+    };
+  }
+  if (pct <= 45) {
+    return {
+      riskLabel,
+      riskText: isBn ? `মাঝারি ${pct}%` : `Med ${pct}%`,
+      riskTier: 'medium',
+      riskAriaLabel:
+        customAria ?? (isBn ? `মাঝারি ঝুঁকি (${pct}%)` : `Medium risk (${pct}%)`),
+    };
+  }
+  return {
+    riskLabel,
+    riskText: isBn ? `উচ্চ ${pct}%` : `High ${pct}%`,
+    riskTier: 'high',
+    riskAriaLabel:
+      customAria ?? (isBn ? `উচ্চ ঝুঁকি (${pct}%)` : `High risk (${pct}%)`),
+  };
+}
+
+function buildEventCardTiles(
+  evt: GameEventCard,
+  lang: LanguageCode,
+  game: GameState
+): EventCardTiles | null {
+  const isBn = lang === 'bn';
+
+  if (evt.templateId === 'opp_act_indie_film') {
+    const c = evt.choices.find((ch) => ch.id === 'fund_venture');
+    const indieCost = c?.amount ?? 1000;
+    const minPay = indieCost * 10;
+    const maxPay = c?.secondaryAmount ?? indieCost * 50;
+    const winChance = c?.winChance ?? 0.22;
+    const winPct = Math.round(winChance * 100);
+    const riskPct = Math.round((1 - winChance) * 100);
+    return {
+      payoutLabel: isBn ? 'আয়' : 'Payout',
+      payoutValue: formatRangeCompact(minPay, maxPay),
+      ...classifyRisk(
+        riskPct,
+        isBn,
+        isBn
+          ? `উচ্চ ঝুঁকি — ক্ষতির সম্ভাবনা ${riskPct}%`
+          : `High risk — ${riskPct}% chance of loss`
+      ),
+      costLabel: isBn ? 'খরচ' : 'Cost',
+      costValue: formatTileCost(indieCost),
+      footnote: isBn
+        ? `সফল: ${winPct}% · ব্যর্থ হলে সম্পূর্ণ বিনিয়োগ ক্ষতি (${formatCurrency(indieCost)})`
+        : `${winPct}% success · Full stake lost on miss (${formatCurrency(indieCost)})`,
+    };
+  }
+
+  if (evt.isCharacterSignature || evt.templateId.startsWith('char_opp_')) {
+    const c = evt.choices.find((ch) => ch.id === 'fund_signature');
+    const sigCfg = getCharacterSignatureConfig(game.professionId);
+    const cost = c?.amount ?? sigCfg.baseCost;
+    const minPay = Math.round((cost * (1 + sigCfg.minReturnPct / 100)) / 10) * 10;
+    const maxPay =
+      c?.secondaryAmount ?? Math.round((cost * (1 + sigCfg.maxReturnPct / 100)) / 10) * 10;
+    const winChance = c?.winChance ?? sigCfg.winChance;
+    const winPct = Math.round(winChance * 100);
+    const riskPct = Math.round((1 - winChance) * 100);
+    const refund75 = Math.round((cost * 0.75) / 10) * 10;
+    const maxLoss = Math.max(0, cost - refund75);
+    return {
+      payoutLabel: isBn ? 'আয়' : 'Payout',
+      payoutValue: formatRangeCompact(minPay, maxPay),
+      ...classifyRisk(
+        riskPct,
+        isBn,
+        isBn
+          ? `${riskPct}% ঝুঁকি — ব্যর্থ হলে ৭৫% মূলধন ফেরত (সর্বোচ্চ ক্ষতি ${formatCurrency(maxLoss)})`
+          : `${riskPct}% risk — 75% refunded on miss (max loss ${formatCurrency(maxLoss)})`
+      ),
+      costLabel: isBn ? 'খরচ' : 'Cost',
+      costValue: formatTileCost(cost),
+      footnote: isBn
+        ? `সফল: ${winPct}% · ব্যর্থ হলে 75% মূলধন ফেরত (সর্বোচ্চ ক্ষতি ${formatCurrency(maxLoss)})`
+        : `${winPct}% success · 75% refunded on miss (max loss ${formatCurrency(maxLoss)})`,
+    };
+  }
+
+  if (evt.templateId === 'opp_board_game_publish' || evt.choices.some((ch) => ch.id === 'fund_venture')) {
+    const c = evt.choices.find((ch) => ch.id === 'fund_venture');
+    const cost = c?.amount ?? 1400;
+    const term = c?.termMonths;
+    const minRet = c?.minReturnPct ?? 28;
+    const maxRet = c?.maxReturnPct ?? 72;
+    const minPay = Math.round((cost * (1 + minRet / 100)) / 50) * 50;
+    const maxPay = c?.secondaryAmount ?? Math.round((cost * (1 + maxRet / 100)) / 50) * 50;
+    const winChance = c?.winChance ?? 0.82;
+    const winPct = Math.round(winChance * 100);
+    const riskPct = Math.round((1 - winChance) * 100);
+    return {
+      payoutLabel: isBn ? 'আয়' : 'Payout',
+      payoutValue: formatRangeCompact(minPay, maxPay),
+      ...classifyRisk(
+        riskPct,
+        isBn,
+        term
+          ? isBn
+            ? `লাভ না হওয়ার ঝুঁকি ${riskPct}% — মেয়াদ শেষে মূলধন নিরাপদ`
+            : `${riskPct}% chance of no extra profit — principal safe at maturity`
+          : undefined
+      ),
+      costLabel: isBn ? 'খরচ' : 'Cost',
+      costValue: formatTileCost(cost),
+      footnote: term
+        ? isBn
+          ? `মেয়াদ: ${term} মাস · লাভের সম্ভাবনা ${winPct}% · মূলধন নিরাপদ`
+          : `${term} mo term · ${winPct}% profit chance · Principal safe`
+        : isBn
+          ? `সফল: ${winPct}% · ব্যর্থ হলে সম্পূর্ণ বিনিয়োগ ক্ষতি (${formatCurrency(cost)})`
+          : `${winPct}% success · Full stake lost on miss (${formatCurrency(cost)})`,
+    };
+  }
+
+  if (evt.templateId === 'opp_royalty_license' || evt.choices.some((ch) => ch.id === 'fund_license')) {
+    const c = evt.choices.find((ch) => ch.id === 'fund_license');
+    const cost = c?.amount ?? 0;
+    const gain = c?.secondaryAmount ?? 0;
+    return {
+      payoutLabel: isBn ? 'মাসিক আয়' : 'Monthly',
+      payoutValue: `+${formatCurrency(gain)}`,
+      ...classifyRisk(0, isBn),
+      costLabel: isBn ? 'খরচ' : 'Cost',
+      costValue: formatTileCost(cost),
+      footnote: isBn
+        ? 'প্রতি মাসে স্থায়ী প্যাসিভ আয় · মূলধন ঝুঁকি নেই'
+        : 'Permanent monthly passive income · Guaranteed',
+    };
+  }
+
+  if (evt.templateId === 'opp_side_consulting' || evt.choices.some((ch) => ch.id === 'accept_gig')) {
+    const c = evt.choices.find((ch) => ch.id === 'accept_gig');
+    const isNew = c?.effectType === 'side_hustle_opportunity' && c?.secondaryAmount !== undefined;
+    const rawAmt = c?.amount ?? 0;
+    const expenseCost = isNew ? rawAmt : Math.max(100, Math.round((rawAmt * 0.16) / 10) * 10);
+    const payout = isNew ? (c?.secondaryAmount ?? rawAmt) : Math.max(expenseCost + 200, rawAmt);
+    return {
+      payoutLabel: isBn ? 'আয়' : 'Payout',
+      payoutValue: `+${formatCurrency(payout)}`,
+      ...classifyRisk(0, isBn),
+      costLabel: isBn ? 'খরচ' : 'Cost',
+      costValue: formatTileCost(expenseCost),
+      footnote: isBn ? 'নিশ্চিত আয় · কোনো ঝুঁকি নেই' : 'Guaranteed payout · No risk',
+    };
+  }
+
+  if (evt.templateId === 'opp_medical_conference' || evt.choices.some((ch) => ch.id === 'accept_conference')) {
+    const c = evt.choices.find((ch) => ch.id === 'accept_conference');
+    const travel = c?.amount ?? 1200;
+    const fee = c?.secondaryAmount ?? 2600;
+    return {
+      payoutLabel: isBn ? 'আয়' : 'Fee',
+      payoutValue: `+${formatCurrency(fee)}`,
+      ...classifyRisk(0, isBn),
+      costLabel: isBn ? 'খরচ' : 'Cost',
+      costValue: formatTileCost(travel),
+      footnote: isBn ? 'নিশ্চিত পারিশ্রমিক · কোনো ঝুঁকি নেই' : 'Guaranteed speaker fee · No risk',
+    };
+  }
+
+  if (evt.templateId === 'opp_stock_nvda_block' || evt.templateId === 'opp_stock_vltg_block') {
+    const buyChoice = evt.choices.find((c) => c.id === 'buy_block');
+    if (buyChoice) {
+      const shares = buyChoice.shares ?? 25;
+      const offerPrice = buyChoice.amount ?? 0;
+      const totalCost = Math.round(offerPrice * shares);
+      const disc = buyChoice.secondaryAmount ?? 15;
+      return {
+        payoutLabel: isBn ? 'ছাড়' : 'Discount',
+        payoutValue: `-${disc}%`,
+        ...classifyRisk(
+          25,
+          isBn,
+          isBn ? 'শেয়ার বাজারের ওঠানামার ওপর নির্ভরশীল' : 'Subject to stock market swings'
+        ),
+        costLabel: isBn ? 'খরচ' : 'Cost',
+        costValue: formatTileCost(totalCost),
+        footnote: isBn
+          ? `${shares} ${buyChoice.symbol ?? ''} শেয়ার · বাজারদরের ওপর নির্ভরশীল`
+          : `${shares} ${buyChoice.symbol ?? ''} shares · Market-linked price`,
+      };
+    }
+  }
+
+  if (
+    evt.templateId === 'opp_property_distressed_duplex' ||
+    evt.templateId === 'opp_property_starter_condo'
+  ) {
+    const pt = evt.choices.find((c) => c.id === 'buy_financed')?.propertyTemplate;
+    if (pt) {
+      return {
+        payoutLabel: isBn ? 'ভাড়া/মাস' : 'Rent/mo',
+        payoutValue: `+${formatCurrency(pt.monthlyRentalIncome)}`,
+        ...classifyRisk(
+          10,
+          isBn,
+          isBn ? 'কম ঝুঁকি — প্রপার্টির বাজারদর সামান্য ওঠানামা করে' : 'Low risk — modest property value shifts'
+        ),
+        costLabel: isBn ? 'ডাউন পে' : 'Down',
+        costValue: formatCompactMoney(pt.downPayment),
+        footnote: isBn
+          ? `মোট মূল্য ${formatCompactMoney(pt.purchasePrice)} · রক্ষণাবেক্ষণ ${formatCurrency(pt.maintenanceExpense)}/মাস`
+          : `Price ${formatCompactMoney(pt.purchasePrice)} · Maint ${formatCurrency(pt.maintenanceExpense)}/mo`,
+      };
+    }
+  }
+
+  if (evt.templateId === 'opp_business_kiosk_partner') {
+    const bt = evt.choices.find((c) => c.id === 'buy_biz')?.businessTemplate;
+    if (bt) {
+      const net = bt.monthlyRevenue - bt.monthlyOperatingExpenses;
+      return {
+        payoutLabel: isBn ? 'নিট/মাস' : 'Net/mo',
+        payoutValue: `+${formatCurrency(net)}`,
+        ...classifyRisk(
+          15,
+          isBn,
+          isBn ? 'কম ঝুঁকি — মাসিক পরিচালন আয়' : 'Low risk — recurring business cashflow'
+        ),
+        costLabel: isBn ? 'খরচ' : 'Cost',
+        costValue: formatCompactMoney(bt.purchasePrice),
+        footnote: isBn
+          ? `মাসিক আয় ${formatCurrency(bt.monthlyRevenue)} · পরিচালনা ব্যয় ${formatCurrency(bt.monthlyOperatingExpenses)}/মাস`
+          : `Revenue ${formatCurrency(bt.monthlyRevenue)}/mo · Expenses ${formatCurrency(bt.monthlyOperatingExpenses)}/mo`,
+      };
+    }
+  }
+
+  return null;
+}
+
+function getCardDisplayDescription(
+  evt: GameEventCard,
+  hasTiles: boolean,
+  lang: LanguageCode,
+  professionId: string
+): string {
+  if (!hasTiles) return evt.description;
+  if (evt.isCharacterSignature || evt.templateId.startsWith('char_opp_')) {
+    const sigCfg = getCharacterSignatureConfig(professionId);
+    return lang === 'bn' ? sigCfg.descBn : sigCfg.descEn;
+  }
+  // Remove trailing inline cost/return parenthetical already displayed inside the 3-tile strip
+  return evt.description
+    .replace(/\s*\((?:Invest|Cost|বিনিয়োগ|বিনিয়োগ)[^)]*\)\s*[।.]?\s*$/u, (match) =>
+      match.includes('।') ? '।' : '.'
+    )
+    .trim();
+}
+
 function getChoiceCashCost(
   choice: EventChoice,
   evt: GameEventCard,
@@ -395,7 +709,8 @@ export const EventsView: React.FC<EventsViewProps> = ({
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {pending.map((evt) => {
                 const categoryLabel = t.events.categories[evt.category];
-                const metricRows = buildEventMetricRows(evt, language, game);
+                const tiles = buildEventCardTiles(evt, language, game);
+                const metricRows = tiles ? [] : buildEventMetricRows(evt, language, game);
 
                 // Separate primary action (+), decline action (X), and optional emergency loan
                 const declineChoice = evt.choices.find((c) => c.effectType === 'dismiss');
@@ -476,69 +791,108 @@ export const EventsView: React.FC<EventsViewProps> = ({
 
                       {/* Description */}
                       <p className="text-sm sm:text-base text-[#4A5653] leading-relaxed">
-                        {evt.description}
+                        {getCardDisplayDescription(
+                          evt,
+                          tiles !== null,
+                          language,
+                          game.professionId
+                        )}
                       </p>
 
                       {/* Hairline Divider */}
                       <div className="border-t border-[#C9C1B2]" />
 
-                      {/* Clean Key-Value Financial Rows */}
-                      {evt.templateId === 'opp_act_indie_film' ? (
-                        (() => {
-                          const indieCost =
-                            evt.choices.find((ch) => ch.id === 'fund_venture')?.amount ?? 1000;
-                          const minPay = indieCost * 10;
-                          const maxPay =
-                            evt.choices.find((ch) => ch.id === 'fund_venture')?.secondaryAmount ??
-                            indieCost * 50;
-                          const shortK = (val: number) =>
-                            val % 1000 === 0
-                              ? `$${val / 1000}k`
-                              : `$${(val / 1000).toFixed(1)}k`;
+                      {/* Clean Key-Value Financial Rows / Unified Indie-Film-Style 3-Tile Strip */}
+                      {(() => {
+                        if (!tiles) {
                           return (
-                            <div className="grid grid-cols-3 gap-2.5 pt-0.5">
-                              <div className="rounded-xl bg-[#E3DBD0] px-3 py-2.5">
-                                <div className="text-xs font-medium text-[#535F5B]">
-                                  {isBn ? 'আয়' : 'Payout'}
+                            <div className="space-y-1.5 text-sm sm:text-base text-[#3B332E] tabular-nums">
+                              {metricRows.map((row, idx) => (
+                                <div key={idx} className="flex flex-wrap items-baseline gap-1.5">
+                                  <span className="text-[#535F5B]">{row.label}:</span>
+                                  <span className="font-bold text-[#1F2A28]">{row.value}</span>
                                 </div>
-                                <div className="mt-1 font-mono text-sm sm:text-base font-extrabold text-[#2F6F5E] tabular-nums whitespace-nowrap">
-                                  {`${shortK(minPay)}–${shortK(maxPay)}`}
-                                </div>
-                              </div>
-                              <div className="rounded-xl bg-[#E3DBD0] px-3 py-2.5">
-                                <div className="text-xs font-medium text-[#535F5B]">
-                                  {isBn ? 'ঝুঁকি' : 'Risk'}
-                                </div>
-                                <div
-                                  className="mt-2.5 flex items-center gap-1"
-                                  aria-label={isBn ? 'উচ্চ ঝুঁকি' : 'High risk'}
-                                >
-                                  <span className="h-2 flex-1 rounded-full bg-[#1F2A28]" />
-                                  <span className="h-2 flex-1 rounded-full bg-[#1F2A28]" />
-                                  <span className="h-2 flex-1 rounded-full bg-[#1F2A28]" />
-                                </div>
-                              </div>
-                              <div className="rounded-xl bg-[#E3DBD0] px-3 py-2.5">
-                                <div className="text-xs font-medium text-[#535F5B]">
-                                  {isBn ? 'খরচ' : 'Cost'}
-                                </div>
-                                <div className="mt-1 font-mono text-sm sm:text-base font-extrabold text-[#1F2A28] tabular-nums whitespace-nowrap">
-                                  {formatCurrency(indieCost)}
-                                </div>
-                              </div>
+                              ))}
                             </div>
                           );
-                        })()
-                      ) : (
-                        <div className="space-y-1.5 text-sm sm:text-base text-[#3B332E] tabular-nums">
-                          {metricRows.map((row, idx) => (
-                            <div key={idx} className="flex flex-wrap items-baseline gap-1.5">
-                              <span className="text-[#535F5B]">{row.label}:</span>
-                              <span className="font-bold text-[#1F2A28]">{row.value}</span>
+                        }
+
+                        const filledBars =
+                          tiles.riskTier === 'none'
+                            ? 0
+                            : tiles.riskTier === 'low'
+                              ? 1
+                              : tiles.riskTier === 'medium'
+                                ? 2
+                                : 3;
+                        const activeBarColor =
+                          tiles.riskTier === 'low'
+                            ? 'bg-[#16A34A]'
+                            : tiles.riskTier === 'medium'
+                              ? 'bg-[#D97706]'
+                              : 'bg-[#DC2626]';
+                        const riskTextColor =
+                          tiles.riskTier === 'none' || tiles.riskTier === 'low'
+                            ? 'text-[#15803D]'
+                            : tiles.riskTier === 'medium'
+                              ? 'text-[#B45309]'
+                              : 'text-[#B91C1C]';
+
+                        return (
+                          <div className="space-y-2">
+                            <div className="grid grid-cols-[1fr_1.06fr_1fr] gap-2 pt-0.5">
+                              <div className="rounded-xl bg-[#E3DBD0] px-2.5 sm:px-3 py-2.5 min-w-0">
+                                <div className="text-[11px] sm:text-xs font-medium text-[#535F5B] truncate">
+                                  {tiles.payoutLabel}
+                                </div>
+                                <div className="mt-1 font-mono text-xs sm:text-base font-extrabold text-[#2F6F5E] tabular-nums whitespace-nowrap">
+                                  {tiles.payoutValue}
+                                </div>
+                              </div>
+
+                              <div
+                                className="rounded-xl bg-[#E3DBD0] px-2.5 sm:px-3 py-2.5 min-w-0"
+                                title={tiles.riskAriaLabel}
+                                aria-label={tiles.riskAriaLabel}
+                              >
+                                <div className="text-[11px] sm:text-xs font-medium text-[#535F5B] truncate">
+                                  {tiles.riskLabel}
+                                </div>
+                                <div className="mt-1.5 flex items-center gap-1">
+                                  {[0, 1, 2].map((barIdx) => (
+                                    <span
+                                      key={barIdx}
+                                      className={`h-1.5 sm:h-2 flex-1 rounded-full ${
+                                        barIdx < filledBars ? activeBarColor : 'bg-[#CFC7B8]'
+                                      }`}
+                                    />
+                                  ))}
+                                </div>
+                                <div
+                                  className={`mt-1 text-[10.5px] sm:text-xs font-bold leading-tight whitespace-nowrap tabular-nums ${riskTextColor}`}
+                                >
+                                  {tiles.riskText}
+                                </div>
+                              </div>
+
+                              <div className="rounded-xl bg-[#E3DBD0] px-2.5 sm:px-3 py-2.5 min-w-0">
+                                <div className="text-[11px] sm:text-xs font-medium text-[#535F5B] truncate">
+                                  {tiles.costLabel}
+                                </div>
+                                <div className="mt-1 font-mono text-xs sm:text-base font-extrabold text-[#1F2A28] tabular-nums whitespace-nowrap">
+                                  {tiles.costValue}
+                                </div>
+                              </div>
                             </div>
-                          ))}
-                        </div>
-                      )}
+
+                            {tiles.footnote && (
+                              <div className="text-[11.5px] sm:text-xs font-medium text-[#535F5B] leading-snug tabular-nums">
+                                {tiles.footnote}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })()}
                     </div>
 
                     {/* Action Footer: Coral X & Gold + Squircle Buttons */}

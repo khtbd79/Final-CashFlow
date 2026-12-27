@@ -10,6 +10,7 @@ import {
 } from '../../data/creditCards';
 import { formatCurrency } from '../../engine/prng';
 import { CreditCardId, FinancialSummary, GameState, LanguageCode } from '../../types/game';
+import { ConfirmDialog } from '../common/ConfirmDialog';
 
 interface CreditCardsViewProps {
   game: GameState;
@@ -35,6 +36,7 @@ export const CreditCardsView: React.FC<CreditCardsViewProps> = ({
   const isBn = language === 'bn';
   const [drawInput, setDrawInput] = useState('1000');
   const [repayInput, setRepayInput] = useState('');
+  const [confirmReturnOpen, setConfirmReturnOpen] = useState(false);
 
   useEffect(() => {
     preloadCreditCardImages();
@@ -59,6 +61,7 @@ export const CreditCardsView: React.FC<CreditCardsViewProps> = ({
       owned.usedBalance > 0 &&
       effectiveRepay > 0 &&
       Math.min(effectiveRepay, owned.usedBalance) <= summary.cashAsset;
+    const canReturnCard = owned.usedBalance <= 0.01 || summary.cashAsset >= owned.usedBalance;
     const otherCards = CREDIT_CARD_PRODUCTS.filter((c) => c.id !== owned.id);
     const allCardTxs = game.transactions.filter((tx) =>
       tx.description.includes(def.nameEn)
@@ -95,26 +98,44 @@ export const CreditCardsView: React.FC<CreditCardsViewProps> = ({
             </span>
           </div>
 
-          {/* Split row: Left Limit, Right Increase button */}
-          <div className="flex items-center justify-between gap-3 rounded-xl bg-[#E3DBD0] px-3.5 py-2.5">
+          {/* Split row: Left Limit, Center Return (জমা) button, Right Increase button */}
+          <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 sm:gap-3 rounded-xl bg-[#E3DBD0] px-3 sm:px-3.5 py-2.5">
             <div className="min-w-0">
-              <div className="font-mono text-sm sm:text-base font-bold text-[#1F2A28] tabular-nums">
+              <div className="font-mono text-xs sm:text-base font-bold text-[#1F2A28] tabular-nums whitespace-nowrap">
                 {isBn ? 'লিমিট: ' : 'Limit: '}
                 {formatCurrency(owned.creditLimit)}
               </div>
               {canIncreaseLimit && (
-                <div className="text-[11px] font-semibold text-[#2C6B59] tabular-nums">
+                <div className="text-[11px] font-semibold text-[#2C6B59] tabular-nums truncate">
                   {isBn
-                    ? `নতুন যোগ্য সীমা: ${formatCurrency(eligibleLimit)}`
+                    ? `নতুন যোগ্য: ${formatCurrency(eligibleLimit)}`
                     : `Eligible: ${formatCurrency(eligibleLimit)}`}
                 </div>
               )}
             </div>
             <button
               type="button"
+              disabled={!canReturnCard}
+              onClick={() => setConfirmReturnOpen(true)}
+              title={
+                owned.usedBalance > 0.01
+                  ? isBn
+                    ? `পূর্ণ বকেয়া ${formatCurrency(owned.usedBalance)} পরিশোধ করে কার্ড জমা দিন`
+                    : `Pay ${formatCurrency(owned.usedBalance)} in full and return card`
+                  : isBn
+                    ? 'ক্রেডিট কার্ড জমা দিন'
+                    : 'Return credit card'
+              }
+              aria-label={isBn ? 'কার্ড জমা দিন' : 'Return credit card'}
+              className="shrink-0 min-h-[38px] inline-flex items-center justify-center rounded-xl border border-[#DBB8B2] bg-[#F3E2DF] hover:bg-[#EED6D2] active:scale-[0.98] disabled:border-[#C9C1B2] disabled:bg-[#D5CCC0] disabled:text-[#6E7874] disabled:cursor-not-allowed px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-bold text-[#8E322B] transition-all whitespace-nowrap"
+            >
+              {isBn ? 'জমা' : 'Return'}
+            </button>
+            <button
+              type="button"
               disabled={!canIncreaseLimit}
               onClick={onIncreaseLimit}
-              className="shrink-0 min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#2F6F5E] hover:bg-[#255B4D] active:scale-[0.98] disabled:bg-[#D5CCC0] disabled:text-[#6E7874] disabled:cursor-not-allowed px-3.5 py-1.5 text-xs sm:text-sm font-bold text-[#F5F1E8] transition-all"
+              className="shrink-0 min-h-[38px] inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-xl bg-[#2F6F5E] hover:bg-[#255B4D] active:scale-[0.98] disabled:bg-[#D5CCC0] disabled:text-[#6E7874] disabled:cursor-not-allowed px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-bold text-[#F5F1E8] transition-all whitespace-nowrap"
             >
               <TrendingUp className="h-3.5 w-3.5 shrink-0" />
               <span>{isBn ? 'বৃদ্ধি করুন' : 'Increase'}</span>
@@ -299,27 +320,51 @@ export const CreditCardsView: React.FC<CreditCardsViewProps> = ({
             </div>
           )}
 
-          {/* Cancel / switch card inside the same card */}
-          <div className="pt-4 border-t border-[#D3CAB9] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="text-xs sm:text-sm text-[#535F5B]">
-              {owned.usedBalance > 0
+          {/* Return / switch card note */}
+          <div className="pt-4 border-t border-[#D3CAB9] text-xs sm:text-sm text-[#535F5B]">
+            {owned.usedBalance > 0.01
+              ? canReturnCard
                 ? isBn
-                  ? 'অন্য কার্ডে যেতে হলে আগে সম্পূর্ণ বকেয়া পরিশোধ করে এই কার্ড বাতিল করুন।'
-                  : 'Pay off the full balance to cancel and switch to another unlocked card.'
+                  ? `উপরের ‘জমা’ বাটনে চাপ দিলে পূর্ণ বকেয়া (${formatCurrency(owned.usedBalance)}) পরিশোধ হয়ে কার্ড জমা হবে।`
+                  : `Tap "Return" above to pay the full ${formatCurrency(owned.usedBalance)} balance and return this card.`
                 : isBn
-                  ? 'চাইলে এই কার্ড বাতিল করে অন্য কোনো আনলক হওয়া কার্ড বেছে নিতে পারবেন।'
-                  : 'You can cancel this card anytime to switch to another unlocked card.'}
-            </div>
-            <button
-              type="button"
-              disabled={owned.usedBalance > 0}
-              onClick={onCancelCard}
-              className="min-h-[42px] shrink-0 rounded-xl border border-[#DBB8B2] bg-[#F3E2DF] hover:bg-[#EED6D2] disabled:opacity-40 px-4 text-xs sm:text-sm font-bold text-[#8E322B] transition-colors"
-            >
-              {isBn ? 'কার্ড বাতিল করুন' : 'Cancel Card'}
-            </button>
+                  ? `কার্ড জমা দিতে পূর্ণ বকেয়া (${formatCurrency(owned.usedBalance)}) পরিশোধের মতো পর্যাপ্ত নগদ প্রয়োজন।`
+                  : `Insufficient cash to pay off ${formatCurrency(owned.usedBalance)} and return this card.`
+              : isBn
+                ? 'কোনো বকেয়া নেই — চাইলে উপরের ‘জমা’ বাটনে চাপ দিয়ে কার্ড জমা দিয়ে অন্য কার্ড নিতে পারবেন।'
+                : 'No balance due — tap "Return" above anytime to switch to another unlocked card.'}
           </div>
         </section>
+
+        <ConfirmDialog
+          open={confirmReturnOpen}
+          title={isBn ? 'ক্রেডিট কার্ড জমা দেবেন?' : 'Return Credit Card?'}
+          description={
+            owned.usedBalance > 0.01
+              ? isBn
+                ? `আপনার নগদ ব্যালেন্স থেকে পূর্ণ বকেয়া ${formatCurrency(owned.usedBalance)} পরিশোধ করে ${name} জমা দেওয়া হবে।`
+                : `Your full balance of ${formatCurrency(owned.usedBalance)} will be paid from cash and ${name} will be returned.`
+              : isBn
+                ? `${name}-এ কোনো বকেয়া নেই। এটি জমা দিলে আপনি অন্য কোনো আনলক করা কার্ড নিতে পারবেন।`
+                : `${name} has no balance due. Returning it lets you choose another unlocked card.`
+          }
+          confirmLabel={
+            owned.usedBalance > 0.01
+              ? isBn
+                ? 'পরিশোধ করে জমা দিন'
+                : 'Pay & Return'
+              : isBn
+                ? 'জমা দিন'
+                : 'Return Card'
+          }
+          cancelLabel={isBn ? 'থাকুক' : 'Cancel'}
+          tone={owned.usedBalance > 0.01 ? 'primary' : 'danger'}
+          onCancel={() => setConfirmReturnOpen(false)}
+          onConfirm={() => {
+            setConfirmReturnOpen(false);
+            onCancelCard();
+          }}
+        />
 
         {/* Preview of other card tiers */}
         <section className="space-y-3 pt-1">
@@ -348,15 +393,22 @@ export const CreditCardsView: React.FC<CreditCardsViewProps> = ({
                       }`}
                     />
                   </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs sm:text-sm font-bold text-[#1F2A28] tabular-nums">
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-1.5 sm:gap-2">
+                    <span className="font-mono text-xs sm:text-sm font-bold text-[#1F2A28] tabular-nums truncate">
                       {isBn ? 'লিমিট: ' : 'Limit: '}
                       {formatCurrency(card.creditLimit)}
                     </span>
                     <button
                       type="button"
                       disabled
-                      className="shrink-0 min-h-[32px] inline-flex items-center gap-1 rounded-lg bg-[#D5CCC0] px-2.5 text-[11px] font-bold text-[#6E7874] cursor-not-allowed"
+                      className="shrink-0 min-h-[32px] inline-flex items-center rounded-lg bg-[#D5CCC0] px-2.5 text-[11px] font-bold text-[#6E7874] cursor-not-allowed whitespace-nowrap"
+                    >
+                      {isBn ? 'জমা' : 'Return'}
+                    </button>
+                    <button
+                      type="button"
+                      disabled
+                      className="shrink-0 min-h-[32px] inline-flex items-center gap-1 rounded-lg bg-[#D5CCC0] px-2 text-[11px] font-bold text-[#6E7874] cursor-not-allowed whitespace-nowrap"
                     >
                       <TrendingUp className="h-3 w-3 shrink-0" />
                       <span>{isBn ? 'বৃদ্ধি করুন' : 'Increase'}</span>
@@ -421,16 +473,23 @@ export const CreditCardsView: React.FC<CreditCardsViewProps> = ({
                 />
               </button>
 
-              {/* Directly beneath the card: left Limit, right Increase button */}
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-sm font-bold text-[#1F2A28] tabular-nums">
+              {/* Directly beneath the card: left Limit, center Return (জমা), right Increase button */}
+              <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-1.5 sm:gap-2">
+                <span className="font-mono text-xs sm:text-sm font-bold text-[#1F2A28] tabular-nums truncate">
                   {isBn ? 'লিমিট: ' : 'Limit: '}
                   {formatCurrency(card.creditLimit)}
                 </span>
                 <button
                   type="button"
                   disabled
-                  className="shrink-0 min-h-[34px] inline-flex items-center gap-1 rounded-xl bg-[#D5CCC0] px-3 text-xs font-bold text-[#6E7874] cursor-not-allowed"
+                  className="shrink-0 min-h-[34px] inline-flex items-center rounded-xl bg-[#D5CCC0] px-2.5 text-xs font-bold text-[#6E7874] cursor-not-allowed whitespace-nowrap"
+                >
+                  {isBn ? 'জমা' : 'Return'}
+                </button>
+                <button
+                  type="button"
+                  disabled
+                  className="shrink-0 min-h-[34px] inline-flex items-center gap-1 rounded-xl bg-[#D5CCC0] px-2.5 text-xs font-bold text-[#6E7874] cursor-not-allowed whitespace-nowrap"
                 >
                   <TrendingUp className="h-3.5 w-3.5 shrink-0" />
                   <span>{isBn ? 'বৃদ্ধি করুন' : 'Increase'}</span>

@@ -5321,21 +5321,48 @@ export function cancelCreditCard(
 ): EngineActionResult {
   const card = state.ownedCreditCard;
   if (!card) return { state };
-  if (card.usedBalance > 0.01) {
+  const def = getCreditCardDef(card.id);
+  const payAmt = card.usedBalance > 0.01 ? roundMoney(card.usedBalance) : 0;
+
+  if (payAmt > 0 && state.cash < payAmt) {
     return {
       state,
       error:
         lang === 'bn'
-          ? 'কার্ড বাতিল করার আগে সম্পূর্ণ বকেয়া পরিশোধ করুন।'
-          : 'Pay off the full balance before cancelling your card.',
+          ? `কার্ড জমা দিতে পূর্ণ বকেয়া (${formatCurrency(payAmt)}) পরিশোধের মতো পর্যাপ্ত নগদ নেই।`
+          : `Insufficient cash to pay off the full ${formatCurrency(payAmt)} balance and return the card.`,
     };
   }
+
+  const nextCash = roundMoney(state.cash - payAmt);
+  const txs =
+    payAmt > 0
+      ? appendTx(
+          state.transactions,
+          state.currentTurn,
+          state.year,
+          state.month,
+          'Loan Payment',
+          `${def.nameEn} Final Payment & Return`,
+          -payAmt,
+          nextCash
+        )
+      : state.transactions;
+
   return {
-    state: {
+    state: checkVictory({
       ...state,
+      cash: nextCash,
       ownedCreditCard: null,
-    },
+      transactions: txs,
+    }),
     successMessage:
-      lang === 'bn' ? 'ক্রেডিট কার্ড বাতিল করা হয়েছে।' : 'Credit card cancelled.',
+      payAmt > 0
+        ? lang === 'bn'
+          ? `পূর্ণ বকেয়া ${formatCurrency(payAmt)} পরিশোধ করে ক্রেডিট কার্ড জমা দেওয়া হয়েছে।`
+          : `Paid ${formatCurrency(payAmt)} in full and returned your credit card.`
+        : lang === 'bn'
+          ? 'ক্রেডিট কার্ড জমা দেওয়া হয়েছে।'
+          : 'Credit card returned.',
   };
 }

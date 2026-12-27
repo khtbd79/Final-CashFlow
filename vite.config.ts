@@ -361,7 +361,7 @@ export default defineConfig(() => {
                   res.setHeader('Content-Type', 'application/zip');
                   res.setHeader(
                     'Content-Disposition',
-                    'attachment; filename="CASHFLOW-WebIntoApp.zip"'
+                    'attachment; filename="APP ZIP.zip"'
                   );
                   res.setHeader('Cache-Control', 'no-store');
                   res.end(fs.readFileSync(webIntoAppZipPath));
