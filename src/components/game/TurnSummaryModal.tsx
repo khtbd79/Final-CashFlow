@@ -300,7 +300,7 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
   const happinessCards: TurnDesireImpactItem[] = [
     ...(summary.desireImpacts ?? []),
     ...(summary.subscriptionImpacts ?? []),
-  ];
+  ].filter((item) => item.delta < 0);
   const eventCards = summary.eventSummaryCards ?? [];
 
   const actions = summary.actionsDuringTurn ?? [];
@@ -537,52 +537,41 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
           </section>
         )}
 
-        {/* Happiness (সুখ) Section */}
+        {/* Happiness (সুখ) Section — compact negative/unowned items only */}
         {happinessCards.length > 0 && (
-          <section className="space-y-2.5">
+          <section className="space-y-2">
             <h3 className="font-display text-lg font-bold text-[#F5F1E8]">
               {isBn ? 'সুখ' : 'Happiness'}
             </h3>
-            <div className="space-y-2.5">
+            <div className="space-y-2">
               {happinessCards.map((item) => {
-                const { icon: Icon, desc } = getHappinessItemMeta(item, isBn);
-                const isPos = item.delta >= 0;
+                const { icon: Icon } = getHappinessItemMeta(item, isBn);
+                const isMissingLuxury = item.id.startsWith('missing_');
+                const label = isBn ? item.labelBn : item.labelEn;
                 return (
                   <div
                     key={item.id}
-                    className="rounded-2xl bg-[#EDE7DC] p-4 text-[#1F2A28] shadow-[0_10px_24px_rgba(8,14,12,0.28)] space-y-2"
+                    className="rounded-2xl bg-[#EDE7DC] px-3.5 py-2.5 text-[#1F2A28] shadow-[0_8px_20px_rgba(8,14,12,0.24)] flex items-center justify-between gap-3"
                   >
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <Icon className="h-4.5 w-4.5 shrink-0 text-[#1F2A28]" />
-                        <span className="text-base font-bold text-[#1F2A28] truncate">
-                          {isBn ? item.labelBn : item.labelEn}
-                        </span>
-                      </div>
-                      <div className="inline-flex items-center gap-1.5 shrink-0">
-                        <span
-                          className={`font-mono text-base font-bold tabular-nums ${
-                            isPos ? 'text-[#1C9172]' : 'text-[#D65B5B]'
-                          }`}
-                        >
-                          {formatSignedCount(item.delta, isBn)}
-                        </span>
-                        <span
-                          className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-white ${
-                            isPos ? 'bg-[#1F9D77]' : 'bg-[#F08686]'
-                          }`}
-                        >
-                          {isPos ? (
-                            <Smile className="h-4 w-4" />
-                          ) : (
-                            <Frown className="h-4 w-4" />
-                          )}
-                        </span>
-                      </div>
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <Icon className="h-4.5 w-4.5 shrink-0 text-[#535F5B]" />
+                      <span className="text-sm sm:text-base font-bold text-[#1F2A28] truncate">
+                        {label}
+                        {isMissingLuxury && (
+                          <span className="ml-1.5 text-xs font-semibold text-[#7A6E65]">
+                            {isBn ? '(না কেনা)' : '(not owned)'}
+                          </span>
+                        )}
+                      </span>
                     </div>
-                    <p className="text-xs sm:text-sm leading-relaxed text-[#4E5A56] font-medium">
-                      {desc}
-                    </p>
+                    <div className="inline-flex items-center gap-1.5 shrink-0">
+                      <span className="font-mono text-base font-bold tabular-nums text-[#D65B5B]">
+                        {formatSignedCount(item.delta, isBn)}
+                      </span>
+                      <span className="inline-flex h-6 w-6 items-center justify-center rounded-full text-white bg-[#F08686]">
+                        <Frown className="h-4 w-4" />
+                      </span>
+                    </div>
                   </div>
                 );
               })}
@@ -590,17 +579,18 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
           </section>
         )}
 
-        {/* Events (ইভেন্টগুলি) Section */}
+        {/* Events (ইভেন্টগুলি) Section — concise title + short outcome only */}
         {eventCards.length > 0 && (
-          <section className="space-y-3">
+          <section className="space-y-2.5">
             <h3 className="font-display text-lg font-bold text-[#F5F1E8]">
               {isBn ? 'ইভেন্টগুলি' : 'Events'}
             </h3>
 
-            <div className="space-y-3.5">
+            <div className="space-y-2.5">
               {eventCards.map((card) => {
-                const title = isBn ? card.titleBn : card.titleEn;
-                const desc = isBn ? card.descriptionBn : card.descriptionEn;
+                const rawTitle = (isBn ? card.titleBn : card.titleEn)?.trim();
+                const fallbackTitle = (isBn ? card.descriptionBn : card.descriptionEn)?.trim();
+                const title = rawTitle || fallbackTitle || '';
                 const resultText = isBn ? card.resultLabelBn : card.resultLabelEn;
                 const isInsuredCard =
                   card.kind === 'resolved_event' &&
@@ -608,6 +598,9 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
                     resultText &&
                       (resultText.includes('বীমা') || resultText.includes('Insurance'))
                   );
+                const isWinCard = card.kind === 'venture_win' || card.kind === 'lottery_win';
+                const isLossCard = card.kind === 'venture_loss' || card.kind === 'lottery_loss';
+                const isRefundOnly = isWinCard && card.tone === 'neutral' && (card.amountDisplay ?? 0) === 0;
                 const eventHappinessLoss =
                   card.kind === 'accident' && summary.uninsuredAccidentHappinessLoss
                     ? -Math.abs(summary.uninsuredAccidentHappinessLoss)
@@ -620,20 +613,20 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
                 return (
                   <div
                     key={card.id}
-                    className="rounded-2xl bg-[#EDE7DC] p-5 text-center text-[#1F2A28] shadow-[0_12px_28px_rgba(8,14,12,0.32)]"
+                    className="rounded-2xl bg-[#EDE7DC] px-4 py-3.5 text-center text-[#1F2A28] shadow-[0_10px_24px_rgba(8,14,12,0.28)]"
                   >
-                    <div className="mb-3">
+                    <div className="mb-2">
                       <TurnSummaryEventIllustration
                         kind={card.kind}
                         templateId={card.templateId}
                         isInsuredCard={isInsuredCard}
-                        className="h-16 w-16 sm:h-20 sm:w-20 mx-auto"
+                        className="h-12 w-12 sm:h-14 sm:w-14 mx-auto"
                       />
                     </div>
 
                     {title && (
                       <div className="inline-flex items-center justify-center gap-1.5">
-                        <h4 className="font-display text-base sm:text-lg font-bold text-[#1F2A28]">
+                        <h4 className="font-display text-base font-bold text-[#1F2A28] leading-snug">
                           {title}
                         </h4>
                         {card.kind === 'inflation' && (
@@ -657,51 +650,71 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
                       </div>
                     )}
 
-                    {desc && (
-                      <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-[#4A5653] font-medium">
-                        {desc}
-                      </p>
-                    )}
-
-                    {card.amountDisplay !== undefined && card.kind !== 'inflation' && (
-                      <div
-                        className={`mt-2.5 font-mono text-xl font-bold tabular-nums ${
-                          card.amountDisplay >= 0 ? 'text-[#1C9172]' : 'text-[#D65B5B]'
-                        }`}
-                      >
-                        {card.amountDisplay >= 0
-                          ? formatCurrency(card.amountDisplay)
-                          : `-${formatCurrency(Math.abs(card.amountDisplay))}`}
+                    {isWinCard && (
+                      <div className="mt-1.5 font-mono text-base sm:text-lg font-bold tabular-nums">
+                        {isRefundOnly ? (
+                          <span className="text-[#535F5B]">
+                            {isBn ? 'আসল ফেরত' : 'Principal returned'}
+                          </span>
+                        ) : (
+                          <span className="text-[#1C9172]">
+                            {isBn ? 'লাভ: ' : 'Profit: '}+{formatCurrency(Math.abs(card.amountDisplay ?? 0))}
+                          </span>
+                        )}
                       </div>
                     )}
 
+                    {isLossCard && (
+                      <div className="mt-1.5 text-sm sm:text-base font-bold text-[#D65B5B] font-mono tabular-nums">
+                        {isBn ? 'অসফল' : 'Unsuccessful'}
+                        {card.amountDisplay !== undefined && card.amountDisplay < 0
+                          ? ` (-${formatCurrency(Math.abs(card.amountDisplay))})`
+                          : ''}
+                      </div>
+                    )}
+
+                    {!isWinCard &&
+                      !isLossCard &&
+                      card.amountDisplay !== undefined &&
+                      card.kind !== 'inflation' && (
+                        <div
+                          className={`mt-1.5 font-mono text-base sm:text-lg font-bold tabular-nums ${
+                            card.amountDisplay >= 0 ? 'text-[#1C9172]' : 'text-[#D65B5B]'
+                          }`}
+                        >
+                          {card.amountDisplay >= 0
+                            ? `${isBn ? 'লাভ: +' : 'Profit: +'}${formatCurrency(card.amountDisplay)}`
+                            : `-${formatCurrency(Math.abs(card.amountDisplay))}`}
+                        </div>
+                      )}
+
                     {eventHappinessLoss !== null && (
-                      <div className="mt-2 inline-flex items-center justify-center gap-1.5">
+                      <div className="mt-1.5 inline-flex items-center justify-center gap-1.5">
                         <span
-                          className={`font-mono text-base font-bold tabular-nums ${
+                          className={`font-mono text-sm font-bold tabular-nums ${
                             eventHappinessLoss >= 0 ? 'text-[#1C9172]' : 'text-[#D65B5B]'
                           }`}
                         >
                           {formatSignedCount(eventHappinessLoss, isBn)}
                         </span>
                         <span
-                          className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-white ${
+                          className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-white ${
                             eventHappinessLoss >= 0 ? 'bg-[#1F9D77]' : 'bg-[#F08686]'
                           }`}
                         >
                           {eventHappinessLoss >= 0 ? (
-                            <Smile className="h-4 w-4" />
+                            <Smile className="h-3.5 w-3.5" />
                           ) : (
-                            <Frown className="h-4 w-4" />
+                            <Frown className="h-3.5 w-3.5" />
                           )}
                         </span>
                       </div>
                     )}
 
                     {card.kind === 'inflation' && card.highlightPct !== undefined && (
-                      <div className="mt-2.5 space-y-2">
+                      <div className="mt-2 space-y-1.5">
                         <div
-                          className={`inline-flex items-center justify-center gap-1.5 font-mono text-2xl font-extrabold tabular-nums ${
+                          className={`inline-flex items-center justify-center gap-1.5 font-mono text-xl font-extrabold tabular-nums ${
                             card.highlightPct > 0 ? 'text-[#1F2A28]' : 'text-[#1C9172]'
                           }`}
                         >
@@ -726,15 +739,15 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
                             >
                               {card.trendDeltaPct > 0
                                 ? isBn
-                                  ? `▲ গত বছরের (${card.previousPct ?? 0}%) তুলনায় +${card.trendDeltaPct}% বেড়েছে`
-                                  : `▲ Up +${card.trendDeltaPct}% vs last year (${card.previousPct ?? 0}%)`
+                                  ? `▲ +${card.trendDeltaPct}%`
+                                  : `▲ +${card.trendDeltaPct}%`
                                 : card.trendDeltaPct < 0
                                   ? isBn
-                                    ? `▼ গত বছরের (${card.previousPct ?? 0}%) তুলনায় -${Math.abs(card.trendDeltaPct)}% কমেছে`
-                                    : `▼ Down -${Math.abs(card.trendDeltaPct)}% vs last year (${card.previousPct ?? 0}%)`
+                                    ? `▼ -${Math.abs(card.trendDeltaPct)}%`
+                                    : `▼ -${Math.abs(card.trendDeltaPct)}%`
                                   : isBn
-                                    ? `গত বছরের সমান (${card.previousPct ?? 0}%)`
-                                    : `Same as last year (${card.previousPct ?? 0}%)`}
+                                    ? 'অপরিবর্তিত'
+                                    : 'Unchanged'}
                             </span>
                           ) : (
                             <span
@@ -746,22 +759,26 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
                             >
                               {card.highlightPct > 0
                                 ? isBn
-                                  ? `▲ দাম ও খরচ +${card.highlightPct}% বেড়েছে`
-                                  : `▲ Prices & costs rose +${card.highlightPct}%`
+                                  ? `▲ +${card.highlightPct}%`
+                                  : `▲ +${card.highlightPct}%`
                                 : isBn
-                                  ? 'মূল্য স্থিতিশীল (বাড়েনি)'
-                                  : 'Prices stable (0%)'}
+                                  ? 'স্থিতিশীল (0%)'
+                                  : 'Stable (0%)'}
                             </span>
                           )}
                         </div>
                       </div>
                     )}
 
-                    {resultText && (
-                      <div className="mt-3 pt-2.5 border-t border-[#C9C1B2] text-sm font-bold text-[#1F2A28]">
-                        {resultText}
-                      </div>
-                    )}
+                    {!isWinCard &&
+                      !isLossCard &&
+                      card.kind !== 'inflation' &&
+                      resultText &&
+                      (card.kind !== 'resolved_event' || isInsuredCard) && (
+                        <div className="mt-1.5 text-xs sm:text-sm font-bold text-[#4A5653]">
+                          {resultText}
+                        </div>
+                      )}
                   </div>
                 );
               })}

@@ -1153,7 +1153,7 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
       <div
         className={
           activeCategory !== 'overview'
-            ? 'max-sm:fixed max-sm:inset-x-0 max-sm:top-[152px] max-sm:px-4 max-sm:z-10 max-sm:pointer-events-none space-y-5'
+            ? 'max-sm:hidden space-y-5'
             : 'space-y-5'
         }
       >
@@ -1232,7 +1232,7 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
       {/* Cream Investment Sheet Modal (Matches Reference Screenshots 1 & 2) */}
       {sheetData && (
         <div
-          className="relative z-50 min-h-[100dvh] bg-black/50 backdrop-blur-[2px] flex items-end pt-10 sm:fixed sm:inset-0 sm:lg:left-64 sm:items-center sm:justify-center sm:p-6"
+          className="relative z-50 flex-1 min-h-full bg-[#EDE7DC] flex flex-col sm:fixed sm:inset-0 sm:lg:left-64 sm:bg-black/50 sm:backdrop-blur-[2px] sm:items-center sm:justify-center sm:p-6"
           onClick={() => {
             setTradeMode('invest');
             setSnapPct(0);
@@ -1244,7 +1244,7 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
             aria-modal="true"
             aria-label={sheetData.title}
             onClick={(e) => e.stopPropagation()}
-            className="w-full sm:max-w-lg sm:max-h-[90dvh] sm:overflow-y-auto overscroll-contain rounded-t-[26px] sm:rounded-2xl border border-[#C9C1B2] bg-[#EDE7DC] shadow-[0_12px_28px_rgba(18,28,26,0.26)] text-[#1F2A28] px-4 sm:px-5 pt-4 pb-[calc(24px+env(safe-area-inset-bottom,0px))] shadow-[0_18px_42px_rgba(18,28,26,0.28)]"
+            className="w-full flex-1 sm:flex-none sm:max-w-lg sm:max-h-[90dvh] sm:overflow-y-auto overscroll-contain rounded-none sm:rounded-2xl border-0 sm:border sm:border-[#C9C1B2] bg-[#EDE7DC] text-[#1F2A28] px-4 sm:px-5 pt-4 pb-6 sm:shadow-[0_18px_42px_rgba(18,28,26,0.28)]"
           >
             {/* Top Row: Invested Badge, Cash Badge, Close Chevron */}
             <div className="flex items-center gap-3">
@@ -1475,7 +1475,7 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
       {/* Real Estate Cream Investment Sheet (Matches Reference Screenshot) */}
       {activeCategory === 'real_estate' && (
         <div
-          className="relative z-50 min-h-[100dvh] bg-black/50 backdrop-blur-[2px] flex items-end pt-10 sm:fixed sm:inset-0 sm:lg:left-64 sm:items-center sm:justify-center sm:p-6"
+          className="relative z-50 flex-1 min-h-full bg-[#EDE7DC] flex flex-col sm:fixed sm:inset-0 sm:lg:left-64 sm:bg-black/50 sm:backdrop-blur-[2px] sm:items-center sm:justify-center sm:p-6"
           onClick={() => setActiveCategory('overview')}
         >
           <div
@@ -1483,7 +1483,7 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
             aria-modal="true"
             aria-label={t.market.realEstateCardTitle}
             onClick={(e) => e.stopPropagation()}
-            className="w-full sm:max-w-lg sm:max-h-[92dvh] sm:overflow-y-auto overscroll-contain rounded-t-[26px] sm:rounded-2xl border border-[#C9C1B2] bg-[#EDE7DC] shadow-[0_12px_28px_rgba(18,28,26,0.26)] text-[#1F2A28] px-4 sm:px-5 pt-3.5 pb-[calc(24px+env(safe-area-inset-bottom,0px))] shadow-[0_18px_42px_rgba(18,28,26,0.28)]"
+            className="w-full flex-1 sm:flex-none sm:max-w-lg sm:max-h-[92dvh] sm:overflow-y-auto overscroll-contain rounded-none sm:rounded-2xl border-0 sm:border sm:border-[#C9C1B2] bg-[#EDE7DC] text-[#1F2A28] px-4 sm:px-5 pt-3.5 pb-6 sm:shadow-[0_18px_42px_rgba(18,28,26,0.28)]"
           >
             {/* Top Row: Invested Badge, Cash Badge, Close Chevron */}
             <div className="flex items-center gap-2.5">

@@ -328,9 +328,7 @@ export const GameShell: React.FC<GameShellProps> = ({
       >
         {/* TOP BAR + TOP 3 KPI CARDS — Flush edge-to-edge above scroll container */}
         <div
-          className={`shrink-0 w-full z-30 bg-[#182522] text-[#F5F1E8] border-b border-white/12 shadow-[0_6px_20px_rgba(8,14,12,0.45)] ${
-            investmentSheetOpen ? 'max-sm:hidden' : ''
-          }`}
+          className="shrink-0 w-full z-30 bg-[#182522] text-[#F5F1E8] border-b border-white/12 shadow-[0_6px_20px_rgba(8,14,12,0.45)]"
         >
           <header className="px-3 sm:px-6 pt-2.5 pb-2">
             <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 sm:gap-5">
@@ -488,14 +486,14 @@ export const GameShell: React.FC<GameShellProps> = ({
         <div
           data-scroll-container
           className={`flex-1 min-h-0 flex flex-col overflow-y-auto overflow-x-hidden overscroll-y-contain cf-scroll-area ${
-            investmentSheetOpen ? 'max-sm:bg-[#293A37]' : ''
+            investmentSheetOpen ? 'max-sm:bg-[#EDE7DC]' : ''
           }`}
         >
           {/* Active View Content */}
           <main
             className={`mx-auto w-full max-w-6xl ${
               investmentSheetOpen
-                ? 'max-sm:p-0'
+                ? 'max-sm:p-0 max-sm:flex-1 max-sm:flex max-sm:flex-col'
                 : 'px-4 py-4 pb-6'
             } sm:px-6 lg:py-6 lg:pb-8`}
           >
@@ -604,9 +602,7 @@ export const GameShell: React.FC<GameShellProps> = ({
         {/* MOBILE BOTTOM NAVIGATION BAR (< lg) — Flush edge-to-edge below scroll container */}
         <nav
           aria-label={t.shell.allSections}
-          className={`lg:hidden shrink-0 w-full z-40 border-t border-white/12 bg-[#182522] shadow-[0_-6px_20px_rgba(8,14,12,0.5)] grid grid-cols-4 pt-1.5 pb-[calc(12px+env(safe-area-inset-bottom,0px))] ${
-            investmentSheetOpen ? 'max-sm:hidden' : ''
-          }`}
+          className="lg:hidden shrink-0 w-full z-40 border-t border-white/12 bg-[#182522] shadow-[0_-6px_20px_rgba(8,14,12,0.5)] grid grid-cols-4 pt-1.5 pb-[calc(12px+env(safe-area-inset-bottom,0px))]"
         >
         {[
           { id: 'dashboard' as NavSection, label: t.nav.dashboard, icon: Gem },

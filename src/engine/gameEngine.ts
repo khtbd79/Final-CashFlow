@@ -881,20 +881,11 @@ export function advanceMonth(
       id: `opp_settle_${deal.id}`,
       kind: profit >= 0 ? 'venture_win' : 'venture_loss',
       templateId: deal.templateId,
-      titleEn: profit >= 0 ? deal.titleEn : `${deal.titleEn} did not meet expectations`,
-      titleBn:
-        profit >= 0
-          ? `আপনি ${deal.shares}টি ${bnSym} শেয়ার সুযোগ থেকে আয় করেছেন।`
-          : `${deal.titleBn} আশানুরূপ লাভজনক ছিল না`,
-      descriptionEn:
-        profit >= 0
-          ? `Settled ${deal.shares} ${deal.symbol} shares (${sign}${formatCurrency(profit)} · ${pctSign}${pct}%).`
-          : `Invested ${formatCurrency(deal.cost)}, settled at ${formatCurrency(payout)} (${pctSign}${pct}%).`,
-      descriptionBn:
-        profit >= 0
-          ? `মোট পরিশোধ (নিট ${sign}${formatCurrency(profit)} · ${pctSign}${pct}%)`
-          : `বিনিয়োগ ${formatCurrency(deal.cost)} · নিষ্পত্তি ${formatCurrency(payout)} (${pctSign}${pct}%)`,
-      amountDisplay: profit >= 0 ? payout : -Math.abs(profit),
+      titleEn: deal.titleEn,
+      titleBn: deal.titleBn,
+      descriptionEn: '',
+      descriptionBn: '',
+      amountDisplay: profit >= 0 ? profit : -Math.abs(profit),
       highlightPct: pct,
       tone: profit >= 0 ? 'positive' : 'negative',
     });
@@ -934,11 +925,11 @@ export function advanceMonth(
         id: `ven_settle_${venture.id}`,
         kind: 'venture_win',
         templateId: venture.templateId,
-        titleEn: '',
-        titleBn: '',
-        descriptionEn: venture.successDescEn,
-        descriptionBn: venture.successDescBn,
-        amountDisplay: payout,
+        titleEn: venture.titleEn,
+        titleBn: venture.titleBn,
+        descriptionEn: '',
+        descriptionBn: '',
+        amountDisplay: netProfit > 0 ? netProfit : payout,
         tone: 'positive',
       });
     } else if (venture.safeReturnOnMiss) {
@@ -960,11 +951,11 @@ export function advanceMonth(
         id: `ven_settle_${venture.id}`,
         kind: 'venture_win',
         templateId: venture.templateId,
-        titleEn: '',
-        titleBn: '',
-        descriptionEn: `${venture.titleEn}: Principal returned safely (no extra profit this month).`,
-        descriptionBn: `${venture.titleBn}: বিনিয়োগের আসল নিরাপদে ফেরত এসেছে (এ মাসে বাড়তি লাভ হয়নি)।`,
-        amountDisplay: refund,
+        titleEn: venture.titleEn,
+        titleBn: venture.titleBn,
+        descriptionEn: '',
+        descriptionBn: '',
+        amountDisplay: 0,
         tone: 'neutral',
       });
     } else {
@@ -975,8 +966,8 @@ export function advanceMonth(
         id: `ven_settle_${venture.id}`,
         kind: 'venture_loss',
         templateId: venture.templateId,
-        titleEn: venture.failDescEn,
-        titleBn: venture.failDescBn,
+        titleEn: venture.titleEn,
+        titleBn: venture.titleBn,
         descriptionEn: '',
         descriptionBn: '',
         tone: 'negative',
@@ -1053,16 +1044,10 @@ export function advanceMonth(
         id: `lot_settle_${nextTurn}_${ticketId}_${idx}`,
         kind: 'lottery_win',
         templateId: 'lottery',
-        titleEn: '',
-        titleBn: '',
-        descriptionEn:
-          tier === 'jackpot'
-            ? `JACKPOT! You won the grand prize from ${ticket.nameEn}!`
-            : `Congratulations! You won a prize from ${ticket.nameEn}.`,
-        descriptionBn:
-          tier === 'jackpot'
-            ? `মহাভাগ্য জ্যাকপট! আপনি ${ticket.nameBn} থেকে জ্যাকপট পুরস্কার পেয়েছেন।`
-            : `অভিনন্দন! আপনি ${ticket.nameBn} থেকে পুরস্কার পেয়েছেন।`,
+        titleEn: ticket.nameEn,
+        titleBn: ticket.nameBn,
+        descriptionEn: '',
+        descriptionBn: '',
         amountDisplay: grossPrize,
         tone: 'positive',
       });
@@ -1072,8 +1057,8 @@ export function advanceMonth(
         id: `lot_settle_${nextTurn}_${ticketId}_${idx}`,
         kind: 'lottery_loss',
         templateId: 'lottery',
-        titleEn: `${ticket.nameEn} was unsuccessful`,
-        titleBn: `${ticket.nameBn} অসফল ছিল`,
+        titleEn: ticket.nameEn,
+        titleBn: ticket.nameBn,
         descriptionEn: '',
         descriptionBn: '',
         tone: 'negative',
@@ -1916,21 +1901,17 @@ export function advanceMonth(
       id: evt.id,
       kind: 'resolved_event',
       templateId: evt.templateId,
-      titleEn: isPositiveCash ? '' : enCard.title,
-      titleBn: isPositiveCash ? '' : bnCard.title,
-      descriptionEn: enCard.description,
-      descriptionBn: bnCard.description,
+      titleEn: enCard.title,
+      titleBn: bnCard.title,
+      descriptionEn: '',
+      descriptionBn: '',
       amountDisplay: isPositiveCash ? paidAmt : isNegativeCash ? -paidAmt : undefined,
       resultLabelEn: insuredCovered
         ? `Insurance covered 85% (Paid: ${formatCurrency(paidAmt)})`
-        : isPositiveCash || isNegativeCash
-          ? undefined
-          : evt.resolutionNote ?? bnCard.financialImpactSummary,
+        : undefined,
       resultLabelBn: insuredCovered
         ? `বীমা ৮৫% কভার করেছে (পরিশোধ: ${formatCurrency(paidAmt)})`
-        : isPositiveCash || isNegativeCash
-          ? undefined
-          : bnCard.financialImpactSummary,
+        : undefined,
       tone: insuredCovered || isPositiveCash ? 'positive' : isNegativeCash ? 'negative' : 'neutral',
     });
   }
@@ -4396,10 +4377,10 @@ export function tryCharacterVenture(
       id: `vent_win_${venture.id}_${state.currentTurn}`,
       kind: 'venture_win',
       templateId: venture.templateId,
-      titleEn: '',
-      titleBn: '',
-      descriptionEn: `Your ${venture.titleEn} opportunity succeeded and generated profit!`,
-      descriptionBn: `${venture.titleBn} সুযোগটি সফল হয়েছে এবং মুনাফা দিয়েছে।`,
+      titleEn: venture.titleEn,
+      titleBn: venture.titleBn,
+      descriptionEn: '',
+      descriptionBn: '',
       amountDisplay: profit,
       tone: 'positive',
     };
@@ -4442,8 +4423,8 @@ export function tryCharacterVenture(
     id: `vent_loss_${venture.id}_${state.currentTurn}`,
     kind: 'venture_loss',
     templateId: venture.templateId,
-    titleEn: `${venture.titleEn} was unsuccessful`,
-    titleBn: `${venture.titleBn} অসফল ছিল`,
+    titleEn: venture.titleEn,
+    titleBn: venture.titleBn,
     descriptionEn: '',
     descriptionBn: '',
     tone: 'negative',

@@ -65,10 +65,10 @@ async function buildStandaloneOfflineHtml(distDir: string, publicDir: string) {
     return uri ? `${quote}${uri}${quote}` : full;
   });
 
-  // Inline CSS fonts (strip redundant .woff fallback when .woff2 precedes it to keep file compact)
+  // Inline CSS fonts (strip redundant .woff / data:font/woff fallback when woff2 precedes it)
   let inlinedCss = fs.readFileSync(cssFullPath, 'utf8');
   inlinedCss = inlinedCss.replace(
-    /(url\([^)]+\.woff2\)\s*format\(["']?woff2["']?\))\s*,\s*url\([^)]+\.woff\)\s*format\(["']?woff["']?\)/gi,
+    /(url\([^)]*(?:\.woff2|data:font\/woff2;base64,[^)]*)\)\s*format\(["']?woff2["']?\))\s*,\s*url\([^)]*(?:\.woff|data:font\/woff;base64,[^)]*)\)\s*format\(["']?woff["']?\)/gi,
     '$1'
   );
   inlinedCss = inlinedCss.replace(/url\((["']?)\/assets\/([^"')]+)\1\)/g, (full, _q, fileName) => {

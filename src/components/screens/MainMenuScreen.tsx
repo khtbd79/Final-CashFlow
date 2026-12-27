@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Award, ChevronDown, Info, Landmark, PiggyBank, Settings, TrendingUp } from 'lucide-react';
+import { Award, ChevronDown, Landmark, PiggyBank, Settings, TrendingUp } from 'lucide-react';
 import { getT } from '../../data/i18n';
 import { getPlayableLifestyleCount } from '../../data/lifestyle';
 import { localizeProfession } from '../../data/localization';
@@ -18,7 +18,7 @@ interface MainMenuScreenProps {
   onStartNew: () => void;
   onHowToPlay: () => void;
   onSettings: () => void;
-  onAbout: () => void;
+  onAbout?: () => void;
   onChangeLanguage: (lang: LanguageCode) => void;
 }
 
@@ -29,7 +29,6 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({
   onStartNew,
   onHowToPlay,
   onSettings,
-  onAbout,
   onChangeLanguage,
 }) => {
   const [langMenuOpen, setLangMenuOpen] = useState(false);
@@ -72,19 +71,11 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({
             <Settings className="h-3.5 w-3.5 shrink-0 text-[#8CC7B0]" />
             {t.settings}
           </button>
-          <button
-            type="button"
-            onClick={onAbout}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-white/15 bg-white/8 px-3 py-1.5 text-xs sm:text-sm font-semibold text-[#F5F1E8] hover:bg-white/16 transition-colors whitespace-nowrap"
-          >
-            <Info className="h-3.5 w-3.5 shrink-0 text-[#D4B47A]" />
-            {t.about}
-          </button>
         </div>
       </header>
 
-      {/* Center Split Hero Card: Electric Blue Banner Top + Crisp White KPI Grid Bottom */}
-      <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-8 sm:px-6">
+      {/* Split Hero Card: Aligned neatly below the top navbar */}
+      <main className="relative z-10 flex-1 flex flex-col items-center justify-start px-4 pt-4 pb-8 sm:px-6 sm:pt-7 sm:pb-10">
         <div className="w-full max-w-md space-y-4">
           {/* Split Hero Card */}
           <div className="overflow-hidden rounded-2xl border border-white/12 shadow-[0_24px_60px_rgba(18,28,26,0.45)]">
