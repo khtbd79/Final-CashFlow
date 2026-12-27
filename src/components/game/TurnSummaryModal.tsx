@@ -1,25 +1,44 @@
 import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
+  Baby,
+  Banknote,
+  Briefcase,
+  Building2,
+  Car,
   ChevronDown,
   ChevronUp,
+  Coins,
+  Frown,
+  Heart,
+  HeartCrack,
   HelpCircle,
+  Home,
+  Landmark,
+  ShieldCheck,
+  Ship,
+  Smile,
   TrendingDown,
   TrendingUp,
 } from 'lucide-react';
-import menuWealthHeroImg from '../../assets/images/menu_wealth_hero_1795324461170.webp';
+import menuWealthHeroImg from '../../assets/images/iso_menu_wealth_hero.webp?inline';
 import { getT } from '../../data/i18n';
 import { localizeTransactionText, localizeTurnNote } from '../../data/localization';
-import { formatCurrency, formatYearMonth } from '../../engine/prng';
-import { LanguageCode, TurnSummary } from '../../types/game';
+import { formatCurrency, formatYearMonth, toBnDigits } from '../../engine/prng';
+import {
+  LanguageCode,
+  TurnDesireImpactItem,
+  TurnInvestmentResultItem,
+  TurnSummary,
+} from '../../types/game';
 import { TurnSummaryEventIllustration } from '../common/LifestyleIllustrations';
 import { scrollToTopInstant } from '../../utils/scroll';
 
 interface TurnSummaryModalProps {
   summary: TurnSummary | null;
   language: LanguageCode;
+  professionName?: string;
   onClose: () => void;
-  onGoToTax?: () => void;
 }
 
 function formatSignedPct(value: number): string {
@@ -28,11 +47,208 @@ function formatSignedPct(value: number): string {
   return `${sign}${Math.abs(value)}%`;
 }
 
+function formatSignedCount(value: number, isBn: boolean): string {
+  if (value === 0) return isBn ? '০' : '0';
+  const sign = value > 0 ? '+' : '-';
+  const num = Math.abs(Math.round(value));
+  return `${sign}${isBn ? toBnDigits(num) : num}`;
+}
+
+function getInvestmentIcon(category: TurnInvestmentResultItem['category']) {
+  switch (category) {
+    case 'stocks':
+      return TrendingUp;
+    case 'gold':
+      return Coins;
+    case 'bonds':
+      return Landmark;
+    case 'crypto':
+      return Coins;
+    case 'real_estate':
+      return Building2;
+    case 'businesses':
+      return Briefcase;
+    default:
+      return TrendingUp;
+  }
+}
+
+function getHappinessItemMeta(
+  item: TurnDesireImpactItem,
+  isBn: boolean
+): { icon: React.ComponentType<{ className?: string }>; desc: string } {
+  const id = item.id;
+
+  if (id === 'missing_car') {
+    return {
+      icon: Car,
+      desc: isBn
+        ? 'প্রতিদিন আপনাকে গণপরিবহনে যাতায়াত করতে হয় এবং এক স্থান থেকে অন্য স্থানে যেতে হয়।'
+        : 'You rely on public transit for daily commuting across the city.',
+    };
+  }
+  if (id === 'bought_car') {
+    return {
+      icon: Car,
+      desc: isBn
+        ? 'নিজের গাড়ি থাকায় যাতায়াত এখন অনেক সহজ ও আরামদায়ক।'
+        : 'Owning a car makes your daily commute comfortable and flexible.',
+    };
+  }
+  if (id === 'missing_house') {
+    return {
+      icon: Home,
+      desc: isBn
+        ? 'এখনও নিজের বাড়ি কেনা হয়নি; স্থায়ী ঠিকানা হলে মানসিক প্রশান্তি বাড়ে।'
+        : 'You do not own a home yet; having your own place boosts peace of mind.',
+    };
+  }
+  if (id === 'bought_house') {
+    return {
+      icon: Home,
+      desc: isBn
+        ? 'আপনি এখন নিজের একটি জায়গায় বসবাস করেন।'
+        : 'You now live comfortably in your own home.',
+    };
+  }
+  if (id === 'missing_yacht') {
+    return {
+      icon: Ship,
+      desc: isBn
+        ? 'ব্যক্তিগত অবকাশ ও বিলাসবহুল ভ্রমণের ইচ্ছা এখনও পূরণ হয়নি।'
+        : 'Your private leisure yacht goal is still unfulfilled.',
+    };
+  }
+  if (id === 'bought_yacht') {
+    return {
+      icon: Ship,
+      desc: isBn
+        ? 'নিজের ইয়টে পরিবারসহ অবকাশ উপভোগ করছেন।'
+        : 'Enjoying relaxing escapes aboard your own yacht.',
+    };
+  }
+  if (id === 'missing_villa') {
+    return {
+      icon: Building2,
+      desc: isBn
+        ? 'স্বপ্নের অবকাশ ভিলাটি এখনও অর্জিত হয়নি।'
+        : 'Your dream vacation villa is still on your wish list.',
+    };
+  }
+  if (id === 'bought_villa') {
+    return {
+      icon: Building2,
+      desc: isBn
+        ? 'নিজের অবকাশ ভিলায় প্রশান্তিময় সময় কাটাচ্ছেন।'
+        : 'Unwinding in your very own island villa retreat.',
+    };
+  }
+  if (id === 'wedding') {
+    return {
+      icon: Heart,
+      desc: isBn
+        ? 'জীবনসঙ্গীর সাথে নতুন অধ্যায় শুরু হওয়ায় আনন্দ বেড়েছে।'
+        : 'Starting a new chapter with your partner brought lasting joy.',
+    };
+  }
+  if (id === 'ign___marry__') {
+    return {
+      icon: HeartCrack,
+      desc: isBn
+        ? 'বিয়ের প্রস্তাব এড়িয়ে যাওয়ায় মানসিক সুখ কিছুটা কমেছে।'
+        : 'Skipping marriage slightly lowered your happiness.',
+    };
+  }
+  if (id === 'baby_born') {
+    return {
+      icon: Baby,
+      desc: isBn
+        ? 'পরিবারে নতুন অতিথি আসায় ঘর আনন্দে ভরে উঠেছে।'
+        : 'Welcoming a new baby filled your home with joy.',
+    };
+  }
+  if (id === 'divorce') {
+    return {
+      icon: HeartCrack,
+      desc: isBn
+        ? 'পারিবারিক জটিলতা ও বিচ্ছেদে মানসিক চাপ বেড়েছে।'
+        : 'Divorce settlement caused significant emotional stress.',
+    };
+  }
+  if (id === 'accident_hap') {
+    return {
+      icon: AlertTriangle,
+      desc: isBn
+        ? 'বীমা না থাকায় দুর্ঘটনার ক্ষতি ও মানসিক চাপ বহন করতে হয়েছে।'
+        : 'Without insurance, the accident caused both cost and stress.',
+    };
+  }
+  if (id === 'active_biz_stress') {
+    return {
+      icon: Briefcase,
+      desc: isBn
+        ? 'স্ব-পরিচালিত ব্যবসা সামলাতে বাড়তি সময় ও চাপ যাচ্ছে।'
+        : 'Running an active business takes extra time and effort.',
+    };
+  }
+  if (id === 'overdraft_stress') {
+    return {
+      icon: AlertTriangle,
+      desc: isBn
+        ? 'নগদ ঘাটতির কারণে জরুরি ঋণ নিতে হওয়ায় চাপ বেড়েছে।'
+        : 'Drawing emergency credit to cover bills created financial stress.',
+    };
+  }
+  if (id === 'zakat_peace' || id === 'tax_peace') {
+    return {
+      icon: ShieldCheck,
+      desc: isBn
+        ? 'দায়িত্ব সময়মতো পরিশোধ করায় মনে প্রশান্তি এসেছে।'
+        : 'Fulfilling your obligation brought genuine peace of mind.',
+    };
+  }
+  if (id === 'monthly_routine') {
+    return {
+      icon: Briefcase,
+      desc: isBn
+        ? 'দৈনন্দিন কর্মব্যস্ততা ও নিয়মিত চাপে সুখ সামান্য কমেছে।'
+        : 'Daily work routine and stress gently reduced happiness.',
+    };
+  }
+  if (id.startsWith('hap_')) {
+    return {
+      icon: Smile,
+      desc: isBn
+        ? 'জীবনের ছোট আনন্দ ও অভিজ্ঞতায় সুখ বৃদ্ধি পেয়েছে।'
+        : 'Treating yourself to a refreshing experience lifted your mood.',
+    };
+  }
+  if (id.startsWith('ign_')) {
+    return {
+      icon: Frown,
+      desc: isBn
+        ? 'সুখের এই সুযোগটি এড়িয়ে যাওয়ায় প্রশান্তি কিছুটা কমেছে।'
+        : 'Skipping this lifestyle experience lowered your happiness slightly.',
+    };
+  }
+
+  return {
+    icon: item.delta >= 0 ? Smile : Frown,
+    desc: isBn
+      ? item.delta >= 0
+        ? 'এই সিদ্ধান্ত আপনার মানসিক প্রশান্তি বাড়িয়েছে।'
+        : 'এই বিষয়টি আপনার সুখে প্রভাব ফেলেছে।'
+      : item.delta >= 0
+        ? 'This action boosted your happiness.'
+        : 'This item affected your happiness.',
+  };
+}
+
 export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
   summary,
   language,
+  professionName,
   onClose,
-  onGoToTax,
 }) => {
   const [bgError, setBgError] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
@@ -42,6 +258,9 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
   useEffect(() => {
     if (summary) {
       scrollToTopInstant();
+      setShowHelp(false);
+      setShowInflationHelp(false);
+      setShowDetails(false);
     }
   }, [summary]);
 
@@ -69,9 +288,19 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
     (goalValue > 0
       ? Math.min(100, Math.max(0, Math.round((capitalValue / goalValue) * 100)))
       : 0);
+
+  const totalIncomeThisTurn =
+    (summary.salaryReceived ?? 0) +
+    (summary.passiveIncomeReceived ?? 0) +
+    (summary.activeBusinessRevenue ?? 0);
+  const happinessDelta = summary.happinessDelta ?? 0;
   const salaryChangePct = summary.salaryChangePct ?? 0;
 
   const investmentResults = summary.investmentResults ?? [];
+  const happinessCards: TurnDesireImpactItem[] = [
+    ...(summary.desireImpacts ?? []),
+    ...(summary.subscriptionImpacts ?? []),
+  ];
   const eventCards = summary.eventSummaryCards ?? [];
 
   const actions = summary.actionsDuringTurn ?? [];
@@ -88,14 +317,14 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
 
   return (
     <div
-      className="relative z-50 min-h-[100dvh] bg-[#293A37] text-white"
+      className="relative z-50 min-h-[100dvh] flex flex-col bg-[#1F2C29] text-[#F5F1E8]"
       role="dialog"
       aria-modal="true"
       aria-label={headerTitle}
     >
-      {/* Crisp Blue Header Band over Airy Ice-Blue Surface */}
+      {/* Subtle atmospheric background matching the app theme */}
       <div className="pointer-events-none fixed inset-0 z-0 cf-obsidian-canvas">
-        <div className="cf-crimson-hero relative h-44 w-full overflow-hidden">
+        <div className="cf-crimson-hero relative h-52 w-full overflow-hidden">
           {!bgError && (
             <img
               src={menuWealthHeroImg}
@@ -104,22 +333,23 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
               decoding="sync"
               referrerPolicy="no-referrer"
               onError={() => setBgError(true)}
-              className="h-full w-full object-cover sepia-[0.25] saturate-[0.65] opacity-20 mix-blend-luminosity"
+              className="h-full w-full object-cover sepia-[0.25] saturate-[0.65] opacity-18 mix-blend-luminosity"
             />
           )}
         </div>
       </div>
 
-      <div className="relative z-10 mx-auto w-full max-w-lg px-4 pt-5 pb-[calc(28px+env(safe-area-inset-bottom,0px))] space-y-5">
-        {/* Top Bar: Title + Help (?) */}
+      {/* Scrollable Summary Content */}
+      <div className="relative z-10 flex-1 mx-auto w-full max-w-lg px-4 pt-5 pb-6 space-y-5">
+        {/* Top Bar: Title + Completed Month + Help (?) */}
         <header className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="font-display text-2xl font-bold tracking-tight text-white">
+            <h2 className="font-display text-2xl sm:text-[26px] font-bold tracking-tight text-[#F5F1E8] leading-tight">
               {headerTitle}
             </h2>
-            <div className="mt-1 flex flex-wrap items-center gap-2 text-xs font-mono text-[#D4DFDA]">
+            <div className="mt-1 flex flex-wrap items-center gap-2 text-xs font-mono text-[#CFE0D9]">
               <span>{formatYearMonth(completedYear, completedMonth, language)}</span>
-              <span className="rounded-md bg-[#16A34A] px-2 py-0.5 font-sans font-bold text-white shadow-sm">
+              <span className="rounded-md bg-[#2F6F5E] px-2 py-0.5 font-sans font-bold text-[#F5F1E8] shadow-sm">
                 {t.turnSummary.completedBadge}
               </span>
             </div>
@@ -128,7 +358,7 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
           <button
             type="button"
             onClick={() => setShowHelp((prev) => !prev)}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-white/80 text-white hover:bg-white/15 transition-colors"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-white/80 text-[#F5F1E8] hover:bg-white/15 transition-colors"
             aria-label={isBn ? 'সারসংক্ষেপ সাহায্য' : 'Summary help'}
           >
             <HelpCircle className="h-5 w-5" />
@@ -136,101 +366,155 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
         </header>
 
         {showHelp && (
-          <div className="rounded-2xl bg-[#EDE7DC] border border-white/15 p-4 text-xs sm:text-sm text-[#263330] leading-relaxed shadow-[0_12px_28px_rgba(18,28,26,0.28)]">
+          <div className="rounded-2xl bg-[#EDE7DC] border border-white/15 p-4 text-xs sm:text-sm text-[#263330] leading-relaxed shadow-[0_12px_28px_rgba(8,14,12,0.34)]">
             {isBn
-              ? 'এই সারসংক্ষেপে আপনার সমাপ্ত মাসের মোট মূলধন ও আর্থিক স্বাধীনতার অগ্রগতি, বেতন, সক্রিয় বিনিয়োগের ফলাফল (%) এবং মাসের বিশেষ ইভেন্টসমূহ দেখানো হয়েছে। নিচে "চালিয়ে যান" বাটনে ক্লিক করলে নতুন মাস শুরু হবে।'
-              : 'This summary shows your ending Capital & Financial Freedom progress, Salary, active Investment returns (%), and completed monthly Events. Tap "Continue" below to enter the new month.'}
+              ? 'এই সারসংক্ষেপে আপনার সমাপ্ত মাসের মূলধন ও লক্ষ্য অগ্রগতি, মোট আয় ও সুখের পরিবর্তন, বেতন, বিনিয়োগ, সুখের কারণ ও ইভেন্টগুলো এক নজরে দেখানো হয়েছে।'
+              : 'This summary shows your ending Capital & Goal progress, total Income and Happiness change, Salary, Investments, Happiness drivers, and Events.'}
           </div>
         )}
 
-        {/* Capital & Goal Progress Card */}
-        <section className="rounded-2xl bg-[#EDE7DC] p-4 text-[#1F2A28] shadow-[0_12px_28px_rgba(18,28,26,0.28)]">
-          <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0">
-              <div className="text-xs font-semibold text-[#5C6864]">
-                {isBn ? 'মূলধন' : 'Capital'}
+        {/* Dark Capital & Goal Progress Card */}
+        <section className="space-y-3">
+          <div className="rounded-2xl border border-white/10 bg-[#1B2528]/92 p-4 sm:p-5 text-[#F5F1E8] shadow-[0_14px_32px_rgba(8,14,12,0.42)]">
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <div className="text-xs font-medium text-[#A9B9B3]">
+                  {isBn ? 'মূলধন' : 'Capital'}
+                </div>
+                <div className="mt-0.5 font-mono text-xl sm:text-2xl font-bold text-[#F5F1E8] tabular-nums">
+                  {formatCurrency(capitalValue)}
+                </div>
               </div>
-              <div className="mt-0.5 font-mono text-lg sm:text-xl font-bold text-[#1F2A28] tabular-nums">
-                {formatCurrency(capitalValue)}
+
+              <div className="min-w-0 text-right">
+                <div className="text-xs font-medium text-[#A9B9B3]">
+                  {isBn ? 'লক্ষ্য' : 'Goal'}
+                </div>
+                <div className="mt-0.5 font-mono text-xl sm:text-2xl font-bold text-[#F5F1E8] tabular-nums">
+                  {formatCurrency(goalValue)}
+                </div>
               </div>
             </div>
 
-            <div className="min-w-0 text-right">
-              <div className="text-xs font-semibold text-[#5C6864]">
-                {isBn ? 'লক্ষ্য' : 'Goal'}
-              </div>
-              <div className="mt-0.5 font-mono text-lg sm:text-xl font-bold text-[#1F2A28] tabular-nums">
-                {formatCurrency(goalValue)}
+            <div className="relative mt-3.5 h-6 w-full overflow-hidden rounded-full bg-[#E5E2DC]">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-[#5EB8D6] via-[#6EC3B2] to-[#3B9C7F] transition-all duration-500"
+                style={{ width: `${Math.max(capitalPct > 0 ? 4 : 0, capitalPct)}%` }}
+              />
+              <div className="absolute inset-0 flex items-center justify-center font-mono text-xs sm:text-sm font-bold text-[#1A2421] tabular-nums">
+                {capitalPct}%
               </div>
             </div>
           </div>
 
-          <div className="relative mt-3 h-7 w-full overflow-hidden rounded-full bg-[#E3DBD0] shadow-inner">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-[#2F6F5E] to-[#8CC7B0] transition-all duration-500"
-              style={{ width: `${capitalPct}%` }}
-            />
-            <div className="absolute inset-0 flex items-center justify-center font-mono text-sm font-bold text-[#1F2A28] tabular-nums">
-              {capitalPct}%
+          {/* 2-Column Income & Happiness Summary Row */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-2xl bg-[#EDE7DC] px-4 py-3.5 text-[#1F2A28] shadow-[0_10px_24px_rgba(8,14,12,0.28)]">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#535F5B]">
+                <Banknote className="h-4 w-4 shrink-0 text-[#2C6B59]" />
+                <span>{isBn ? 'আয়' : 'Income'}</span>
+              </div>
+              <div className="mt-1 font-mono text-lg sm:text-xl font-bold text-[#1C9172] tabular-nums">
+                +{formatCurrency(totalIncomeThisTurn)}
+              </div>
+            </div>
+
+            <div className="rounded-2xl bg-[#EDE7DC] px-4 py-3.5 text-[#1F2A28] shadow-[0_10px_24px_rgba(8,14,12,0.28)]">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#535F5B]">
+                {happinessDelta >= 0 ? (
+                  <Smile className="h-4 w-4 shrink-0 text-[#2C6B59]" />
+                ) : (
+                  <Frown className="h-4 w-4 shrink-0 text-[#C94A42]" />
+                )}
+                <span>{isBn ? 'সুখ' : 'Happiness'}</span>
+              </div>
+              <div
+                className={`mt-1 font-mono text-lg sm:text-xl font-bold tabular-nums ${
+                  happinessDelta > 0
+                    ? 'text-[#1C9172]'
+                    : happinessDelta < 0
+                      ? 'text-[#C94A42]'
+                      : 'text-[#535F5B]'
+                }`}
+              >
+                {formatSignedCount(happinessDelta, false)}
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Salary Card */}
-        <section className="rounded-2xl bg-[#EDE7DC] px-4 py-3.5 text-[#1F2A28] shadow-[0_12px_28px_rgba(18,28,26,0.28)] flex items-center justify-between gap-3">
-          <span className="text-base font-bold text-[#1F2A28]">
-            {isBn ? 'বেতন' : 'Salary'}
-          </span>
-          <div className="text-right font-mono tabular-nums">
-            <div className="text-base font-bold text-[#16A34A]">
-              {formatCurrency(summary.salaryReceived)}
-            </div>
-            <div
-              className={`text-xs font-bold ${
-                salaryChangePct > 0
-                  ? 'text-[#16A34A]'
-                  : salaryChangePct < 0
-                    ? 'text-[#DC2626]'
-                    : 'text-[#5C6864]'
-              }`}
-            >
-              {formatSignedPct(salaryChangePct)}
-            </div>
-          </div>
-        </section>
-
-        {/* Investments Section (বিনিয়োগ) */}
+        {/* Work (কাজ) Section */}
         <section className="space-y-2.5">
-          <h3 className="font-display text-lg font-bold text-white">
-            {isBn ? 'বিনিয়োগ' : 'Investments'}
+          <h3 className="font-display text-lg font-bold text-[#F5F1E8]">
+            {isBn ? 'কাজ' : 'Work'}
           </h3>
-
-          {investmentResults.length === 0 ? (
-            <div className="rounded-2xl bg-[#EDE7DC] px-4 py-3.5 text-[#1F2A28] shadow-md flex items-center justify-between gap-3">
-              <span className="text-sm font-semibold text-[#535F5B]">
-                {isBn ? 'কোনো সক্রিয় বিনিয়োগ নেই' : 'No active investments'}
-              </span>
-              <span className="font-mono text-base font-bold text-[#5C6864] tabular-nums">0%</span>
+          <div className="rounded-2xl bg-[#EDE7DC] px-4 py-3.5 text-[#1F2A28] shadow-[0_10px_24px_rgba(8,14,12,0.28)] flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#DFD7CA] text-[#1F2A28]">
+                <Banknote className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-base font-bold text-[#1F2A28] leading-snug">
+                  {isBn ? 'বেতন' : 'Salary'}
+                </div>
+                {professionName && (
+                  <div className="text-xs font-medium text-[#5C6864] truncate">
+                    {professionName}
+                  </div>
+                )}
+              </div>
             </div>
-          ) : (
+
+            <div className="text-right font-mono tabular-nums shrink-0">
+              <div className="text-base font-bold text-[#1C9172]">
+                +{formatCurrency(summary.salaryReceived)}
+              </div>
+              <div
+                className={`text-xs font-bold ${
+                  salaryChangePct > 0
+                    ? 'text-[#1C9172]'
+                    : salaryChangePct < 0
+                      ? 'text-[#C94A42]'
+                      : 'text-[#2C8E79]'
+                }`}
+              >
+                {formatSignedPct(salaryChangePct)}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Investments (বিনিয়োগ) Section */}
+        {investmentResults.length > 0 && (
+          <section className="space-y-2.5">
+            <h3 className="font-display text-lg font-bold text-[#F5F1E8]">
+              {isBn ? 'বিনিয়োগ' : 'Investments'}
+            </h3>
             <div className="space-y-2.5">
               {investmentResults.map((item) => {
+                const Icon = getInvestmentIcon(item.category);
                 const isPositive = item.returnPct >= 0;
                 return (
                   <div
                     key={item.category}
-                    className="rounded-2xl bg-[#EDE7DC] px-4 py-3.5 text-[#1F2A28] shadow-md flex items-center justify-between gap-3"
+                    className="rounded-2xl bg-[#EDE7DC] px-4 py-3.5 text-[#1F2A28] shadow-[0_10px_24px_rgba(8,14,12,0.28)] flex items-center justify-between gap-3"
                   >
-                    <span className="text-base font-bold text-[#1F2A28]">
-                      {isBn ? item.labelBn : item.labelEn}
-                    </span>
-                    <div className="text-right font-mono tabular-nums">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#DFD7CA] text-[#1F2A28]">
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <span className="text-base font-bold text-[#1F2A28] truncate">
+                        {isBn ? item.labelBn : item.labelEn}
+                      </span>
+                    </div>
+
+                    <div className="text-right font-mono tabular-nums shrink-0">
                       <div
                         className={`text-base font-bold ${
                           item.returnPct > 0
-                            ? 'text-[#16A34A]'
+                            ? 'text-[#1C9172]'
                             : item.returnPct < 0
-                              ? 'text-[#DC2626]'
+                              ? 'text-[#C94A42]'
                               : 'text-[#535F5B]'
                         }`}
                       >
@@ -239,7 +523,7 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
                       {item.amountDelta !== 0 && (
                         <div
                           className={`text-xs font-semibold ${
-                            isPositive ? 'text-[#16A34A]/85' : 'text-[#DC2626]/85'
+                            isPositive ? 'text-[#1C9172]/85' : 'text-[#C94A42]/85'
                           }`}
                         >
                           {formatCurrency(item.amountDelta, true)}
@@ -250,13 +534,66 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
                 );
               })}
             </div>
-          )}
-        </section>
+          </section>
+        )}
 
-        {/* Events Section (ইভেন্টগুলি) */}
+        {/* Happiness (সুখ) Section */}
+        {happinessCards.length > 0 && (
+          <section className="space-y-2.5">
+            <h3 className="font-display text-lg font-bold text-[#F5F1E8]">
+              {isBn ? 'সুখ' : 'Happiness'}
+            </h3>
+            <div className="space-y-2.5">
+              {happinessCards.map((item) => {
+                const { icon: Icon, desc } = getHappinessItemMeta(item, isBn);
+                const isPos = item.delta >= 0;
+                return (
+                  <div
+                    key={item.id}
+                    className="rounded-2xl bg-[#EDE7DC] p-4 text-[#1F2A28] shadow-[0_10px_24px_rgba(8,14,12,0.28)] space-y-2"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Icon className="h-4.5 w-4.5 shrink-0 text-[#1F2A28]" />
+                        <span className="text-base font-bold text-[#1F2A28] truncate">
+                          {isBn ? item.labelBn : item.labelEn}
+                        </span>
+                      </div>
+                      <div className="inline-flex items-center gap-1.5 shrink-0">
+                        <span
+                          className={`font-mono text-base font-bold tabular-nums ${
+                            isPos ? 'text-[#1C9172]' : 'text-[#D65B5B]'
+                          }`}
+                        >
+                          {formatSignedCount(item.delta, isBn)}
+                        </span>
+                        <span
+                          className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-white ${
+                            isPos ? 'bg-[#1F9D77]' : 'bg-[#F08686]'
+                          }`}
+                        >
+                          {isPos ? (
+                            <Smile className="h-4 w-4" />
+                          ) : (
+                            <Frown className="h-4 w-4" />
+                          )}
+                        </span>
+                      </div>
+                    </div>
+                    <p className="text-xs sm:text-sm leading-relaxed text-[#4E5A56] font-medium">
+                      {desc}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* Events (ইভেন্টগুলি) Section */}
         {eventCards.length > 0 && (
           <section className="space-y-3">
-            <h3 className="font-display text-lg font-bold text-white">
+            <h3 className="font-display text-lg font-bold text-[#F5F1E8]">
               {isBn ? 'ইভেন্টগুলি' : 'Events'}
             </h3>
 
@@ -271,11 +608,19 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
                     resultText &&
                       (resultText.includes('বীমা') || resultText.includes('Insurance'))
                   );
+                const eventHappinessLoss =
+                  card.kind === 'accident' && summary.uninsuredAccidentHappinessLoss
+                    ? -Math.abs(summary.uninsuredAccidentHappinessLoss)
+                    : card.kind === 'baby'
+                      ? 14
+                      : card.kind === 'divorce'
+                        ? -14
+                        : null;
 
                 return (
                   <div
                     key={card.id}
-                    className="rounded-2xl bg-[#EDE7DC] p-5 text-center text-[#1F2A28] shadow-[0_12px_28px_rgba(18,28,26,0.28)]"
+                    className="rounded-2xl bg-[#EDE7DC] p-5 text-center text-[#1F2A28] shadow-[0_12px_28px_rgba(8,14,12,0.32)]"
                   >
                     <div className="mb-3">
                       <TurnSummaryEventIllustration
@@ -295,7 +640,7 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
                           <button
                             type="button"
                             onClick={() => setShowInflationHelp((prev) => !prev)}
-                            className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-[#A8C7BB]/60 text-[#1F2A28] hover:bg-black/5"
+                            className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-[#8E9B97] text-[#1F2A28] hover:bg-black/5"
                             aria-label={isBn ? 'মুদ্রাস্ফীতি তথ্য' : 'Inflation info'}
                           >
                             <span className="font-mono text-[11px] font-bold">?</span>
@@ -307,8 +652,8 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
                     {card.kind === 'inflation' && showInflationHelp && (
                       <div className="mt-2 rounded-xl bg-[#E3DBD0] px-3 py-2 text-xs text-[#4A5653] leading-relaxed">
                         {isBn
-                          ? 'প্রতি বছর শেষে মুদ্রাস্ফীতি নির্ধারিত হয়। "+" চিহ্ন মানে পণ্য, বীমা, শিক্ষা ও জীবনযাত্রার খরচ সেই শতাংশ হারে বেড়েছে; আর নিচের ব্যাজ থেকে দেখতে পাবেন আগের বছরের তুলনায় মুদ্রাস্ফীতির হার বেড়েছে নাকি কমেছে।'
-                          : 'Inflation updates once per year. "+" means living expenses, insurance, and tuition rose by that percentage, and the badge below compares the new rate against last year.'}
+                          ? 'প্রতি বছর শেষে মুদ্রাস্ফীতি নির্ধারিত হয়। "+" চিহ্ন মানে পণ্য, বীমা, শিক্ষা ও জীবনযাত্রার খরচ সেই শতাংশ হারে বেড়েছে।'
+                          : 'Inflation updates once per year. "+" means living expenses, insurance, and tuition rose by that percentage.'}
                       </div>
                     )}
 
@@ -321,7 +666,7 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
                     {card.amountDisplay !== undefined && card.kind !== 'inflation' && (
                       <div
                         className={`mt-2.5 font-mono text-xl font-bold tabular-nums ${
-                          card.amountDisplay >= 0 ? 'text-[#16A34A]' : 'text-[#DC2626]'
+                          card.amountDisplay >= 0 ? 'text-[#1C9172]' : 'text-[#D65B5B]'
                         }`}
                       >
                         {card.amountDisplay >= 0
@@ -330,17 +675,40 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
                       </div>
                     )}
 
+                    {eventHappinessLoss !== null && (
+                      <div className="mt-2 inline-flex items-center justify-center gap-1.5">
+                        <span
+                          className={`font-mono text-base font-bold tabular-nums ${
+                            eventHappinessLoss >= 0 ? 'text-[#1C9172]' : 'text-[#D65B5B]'
+                          }`}
+                        >
+                          {formatSignedCount(eventHappinessLoss, isBn)}
+                        </span>
+                        <span
+                          className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-white ${
+                            eventHappinessLoss >= 0 ? 'bg-[#1F9D77]' : 'bg-[#F08686]'
+                          }`}
+                        >
+                          {eventHappinessLoss >= 0 ? (
+                            <Smile className="h-4 w-4" />
+                          ) : (
+                            <Frown className="h-4 w-4" />
+                          )}
+                        </span>
+                      </div>
+                    )}
+
                     {card.kind === 'inflation' && card.highlightPct !== undefined && (
                       <div className="mt-2.5 space-y-2">
                         <div
                           className={`inline-flex items-center justify-center gap-1.5 font-mono text-2xl font-extrabold tabular-nums ${
-                            card.highlightPct > 0 ? 'text-[#1F2A28]' : 'text-[#16A34A]'
+                            card.highlightPct > 0 ? 'text-[#1F2A28]' : 'text-[#1C9172]'
                           }`}
                         >
                           {card.highlightPct > 0 ? (
-                            <TrendingUp className="h-5 w-5 text-[#DC2626]" />
+                            <TrendingUp className="h-5 w-5 text-[#D65B5B]" />
                           ) : (
-                            <TrendingDown className="h-5 w-5 text-[#16A34A]" />
+                            <TrendingDown className="h-5 w-5 text-[#1C9172]" />
                           )}
                           <span>{card.highlightPct}%</span>
                         </div>
@@ -358,11 +726,11 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
                             >
                               {card.trendDeltaPct > 0
                                 ? isBn
-                                  ? `▲ গত বছরের (${card.previousPct ?? 0}%) তুলনায় +${card.trendDeltaPct}% বেড়েছে`
+                                  ? `▲ গত বছরের (${card.previousPct ?? 0}%) তুলনায় +${card.trendDeltaPct}% বেড়েছে`
                                   : `▲ Up +${card.trendDeltaPct}% vs last year (${card.previousPct ?? 0}%)`
                                 : card.trendDeltaPct < 0
                                   ? isBn
-                                    ? `▼ গত বছরের (${card.previousPct ?? 0}%) তুলনায় -${Math.abs(card.trendDeltaPct)}% কমেছে`
+                                    ? `▼ গত বছরের (${card.previousPct ?? 0}%) তুলনায় -${Math.abs(card.trendDeltaPct)}% কমেছে`
                                     : `▼ Down -${Math.abs(card.trendDeltaPct)}% vs last year (${card.previousPct ?? 0}%)`
                                   : isBn
                                     ? `গত বছরের সমান (${card.previousPct ?? 0}%)`
@@ -378,10 +746,10 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
                             >
                               {card.highlightPct > 0
                                 ? isBn
-                                  ? `▲ দাম ও খরচ +${card.highlightPct}% বেড়েছে`
+                                  ? `▲ দাম ও খরচ +${card.highlightPct}% বেড়েছে`
                                   : `▲ Prices & costs rose +${card.highlightPct}%`
                                 : isBn
-                                  ? 'মূল্য স্থিতিশীল (বাড়েনি)'
+                                  ? 'মূল্য স্থিতিশীল (বাড়েনি)'
                                   : 'Prices stable (0%)'}
                             </span>
                           )}
@@ -401,16 +769,16 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
           </section>
         )}
 
-        {/* Black Swan quick alert banner if Black Swan happened and wasn't already clear */}
+        {/* Black Swan quick alert banner if not already rendered in eventCards */}
         {summary.blackSwanTriggered && !eventCards.some((c) => c.kind === 'black_swan') && (
           <div className="rounded-xl bg-[#F3E2DF] border border-[#D19E98] p-4 text-[#1F2A28] flex items-center gap-3">
             <AlertTriangle className="h-5 w-5 text-[#1F2A28] shrink-0" />
-            <div className="text-xs sm:text-sm">{t.turnSummary.blackSwanTitle}</div>
+            <div className="text-xs sm:text-sm font-semibold">{t.turnSummary.blackSwanTitle}</div>
           </div>
         )}
 
         {/* Collapsible Cashflow & Actions Breakdown */}
-        <section className="rounded-2xl bg-[#EDE7DC] text-[#1F2A28] shadow-md overflow-hidden">
+        <section className="rounded-2xl bg-[#EDE7DC] text-[#1F2A28] shadow-[0_10px_24px_rgba(8,14,12,0.28)] overflow-hidden">
           <button
             type="button"
             onClick={() => setShowDetails((prev) => !prev)}
@@ -425,8 +793,8 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
                 <span
                   className={
                     summary.netTurnCashChange >= 0
-                      ? 'font-bold text-[#16A34A]'
-                      : 'font-bold text-[#DC2626]'
+                      ? 'font-bold text-[#1C9172]'
+                      : 'font-bold text-[#D65B5B]'
                   }
                 >
                   {formatCurrency(summary.netTurnCashChange, true)}
@@ -442,17 +810,16 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
 
           {showDetails && (
             <div className="px-4 pb-4 pt-2 border-t border-[#C9C1B2] space-y-3 text-xs sm:text-sm">
-              {/* Income & Expense lines */}
               <div className="space-y-1.5 font-mono tabular-nums">
                 <div className="flex justify-between">
                   <span className="font-sans text-[#535F5B]">{t.turnSummary.salaryReceived}</span>
-                  <span className="font-bold text-[#16A34A]">
+                  <span className="font-bold text-[#1C9172]">
                     +{formatCurrency(summary.salaryReceived)}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="font-sans text-[#535F5B]">{t.turnSummary.passiveReceived}</span>
-                  <span className="font-bold text-[#16A34A]">
+                  <span className="font-bold text-[#1C9172]">
                     +{formatCurrency(summary.passiveIncomeReceived)}
                   </span>
                 </div>
@@ -462,7 +829,7 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
                     {passiveBreakdown.map((item) => (
                       <div key={item.label} className="flex justify-between gap-2">
                         <span className="font-sans text-[#535F5B]">{item.label}</span>
-                        <span className="font-bold text-[#16A34A]">+{formatCurrency(item.val)}</span>
+                        <span className="font-bold text-[#1C9172]">+{formatCurrency(item.val)}</span>
                       </div>
                     ))}
                   </div>
@@ -471,7 +838,7 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
                 {summary.activeBusinessRevenue > 0 && (
                   <div className="flex justify-between">
                     <span className="font-sans text-[#535F5B]">{t.turnSummary.activeBizRev}</span>
-                    <span className="font-bold text-[#16A34A]">
+                    <span className="font-bold text-[#1C9172]">
                       +{formatCurrency(summary.activeBusinessRevenue)}
                     </span>
                   </div>
@@ -481,28 +848,28 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
 
                 <div className="flex justify-between">
                   <span className="font-sans text-[#535F5B]">{t.turnSummary.livingPaid}</span>
-                  <span className="font-bold text-[#DC2626]">
+                  <span className="font-bold text-[#D65B5B]">
                     -{formatCurrency(summary.livingExpensesPaid)}
                   </span>
                 </div>
                 {(summary.insurancePaid ?? 0) > 0 && (
                   <div className="flex justify-between">
                     <span className="font-sans text-[#535F5B]">{t.turnSummary.insurancePaid}</span>
-                    <span className="font-bold text-[#DC2626]">
+                    <span className="font-bold text-[#D65B5B]">
                       -{formatCurrency(summary.insurancePaid ?? 0)}
                     </span>
                   </div>
                 )}
                 <div className="flex justify-between">
                   <span className="font-sans text-[#535F5B]">{t.turnSummary.loanPaid}</span>
-                  <span className="font-bold text-[#DC2626]">
+                  <span className="font-bold text-[#D65B5B]">
                     -{formatCurrency(summary.loanPaymentsPaid)}
                   </span>
                 </div>
                 {summary.businessExpensesPaid > 0 && (
                   <div className="flex justify-between">
                     <span className="font-sans text-[#535F5B]">{t.turnSummary.bizExpPaid}</span>
-                    <span className="font-bold text-[#DC2626]">
+                    <span className="font-bold text-[#D65B5B]">
                       -{formatCurrency(summary.businessExpensesPaid)}
                     </span>
                   </div>
@@ -510,7 +877,7 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
                 {summary.propertyExpensesPaid > 0 && (
                   <div className="flex justify-between">
                     <span className="font-sans text-[#535F5B]">{t.turnSummary.propMaintPaid}</span>
-                    <span className="font-bold text-[#DC2626]">
+                    <span className="font-bold text-[#D65B5B]">
                       -{formatCurrency(summary.propertyExpensesPaid)}
                     </span>
                   </div>
@@ -530,9 +897,9 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
                       <span
                         className={`font-mono font-bold shrink-0 ${
                           act.amount > 0
-                            ? 'text-[#16A34A]'
+                            ? 'text-[#1C9172]'
                             : act.amount < 0
-                              ? 'text-[#DC2626]'
+                              ? 'text-[#D65B5B]'
                               : 'text-[#535F5B]'
                         }`}
                       >
@@ -548,7 +915,7 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
                   <span className="font-semibold text-[#535F5B]">
                     {isBn ? 'বর্তমান বার্ষিক মুদ্রাস্ফীতির হার' : 'Current Annual Inflation Rate'}
                   </span>
-                  <span className="font-mono font-bold text-[#DC2626] tabular-nums">
+                  <span className="font-mono font-bold text-[#D65B5B] tabular-nums">
                     +{summary.inflationRateCurrent}%
                   </span>
                 </div>
@@ -564,15 +931,17 @@ export const TurnSummaryModal: React.FC<TurnSummaryModalProps> = ({
             </div>
           )}
         </section>
+      </div>
 
-        {/* Bottom Action Buttons */}
-        <div className="pt-1 space-y-2.5">
+      {/* Sticky Bottom Continue Button matching app palette */}
+      <div className="sticky bottom-0 z-20 w-full bg-gradient-to-t from-[#182522] via-[#182522]/95 to-transparent px-4 pt-3 pb-[calc(16px+env(safe-area-inset-bottom,0px))]">
+        <div className="mx-auto max-w-lg">
           <button
             type="button"
             onClick={onClose}
-            className="w-full min-h-[54px] rounded-xl bg-[#2F6F5E] hover:bg-[#255B4D] active:scale-[0.99] px-6 py-3 text-base font-bold text-[#F8F5EF] shadow-[0_12px_28px_rgba(18,28,26,0.28)] transition-all"
+            className="w-full min-h-[54px] rounded-2xl bg-[#2F6F5E] hover:bg-[#255B4D] active:scale-[0.99] px-6 py-3 text-base font-bold text-[#F5F1E8] shadow-[0_10px_28px_rgba(8,14,12,0.45)] transition-all"
           >
-            {isBn ? 'চালিয়ে যান' : t.turnSummary.continueBtn}
+            {isBn ? 'চালিয়ে যান' : t.turnSummary.continueBtn}
           </button>
         </div>
       </div>

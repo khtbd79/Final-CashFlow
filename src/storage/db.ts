@@ -322,8 +322,18 @@ export function normalizeGameState(state: GameState): GameState {
         : 1,
     maritalStatus: state.maritalStatus ?? 'single',
     childrenCount: typeof state.childrenCount === 'number' ? state.childrenCount : 0,
-    marriageCount: typeof state.marriageCount === 'number' ? state.marriageCount : 0,
-    divorceCount: typeof state.divorceCount === 'number' ? state.divorceCount : 0,
+    marriageCount:
+      typeof state.marriageCount === 'number' && state.marriageCount > 0
+        ? state.marriageCount
+        : state.maritalStatus === 'married' || state.maritalStatus === 'divorced'
+          ? 1
+          : 0,
+    divorceCount:
+      typeof state.divorceCount === 'number' && state.divorceCount > 0
+        ? state.divorceCount
+        : state.maritalStatus === 'divorced'
+          ? 1
+          : 0,
     zakatAccrualMonths: 0,
     zakatDueBalance: 0,
     zakatPaidTotal: 0,

@@ -1,6 +1,6 @@
-import cardAmexImg from '../assets/images/card_amex.webp';
-import cardMastercardImg from '../assets/images/card_mastercard.webp';
-import cardVisaImg from '../assets/images/card_visa.webp';
+import cardAmexImg from '../assets/images/card_amex.webp?inline';
+import cardMastercardImg from '../assets/images/card_mastercard.webp?inline';
+import cardVisaImg from '../assets/images/card_visa.webp?inline';
 import { CreditCardId, LanguageCode } from '../types/game';
 
 export const CREDIT_CARD_MIN_BALANCE = 15000;
@@ -126,12 +126,20 @@ export function getEligibleCreditLimit(
   return card.creditLimit + steps * card.limitStepIncrease;
 }
 
+let cardImagesPreloaded = false;
+const decodedCardImageCache: HTMLImageElement[] = [];
+
 export function preloadCreditCardImages(): void {
-  if (typeof Image === 'undefined') return;
+  if (cardImagesPreloaded || typeof Image === 'undefined') return;
+  cardImagesPreloaded = true;
   CREDIT_CARD_PRODUCTS.forEach((card) => {
     const img = new Image();
     img.decoding = 'async';
+    if ('fetchPriority' in img) {
+      (img as HTMLImageElement & { fetchPriority?: string }).fetchPriority = 'high';
+    }
     img.src = card.image;
+    decodedCardImageCache.push(img);
     if (typeof img.decode === 'function') {
       img.decode().catch(() => {});
     }

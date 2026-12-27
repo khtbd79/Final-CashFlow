@@ -335,12 +335,13 @@ export const CreditCardsView: React.FC<CreditCardsViewProps> = ({
                   key={card.id}
                   className="rounded-2xl border border-[#C9C1B2] bg-[#EDE7DC] p-4 text-[#1F2A28] shadow-[0_10px_24px_rgba(18,28,26,0.22)] space-y-3"
                 >
-                  <div className="w-full overflow-hidden rounded-[12px] shadow-[0_10px_22px_rgba(14,22,20,0.34)]">
+                  <div className="w-full overflow-hidden rounded-[12px] bg-[#1E2C29] shadow-[0_10px_22px_rgba(14,22,20,0.34)]">
                     <img
                       src={card.image}
                       alt={cardName}
                       loading="eager"
                       decoding="sync"
+                      fetchPriority="high"
                       referrerPolicy="no-referrer"
                       className={`w-full aspect-[1.586/1] object-cover block ${
                         unlocked ? '' : 'opacity-90'
@@ -401,7 +402,7 @@ export const CreditCardsView: React.FC<CreditCardsViewProps> = ({
                       ? `${name} লক আছে (${reqLabel} প্রয়োজন)`
                       : `${name} locked (requires ${reqLabel})`
                 }
-                className={`w-full overflow-hidden rounded-[14px] shadow-[0_14px_28px_rgba(14,22,20,0.42)] transition-transform duration-150 focus:outline-none ${
+                className={`w-full overflow-hidden rounded-[14px] bg-[#1E2C29] shadow-[0_14px_28px_rgba(14,22,20,0.42)] transition-transform duration-150 focus:outline-none ${
                   unlocked
                     ? 'cursor-pointer hover:scale-[1.015] active:scale-[0.985]'
                     : 'cursor-not-allowed'
@@ -412,6 +413,7 @@ export const CreditCardsView: React.FC<CreditCardsViewProps> = ({
                   alt={name}
                   loading="eager"
                   decoding="sync"
+                  fetchPriority="high"
                   referrerPolicy="no-referrer"
                   className={`w-full aspect-[1.586/1] object-cover block ${
                     unlocked ? '' : 'opacity-90'

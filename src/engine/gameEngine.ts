@@ -83,7 +83,7 @@ import {
   TurnInvestmentResultItem,
   TurnSummary,
 } from '../types/game';
-import { generateTurnEvents } from './events';
+import { computeIndieFilmTerms, generateTurnEvents } from './events';
 import {
   buildInitialLoansForProfession,
   calculateMonthlyLoanPayment,
@@ -338,6 +338,8 @@ export function createNewGame(professionId: string): GameState {
       assetsCount: 0,
       propertiesCount: 0,
       activeAnnualTemplateIds: [],
+      childrenCount: 0,
+      divorceCount: 0,
     }
   );
 
@@ -899,7 +901,12 @@ export function advanceMonth(
   }
 
   const pendingVentures = state.pendingVentureDeals ?? [];
+  const carriedVentureDeals: PendingVentureDeal[] = [];
   for (const venture of pendingVentures) {
+    if (venture.settlesAtTurn !== undefined && nextTurn < venture.settlesAtTurn) {
+      carriedVentureDeals.push(venture);
+      continue;
+    }
     settledEventIds.add(venture.eventId);
     const succeeded = venture.winChance >= 1 || randomFloat() < venture.winChance;
     if (succeeded) {
@@ -1171,7 +1178,7 @@ export function advanceMonth(
       (nextTurn >= 10 && runningCash >= 2500);
     const babyRoll = randomFloat();
     const divorceProb = (state.happiness ?? 70) < 62 ? 0.085 : 0.04;
-    if (hasFamilySolvency && nextChildrenCount < 5 && babyRoll < 0.065) {
+    if (hasFamilySolvency && nextChildrenCount === 0 && babyRoll < 0.065) {
       babyBornThisTurn = true;
       nextChildrenCount += 1;
       familyHappinessDelta += 14;
@@ -1203,7 +1210,11 @@ export function advanceMonth(
       notes.push(
         `New Baby Born! Childcare added +${formatCurrency(monthlyCareFood + monthlyCareEdu)}/mo.`
       );
-    } else if ((hasFamilySolvency || (state.happiness ?? 70) < 60) && randomFloat() < divorceProb) {
+    } else if (
+      nextDivorceCount === 0 &&
+      (hasFamilySolvency || (state.happiness ?? 70) < 60) &&
+      randomFloat() < divorceProb
+    ) {
       divorceThisTurn = true;
       nextMaritalStatus = 'divorced';
       nextDivorceCount += 1;
@@ -1319,16 +1330,73 @@ export function advanceMonth(
     }
   }
 
-  // 11. Silently auto-settle all unresolved opportunities/events at end of month
+  // 11. Handle opportunity lifetimes:
+  // - persistent: stays until bought/accepted or explicitly declined
+  // - annual: carries forward for 12 months with remainingMonths countdown
+  // - monthly: expires at the end of the month
   const unresolvedPending = state.pendingEvents.filter((e) => !e.resolved);
   const carriedAnnualEvents: GameEventCard[] = [];
-  const expiredOpportunities: GameEventCard[] = unresolvedPending.map((e) => ({
-    ...e,
-    resolved: true,
-    resolutionNote: ignoreEvents
-      ? 'Ignored (Events disabled).'
-      : 'Auto-settled at end of month.',
-  }));
+  const expiredOpportunities: GameEventCard[] = [];
+
+  for (const e of unresolvedPending) {
+    if (ignoreEvents) {
+      expiredOpportunities.push({
+        ...e,
+        resolved: true,
+        resolutionNote: 'Ignored (Events disabled).',
+      });
+      continue;
+    }
+    if (e.durationType === 'persistent') {
+      if (e.templateId === 'opp_act_indie_film') {
+        const indieTerms = computeIndieFilmTerms(nextTurn, nextInflationMultiplier);
+        carriedAnnualEvents.push({
+          ...e,
+          financialImpactSummary: `Stays until funded · Cost ${formatCurrency(indieTerms.cost)} · Payout ${indieTerms.payoutLabel} · High risk`,
+          choices: e.choices.map((ch) =>
+            ch.id === 'fund_venture'
+              ? {
+                  ...ch,
+                  label: `Invest ${formatCurrency(indieTerms.cost)}`,
+                  amount: indieTerms.cost,
+                  secondaryAmount: indieTerms.maxPayout,
+                  minReturnPct: 900,
+                  maxReturnPct: 4900,
+                  winChance: indieTerms.winChance,
+                }
+              : ch
+          ),
+        });
+      } else {
+        carriedAnnualEvents.push(e);
+      }
+      continue;
+    }
+    if (e.durationType === 'annual') {
+      const currentLeft =
+        e.remainingMonths ??
+        (e.expiresAtTurn !== undefined ? e.expiresAtTurn - state.currentTurn + 1 : 1);
+      const nextLeft = currentLeft - 1;
+      if (nextLeft > 0) {
+        carriedAnnualEvents.push({
+          ...e,
+          remainingMonths: nextLeft,
+        });
+      } else {
+        expiredOpportunities.push({
+          ...e,
+          resolved: true,
+          resolutionNote: 'Annual opportunity expired after 12 months.',
+        });
+      }
+      continue;
+    }
+    expiredOpportunities.push({
+      ...e,
+      resolved: true,
+      resolutionNote: 'Opportunity expired at end of month.',
+    });
+  }
 
   const recentIds = [...state.eventHistory, ...expiredOpportunities].map((e) => e.templateId);
   const eventSummary = computeFinancialSummary({
@@ -1365,6 +1433,8 @@ export function advanceMonth(
             (state.personalAssets ?? []).length,
           propertiesCount: updatedProperties.length,
           activeAnnualTemplateIds: carriedAnnualEvents.map((e) => e.templateId),
+          childrenCount: nextChildrenCount,
+          divorceCount: nextDivorceCount,
         }
       );
 
@@ -1437,7 +1507,7 @@ export function advanceMonth(
     market: nextMarket,
     pendingEvents: [...newEvents, ...carriedAnnualEvents],
     pendingOpportunityDeals: [],
-    pendingVentureDeals: [],
+    pendingVentureDeals: carriedVentureDeals,
     pendingLotteryTickets: [],
     pendingLotteryCosts: {},
     turnActivityCards: [],
@@ -3341,6 +3411,53 @@ export function resolveEventChoice(
 
     case 'cash_delta': {
       let delta = choice.amount ?? 0;
+      if (choice.id === 'accept_gig' && delta > 0) {
+        const legacyCost = Math.max(100, Math.round((delta * 0.16) / 10) * 10);
+        const grossPayout = Math.max(legacyCost + 200, roundMoney(delta));
+        if (workingState.cash < legacyCost) {
+          return {
+            state,
+            error:
+              lang === 'bn'
+                ? `যাতায়াত ও প্রস্তুতি খরচের জন্য ${formatCurrency(legacyCost)} নগদ প্রয়োজন।`
+                : `Need ${formatCurrency(legacyCost)} cash to cover travel & prep expenses.`,
+          };
+        }
+        const afterExpenseCash = roundMoney(workingState.cash - legacyCost);
+        const netGain = roundMoney(grossPayout - legacyCost);
+        const nextCashLegacy = roundMoney(afterExpenseCash + grossPayout);
+        workingState.cash = nextCashLegacy;
+        workingState.realizedInvestmentPnL = roundMoney(
+          (workingState.realizedInvestmentPnL ?? 0) + netGain
+        );
+        let legacyTxs = appendTx(
+          workingState.transactions,
+          workingState.currentTurn,
+          workingState.year,
+          workingState.month,
+          'Event',
+          `Travel & Prep Expense: ${eventCard.title}`,
+          -legacyCost,
+          afterExpenseCash
+        );
+        legacyTxs = appendTx(
+          legacyTxs,
+          workingState.currentTurn,
+          workingState.year,
+          workingState.month,
+          'Event',
+          `Contract Fee Credited: ${eventCard.title} (+${formatCurrency(grossPayout)})`,
+          grossPayout,
+          nextCashLegacy
+        );
+        workingState.transactions = legacyTxs;
+        resolutionNote = `Paid ${formatCurrency(legacyCost)} · Earned ${formatCurrency(grossPayout)}`;
+        toastNote =
+          lang === 'bn'
+            ? `খরচ ${formatCurrency(legacyCost)} বাদে ${formatCurrency(grossPayout)} আয় মূল ব্যালেন্সে যোগ হয়েছে।`
+            : `Earned ${formatCurrency(grossPayout)} after paying ${formatCurrency(legacyCost)} cost.`;
+        break;
+      }
       const insuredMedical = eventCard.templateId === 'exp_medical' && workingState.healthInsured;
       const ownedPersonalAssets = workingState.personalAssets ?? [];
       const insuredAsset =
@@ -3540,15 +3657,20 @@ export function resolveEventChoice(
 
     case 'venture_opportunity': {
       const investCost = Math.max(100, roundMoney(choice.amount ?? 1400));
+      const termMonths = choice.termMonths;
       const isSignature =
         choice.id === 'fund_signature' || Boolean(eventCard.isCharacterSignature);
       const sigCfg = isSignature ? getCharacterSignatureConfig(workingState.professionId) : null;
       const maxPayout = sigCfg
         ? Math.round((investCost * (1 + sigCfg.maxReturnPct / 100)) / 10) * 10
-        : Math.max(investCost * 2, roundMoney(choice.secondaryAmount ?? investCost * 2.5));
+        : choice.maxReturnPct !== undefined
+          ? Math.round((investCost * (1 + choice.maxReturnPct / 100)) / 50) * 50
+          : Math.max(investCost * 2, roundMoney(choice.secondaryAmount ?? investCost * 2.5));
       const minPayout = sigCfg
         ? Math.round((investCost * (1 + sigCfg.minReturnPct / 100)) / 10) * 10
-        : Math.round((investCost * 1.8) / 50) * 50;
+        : choice.minReturnPct !== undefined
+          ? Math.round((investCost * (1 + choice.minReturnPct / 100)) / 50) * 50
+          : Math.round((investCost * 1.8) / 50) * 50;
       if (workingState.cash < investCost) {
         return {
           state,
@@ -3560,12 +3682,60 @@ export function resolveEventChoice(
       }
       const afterInvestCash = roundMoney(workingState.cash - investCost);
       const enCard = localizeEventCard(eventCard, 'en');
-      const winChance = sigCfg ? sigCfg.winChance : 0.55;
+      const bnCard = localizeEventCard(eventCard, 'bn');
+      const winChance = sigCfg ? sigCfg.winChance : (choice.winChance ?? 0.8);
+
+      // Fixed-term investment & resale deals (e.g. Restaurant Share, Shop Share, Land Flip, Movie Release, OTT Sale)
+      if (termMonths && termMonths > 0) {
+        workingState.cash = afterInvestCash;
+        const settlesAtTurn = workingState.currentTurn + termMonths;
+        const newDeal: PendingVentureDeal = {
+          id: uid('deal_term'),
+          eventId: eventCard.id,
+          templateId: eventCard.templateId,
+          kind: 'venture_opportunity',
+          titleEn: enCard.title,
+          titleBn: bnCard.title,
+          successDescEn: `Sold ${enCard.title} after ${termMonths}-month term for strong profit!`,
+          successDescBn: `${termMonths} মাস মেয়াদ শেষে ${bnCard.title} ভালো দামে বিক্রি হয়েছে!`,
+          failDescEn: `${enCard.title} returned principal with no extra profit.`,
+          failDescBn: `${bnCard.title}: মেয়াদ শেষে মূলধন নিরাপদে ফেরত এসেছে।`,
+          cost: investCost,
+          winChance,
+          payoutMin: minPayout,
+          payoutMax: maxPayout,
+          safeReturnOnMiss: true,
+          turnPurchased: workingState.currentTurn,
+          termMonths,
+          settlesAtTurn,
+        };
+        workingState.pendingVentureDeals = [...(workingState.pendingVentureDeals ?? []), newDeal];
+        workingState.transactions = appendTx(
+          workingState.transactions,
+          workingState.currentTurn,
+          workingState.year,
+          workingState.month,
+          'Event',
+          `Opportunity Investment: ${enCard.title} (${termMonths} mo term)`,
+          -investCost,
+          afterInvestCash
+        );
+        resolutionNote = `Invested ${formatCurrency(investCost)} (${termMonths} mo term)`;
+        toastNote =
+          lang === 'bn'
+            ? `${bnCard.title}-এ ${formatCurrency(investCost)} বিনিয়োগ হয়েছে (${termMonths} মাস পর ভালো দামে বিক্রি হবে)।`
+            : `Invested ${formatCurrency(investCost)} in ${enCard.title} (resells after ${termMonths} months).`;
+        break;
+      }
+
+      const isIndieFilm = eventCard.templateId === 'opp_act_indie_film';
       const succeeded = winChance >= 1 || randomFloat() < winChance;
       const payout = succeeded
         ? minPayout >= maxPayout
           ? roundMoney(minPayout)
-          : Math.round(randomRange(minPayout, maxPayout) / 10) * 10
+          : isIndieFilm
+            ? Math.round(randomRange(minPayout, maxPayout) / 500) * 500
+            : Math.round(randomRange(minPayout, maxPayout) / 10) * 10
         : sigCfg
           ? Math.round((investCost * 0.75) / 10) * 10
           : 0;
@@ -3598,13 +3768,22 @@ export function resolveEventChoice(
         );
       }
       workingState.transactions = nextTxs;
-      resolutionNote =
-        payout > 0 ? `Instant payout: ${formatCurrency(payout)}` : 'Opportunity unsuccessful';
+      resolutionNote = isIndieFilm
+        ? payout > 0
+          ? `Streaming deal closed! Sold for ${formatCurrency(payout)}`
+          : `No streaming buyout this time (-${formatCurrency(investCost)})`
+        : payout > 0
+          ? `Instant payout: ${formatCurrency(payout)}`
+          : 'Opportunity unsuccessful';
       toastNote =
         lang === 'bn'
-          ? payout > 0
-            ? `তাৎক্ষণিক পরিশোধ: ${formatCurrency(payout)} মূল ব্যালেন্সে যোগ হয়েছে।`
-            : `${formatCurrency(investCost)} বিনিয়োগ সফল হয়নি।`
+          ? isIndieFilm
+            ? payout > 0
+              ? `বড় স্ট্রিমিং চুক্তি! আপনার ইন্ডি ফিল্ম ${formatCurrency(payout)}-এ বিক্রি হয়েছে!`
+              : `এবার স্ট্রিমিং চুক্তি হয়নি — ${formatCurrency(investCost)} বিনিয়োগ সফল হয়নি।`
+            : payout > 0
+              ? `তাৎক্ষণিক পরিশোধ: ${formatCurrency(payout)} মূল ব্যালেন্সে যোগ হয়েছে।`
+              : `${formatCurrency(investCost)} বিনিয়োগ সফল হয়নি।`
           : resolutionNote;
       break;
     }
@@ -3655,6 +3834,58 @@ export function resolveEventChoice(
         lang === 'bn'
           ? `পারিশ্রমিক ${formatCurrency(honorarium)} সরাসরি মূল ব্যালেন্সে যোগ হয়েছে।`
           : `Speaker fee ${formatCurrency(honorarium)} added directly to cash.`;
+      break;
+    }
+
+    case 'side_hustle_opportunity': {
+      const expenseCost = Math.max(100, roundMoney(choice.amount ?? 180));
+      const payout = Math.max(
+        expenseCost + 200,
+        roundMoney(choice.secondaryAmount ?? expenseCost + 800)
+      );
+      if (workingState.cash < expenseCost) {
+        return {
+          state,
+          error:
+            lang === 'bn'
+              ? `যাতায়াত ও প্রস্তুতি খরচের জন্য ${formatCurrency(expenseCost)} নগদ প্রয়োজন।`
+              : `Need ${formatCurrency(expenseCost)} cash to cover travel & prep expenses.`,
+        };
+      }
+      const afterExpenseCash = roundMoney(workingState.cash - expenseCost);
+      const enCard = localizeEventCard(eventCard, 'en');
+      const netProfit = roundMoney(payout - expenseCost);
+      const nextCash = roundMoney(afterExpenseCash + payout);
+      workingState.cash = nextCash;
+      workingState.realizedInvestmentPnL = roundMoney(
+        (workingState.realizedInvestmentPnL ?? 0) + netProfit
+      );
+      let nextTxs = appendTx(
+        workingState.transactions,
+        workingState.currentTurn,
+        workingState.year,
+        workingState.month,
+        'Event',
+        `Travel & Prep Expense: ${enCard.title}`,
+        -expenseCost,
+        afterExpenseCash
+      );
+      nextTxs = appendTx(
+        nextTxs,
+        workingState.currentTurn,
+        workingState.year,
+        workingState.month,
+        'Event',
+        `Contract Fee Credited: ${enCard.title} (+${formatCurrency(payout)})`,
+        payout,
+        nextCash
+      );
+      workingState.transactions = nextTxs;
+      resolutionNote = `Paid ${formatCurrency(expenseCost)} · Earned ${formatCurrency(payout)}`;
+      toastNote =
+        lang === 'bn'
+          ? `খরচ ${formatCurrency(expenseCost)} বাদে ${formatCurrency(payout)} আয় মূল ব্যালেন্সে যোগ হয়েছে।`
+          : `Earned ${formatCurrency(payout)} after paying ${formatCurrency(expenseCost)} cost.`;
       break;
     }
 
@@ -3742,11 +3973,17 @@ export function resolveEventChoice(
     }
 
     case 'new_baby': {
+      if ((workingState.childrenCount ?? 0) >= 1) {
+        resolutionNote = 'Already have a child.';
+        toastNote =
+          lang === 'bn' ? 'সন্তান জীবনে একবারই হয়।' : resolutionNote;
+        break;
+      }
       const birthCost = choice.amount ?? 700;
       const monthlyCare = choice.secondaryAmount ?? 220;
       const paid = Math.min(Math.max(0, workingState.cash), birthCost);
       workingState.cash = roundMoney(workingState.cash - paid);
-      workingState.childrenCount = (workingState.childrenCount ?? 0) + 1;
+      workingState.childrenCount = 1;
       workingState.happiness = (workingState.happiness ?? 70) + 14;
       const addFood = Math.round(monthlyCare * 0.42);
       const addEdu = Math.round(monthlyCare * 0.58);
@@ -3776,11 +4013,20 @@ export function resolveEventChoice(
     }
 
     case 'divorce': {
+      if (
+        (workingState.divorceCount ?? 0) >= 1 ||
+        workingState.maritalStatus !== 'married'
+      ) {
+        resolutionNote = 'Divorce can happen only once.';
+        toastNote =
+          lang === 'bn' ? 'বিবাহ বিচ্ছেদ জীবনে একবারই হতে পারে।' : resolutionNote;
+        break;
+      }
       const legalFee = choice.amount ?? 1500;
       const paid = Math.min(Math.max(0, workingState.cash), legalFee);
       workingState.cash = roundMoney(workingState.cash - paid);
       workingState.maritalStatus = 'divorced';
-      workingState.divorceCount = (workingState.divorceCount ?? 0) + 1;
+      workingState.divorceCount = 1;
       workingState.happiness = Math.max(0, (workingState.happiness ?? 70) - 15);
       if (paid > 0) {
         workingState.transactions = appendTx(
@@ -3959,10 +4205,22 @@ export function marryPartner(
   state: GameState,
   lang: LanguageCode = 'en'
 ): EngineActionResult {
-  if ((state.maritalStatus ?? 'single') === 'married') {
+  const currentMarital = state.maritalStatus ?? 'single';
+  if (
+    currentMarital === 'married' ||
+    currentMarital === 'divorced' ||
+    (state.marriageCount ?? 0) >= 1
+  ) {
     return {
       state,
-      error: lang === 'bn' ? 'আপনি ইতিমধ্যেই বিবাহিত।' : 'You are already married.',
+      error:
+        currentMarital === 'married'
+          ? lang === 'bn'
+            ? 'আপনি ইতিমধ্যেই বিবাহিত।'
+            : 'You are already married.'
+          : lang === 'bn'
+            ? 'জীবনে একবারই বিয়ে করা সম্ভব।'
+            : 'Marriage is only allowed once.',
     };
   }
   const weddingCost = getWeddingCost(state);

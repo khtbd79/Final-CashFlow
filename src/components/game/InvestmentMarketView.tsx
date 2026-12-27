@@ -29,7 +29,11 @@ import {
   PropertyListing,
   RealEstateTierId,
 } from '../../types/game';
-import { RealEstateTierIllustration } from '../common/LifestyleIllustrations';
+import {
+  InvestmentCategoryIconId,
+  InvestmentCategoryIllustration,
+  RealEstateTierIllustration,
+} from '../common/LifestyleIllustrations';
 import { scrollToTopInstant } from '../../utils/scroll';
 
 type OverviewOrCategory = 'overview' | InvestmentSheetCategory | 'real_estate';
@@ -392,10 +396,10 @@ const CreamSplineChart: React.FC<{ values: number[] }> = React.memo(({ values })
 });
 
 const REAL_ESTATE_TIER_GRADIENTS: Record<RealEstateTierId, string> = {
-  economy: 'bg-gradient-to-b from-[#E4F2FF] to-[#8CD0FC]',
-  standard: 'bg-gradient-to-b from-[#F4EBFF] to-[#B78BF7]',
-  premium: 'bg-gradient-to-b from-[#FFFBE4] to-[#F3DD63]',
-  luxury: 'bg-gradient-to-b from-[#FFF1E5] to-[#F79F5B]',
+  economy: 'bg-gradient-to-b from-[#EDF3F0] to-[#D2E2DB] border border-[#B5CEC3]',
+  standard: 'bg-gradient-to-b from-[#EAF0F1] to-[#CEDAD9] border border-[#B2C4C4]',
+  premium: 'bg-gradient-to-b from-[#F3EFE6] to-[#DDD5C5] border border-[#C6BCAE]',
+  luxury: 'bg-gradient-to-b from-[#F5EFE3] to-[#E1D3B6] border border-[#CAB894]',
 };
 
 const REAL_ESTATE_TIERS = REAL_ESTATE_TIER_LISTINGS.map((entry) => ({
@@ -405,19 +409,19 @@ const REAL_ESTATE_TIERS = REAL_ESTATE_TIER_LISTINGS.map((entry) => ({
 
 const REAL_ESTATE_SERIES: { color: string; values: number[] }[] = [
   {
-    color: '#F98D46',
+    color: '#B88E4F',
     values: [68, 76, 82, 92, 54, 62, 70, 81, 93, 96, 98],
   },
   {
-    color: '#DED03A',
+    color: '#8C6239',
     values: [28, 30, 34, 36, 25, 29, 36, 40, 46, 51, 55],
   },
   {
-    color: '#A78BFA',
+    color: '#4B6F78',
     values: [13, 14, 15, 17, 12, 14, 16, 18, 21, 24, 25],
   },
   {
-    color: '#60B5F7',
+    color: '#2F6F5E',
     values: [7, 7.5, 8, 9, 6.5, 7.5, 8.5, 9.5, 11, 12, 13],
   },
 ];
@@ -517,7 +521,6 @@ interface InvestmentMarketViewProps {
   onWithdrawCategory?: (category: InvestmentSheetCategory) => void;
   onBuyProperty: (listing: PropertyListing, useFinancing: boolean) => void;
   onSellProperty: (propertyId: string) => void;
-  onNavigate: (section: NavSection) => void;
   onSheetOpenChange?: (open: boolean) => void;
 }
 
@@ -533,7 +536,6 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
   onWithdrawFixedAmount,
   onBuyProperty,
   onSellProperty,
-  onNavigate,
   onSheetOpenChange,
 }) => {
   const t = getT(language);
@@ -585,13 +587,6 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
   const realEstatePnl = summary.realEstateAsset - realEstateCost;
   const realEstatePct = realEstateCost > 0 ? (realEstatePnl / realEstateCost) * 100 : 0;
 
-  const businessCost = game.businesses.reduce(
-    (acc, b) => acc + (b.purchasePrice || b.initialInvestment),
-    0
-  );
-  const businessPnl = summary.businessesAsset - businessCost;
-  const businessPct = businessCost > 0 ? (businessPnl / businessCost) * 100 : 0;
-
   const formatDeltaSummary = (pnl: number, pct: number) =>
     `${pnl > 0 ? '+' : ''}${formatCurrency(pnl)} (${pct > 0 ? '+' : ''}${pct.toFixed(0)}%)`;
 
@@ -619,7 +614,7 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
   };
 
   const overviewCards: {
-    id: string;
+    id: InvestmentCategoryIconId;
     title: string;
     label: string;
     amount: number;
@@ -691,19 +686,6 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
       subtextTone: goldPnl > 0 ? 'pos' : goldPnl < 0 ? 'neg' : 'neutral',
       wavePath: WAVE_PATHS[4],
       onClick: () => openCategorySheet('gold'),
-    },
-    {
-      id: 'businesses',
-      title: t.market.businessesCardTitle,
-      label: t.market.investedLabel,
-      amount: summary.businessesAsset,
-      subtext:
-        summary.businessIncome > 0
-          ? `+${formatCurrency(summary.businessIncome)}${t.common.perMonth}`
-          : formatDeltaSummary(businessPnl, businessPct),
-      subtextTone: summary.businessIncome > 0 || businessPnl > 0 ? 'pos' : 'neutral',
-      wavePath: WAVE_PATHS[5],
-      onClick: () => onNavigate('businesses'),
     },
   ];
 
@@ -1116,7 +1098,7 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
               key={card.id}
               type="button"
               onClick={card.onClick}
-              className="group relative overflow-hidden rounded-2xl border border-[#C9C1B2] bg-[#EDE7DC] shadow-[0_12px_28px_rgba(18,28,26,0.26)] hover:bg-[#E3DBD0] hover:border-[#A8C7BB] hover:border-t-[#2F6F5E] active:bg-[#DCE6E2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F6F5E] p-5 text-left text-[#1F2A28] transition-all min-h-[150px] flex flex-col justify-between"
+              className="group relative overflow-hidden rounded-2xl border border-[#C9C1B2] bg-[#EDE7DC] shadow-[0_12px_28px_rgba(18,28,26,0.26)] hover:bg-[#E3DBD0] hover:border-[#A8C7BB] hover:border-t-[#2F6F5E] active:bg-[#DCE6E2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F6F5E] p-4 sm:p-5 text-left text-[#1F2A28] transition-all min-h-[132px] flex items-center gap-3.5 sm:gap-4"
             >
               <svg
                 viewBox="0 0 360 120"
@@ -1128,38 +1110,47 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
                   d={card.wavePath}
                   fill="none"
                   stroke="#2F6F5E"
-                  strokeOpacity="0.28"
-                  strokeWidth="4.5"
+                  strokeOpacity="0.18"
+                  strokeWidth="4"
                   strokeLinecap="round"
                 />
               </svg>
 
-              <div className="relative z-10 flex items-center gap-2.5">
-                <TrendingUp className="h-5 w-5 text-[#2F6F5E] shrink-0" />
-                <span className="font-display text-xl font-extrabold text-[#1F2A28] group-hover:text-[#DC2626] transition-colors">
-                  {card.title}
-                </span>
+              <div className="relative z-10 shrink-0 transition-transform duration-200 group-hover:scale-[1.03]">
+                <InvestmentCategoryIllustration
+                  categoryId={card.id}
+                  className="w-[82px] h-[82px] sm:w-24 sm:h-24"
+                />
               </div>
 
-              <div className="relative z-10 text-right pt-6">
-                <div className="flex items-baseline justify-end gap-2">
-                  <span className="text-sm sm:text-base font-semibold text-[#535F5B] whitespace-nowrap">
-                    {card.label}
-                  </span>
-                  <span className="font-mono text-2xl sm:text-4xl font-bold text-[#1F2A28] tabular-nums whitespace-nowrap">
-                    {formatCurrency(card.amount)}
+              <div className="relative z-10 flex-1 min-w-0 flex flex-col justify-between self-stretch">
+                <div className="flex items-center gap-2">
+                  <TrendingUp className="h-4 w-4 text-[#2F6F5E] shrink-0" />
+                  <span className="font-display text-lg sm:text-xl font-extrabold text-[#1F2A28] group-hover:text-[#2F6F5E] transition-colors truncate">
+                    {card.title}
                   </span>
                 </div>
-                <div
-                  className={`mt-1 font-mono text-sm sm:text-base font-bold tabular-nums ${
-                    card.subtextTone === 'pos'
-                      ? 'text-[#16A34A]'
-                      : card.subtextTone === 'neg'
-                        ? 'text-[#DC2626]'
-                        : 'text-[#535F5B]'
-                  }`}
-                >
-                  {card.subtext}
+
+                <div className="text-right pt-3">
+                  <div className="flex items-baseline justify-end gap-1.5 flex-wrap">
+                    <span className="text-xs sm:text-sm font-semibold text-[#535F5B] whitespace-nowrap">
+                      {card.label}
+                    </span>
+                    <span className="font-mono text-2xl sm:text-3xl font-bold text-[#1F2A28] tabular-nums whitespace-nowrap">
+                      {formatCurrency(card.amount)}
+                    </span>
+                  </div>
+                  <div
+                    className={`mt-0.5 font-mono text-xs sm:text-sm font-bold tabular-nums ${
+                      card.subtextTone === 'pos'
+                        ? 'text-[#16A34A]'
+                        : card.subtextTone === 'neg'
+                          ? 'text-[#DC2626]'
+                          : 'text-[#535F5B]'
+                    }`}
+                  >
+                    {card.subtext}
+                  </div>
                 </div>
               </div>
             </button>
@@ -1224,9 +1215,15 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
 
             {/* Title & (?) Help Row */}
             <div className="mt-5 flex items-center justify-between gap-3">
-              <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#1F2A28]">
-                {sheetData.title}
-              </h3>
+              <div className="flex items-center gap-3 min-w-0">
+                <InvestmentCategoryIllustration
+                  categoryId={sheetData.category as InvestmentCategoryIconId}
+                  className="w-11 h-11 sm:w-12 sm:h-12"
+                />
+                <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#1F2A28] truncate">
+                  {sheetData.title}
+                </h3>
+              </div>
 
               <button
                 type="button"
@@ -1446,9 +1443,15 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
 
             {/* Title & (?) Help Row */}
             <div className="mt-3 flex items-center justify-between gap-3">
-              <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#1F2A28]">
-                {t.market.realEstateCardTitle}
-              </h3>
+              <div className="flex items-center gap-3 min-w-0">
+                <InvestmentCategoryIllustration
+                  categoryId="real_estate"
+                  className="w-11 h-11 sm:w-12 sm:h-12"
+                />
+                <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#1F2A28] truncate">
+                  {t.market.realEstateCardTitle}
+                </h3>
+              </div>
 
               <button
                 type="button"
@@ -1476,22 +1479,22 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
               <div className="space-y-1 px-1">
                 {[
                   {
-                    color: '#60B5F7',
+                    color: '#2F6F5E',
                     name: t.market.reTierEconomy,
                     yieldTxt: t.market.reYieldEconomy,
                   },
                   {
-                    color: '#A78BFA',
+                    color: '#4B6F78',
                     name: t.market.reTierStandard,
                     yieldTxt: t.market.reYieldStandard,
                   },
                   {
-                    color: '#DED03A',
+                    color: '#8C6239',
                     name: t.market.reTierPremium,
                     yieldTxt: t.market.reYieldPremium,
                   },
                   {
-                    color: '#F98D46',
+                    color: '#B88E4F',
                     name: t.market.reTierLuxury,
                     yieldTxt: t.market.reYieldLuxury,
                   },
@@ -1549,8 +1552,8 @@ export const InvestmentMarketView: React.FC<InvestmentMarketViewProps> = ({
                       )}
                     </div>
 
-                    <div className="my-1.5 flex items-center justify-center shrink-0">
-                      <RealEstateTierIllustration tier={item.tier} className="w-28 h-24" />
+                    <div className="my-2 flex items-center justify-center shrink-0">
+                      <RealEstateTierIllustration tier={item.tier} className="w-36 h-36 sm:w-40 sm:h-40" />
                     </div>
 
                     <div className="w-full space-y-2 shrink-0">

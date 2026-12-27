@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { Award, ChevronDown, Info, Landmark, PiggyBank, Settings, TrendingUp } from 'lucide-react';
 import { getT } from '../../data/i18n';
+import { getPlayableLifestyleCount } from '../../data/lifestyle';
 import { localizeProfession } from '../../data/localization';
+import { PROFESSIONS } from '../../data/professions';
 import { computeFinancialSummary } from '../../engine/finance';
-import { formatCurrency } from '../../engine/prng';
+import { formatCurrency, toBnDigits } from '../../engine/prng';
 import { GameSettings, GameState, LanguageCode } from '../../types/game';
 import { CashflowLogo } from '../common/CashflowLogo';
 import { CrimsonAmbientBg } from '../common/CrimsonAmbientBg';
@@ -40,6 +42,8 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({
   const savedProfName = activeSavedGame
     ? localizeProfession(activeSavedGame.professionId, settings.language).name
     : '';
+  const careerCount = PROFESSIONS.length;
+  const lifestyleCount = getPlayableLifestyleCount();
 
   const langOptions: { code: LanguageCode; label: string }[] = [
     { code: 'bn', label: t.common.langBanglaLabel },
@@ -124,9 +128,7 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({
                       <span className="opacity-55">•</span>
                       <span>
                         {t.yearLabel}{' '}
-                        {settings.language === 'bn'
-                          ? String(activeSavedGame.year).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)])
-                          : activeSavedGame.year}
+                        {isBn ? toBnDigits(activeSavedGame.year) : activeSavedGame.year}
                       </span>
                       <span className="opacity-55">•</span>
                       <span className="font-mono font-semibold tabular-nums text-[#2C6B59]">
@@ -164,7 +166,7 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({
               <div className="px-2 py-4">
                 <div className="flex items-center justify-center gap-1 font-mono text-lg sm:text-xl font-bold text-[#1F2A28]">
                   <PiggyBank className="h-4 w-4 text-[#1F2A28]" />
-                  <span>10</span>
+                  <span>{isBn ? toBnDigits(careerCount) : careerCount}</span>
                 </div>
                 <div className="mt-0.5 text-xs font-medium text-[#4D5B57]">
                   {isBn ? 'ভিন্ন পেশা' : 'Careers'}
@@ -174,7 +176,7 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({
               <div className="px-2 py-4">
                 <div className="flex items-center justify-center gap-1 font-mono text-lg sm:text-xl font-bold text-[#2C6B59]">
                   <Landmark className="h-4 w-4 text-[#2C6B59]" />
-                  <span>68+</span>
+                  <span>{isBn ? toBnDigits(lifestyleCount) : lifestyleCount}</span>
                 </div>
                 <div className="mt-0.5 text-xs font-medium text-[#4D5B57]">
                   {isBn ? 'লাইফস্টাইল' : 'Lifestyle'}
@@ -188,7 +190,7 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({
                   ) : (
                     <TrendingUp className="h-4 w-4 text-[#8C6A36]" />
                   )}
-                  <span>100%</span>
+                  <span>{isBn ? '১০০%' : '100%'}</span>
                 </div>
                 <div className="mt-0.5 text-xs font-medium text-[#4D5B57]">
                   {isBn ? 'অফলাইন' : 'Offline'}

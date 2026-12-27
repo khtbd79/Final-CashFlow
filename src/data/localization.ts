@@ -1,4 +1,4 @@
-import { formatCurrency } from '../engine/prng';
+import { formatCurrency, getMonthName, toBnDigits } from '../engine/prng';
 import {
   EventChoice,
   GameEventCard,
@@ -286,8 +286,8 @@ const EVENT_BN: Record<
   },
   opp_side_consulting: {
     title: 'সাপ্তাহিক পরামর্শ চুক্তি',
-    description: 'পরিচিত একটি প্রতিষ্ঠানের পক্ষ থেকে সাপ্তাহিক কর্মশালা ও পরামর্শ প্রদানের আমন্ত্রণ এসেছে।',
-    impact: 'তাৎক্ষণিক নগদ আয় (ঐচ্ছিক কাজ)',
+    description: 'পরিচিত একটি প্রতিষ্ঠানের পক্ষ থেকে সাপ্তাহিক কর্মশালা ও পরামর্শ প্রদানের আমন্ত্রণ এসেছে। যাতায়াত ও প্রস্তুতি খরচ আগে নিজেকে বহন করতে হবে।',
+    impact: 'যাতায়াত ও প্রস্তুতি খরচ বাদে নিট আয়',
   },
   opp_royalty_license: {
     title: 'ডিজিটাল টেমপ্লেট লাইসেন্সিং চুক্তি',
@@ -304,11 +304,43 @@ const EVENT_BN: Record<
     description: 'আপনাকে একটি গুরুত্বপূর্ণ স্বাস্থ্যসেবা বিষয়ক অনুষ্ঠানে বক্তৃতা দেওয়ার জন্য আমন্ত্রণ জানানো হয়েছে। বক্তৃতার পারিশ্রমিক অর্জনের জন্য একটি উপস্থাপনা দিন, তবে যাতায়াত খরচের কথাও মাথায় রাখবেন।',
     impact: 'বক্তার পারিশ্রমিক ও ভ্রমণ খরচ',
   },
+  // Universal timed resale deals
+  opp_restaurant_share: {
+    title: 'রেস্তোরাঁর শেয়ার',
+    description: 'জনপ্রিয় একটি রেস্তোরাঁর অংশীদারিত্ব শেয়ার কিনুন। ৬ মাস মেয়াদ শেষে বাজারদরে ভালো মুনাফায় আপনার শেয়ার বিক্রি হয়ে যাবে।',
+    impact: '৬ মাস মেয়াদ · মেয়াদ শেষে ভালো দামে বিক্রি',
+  },
+  opp_shop_share: {
+    title: 'দোকানের শেয়ার',
+    description: 'ব্যস্ত এলাকার একটি দোকানের সম্প্রসারণে ৪ মাসের জন্য শেয়ার নিন। মেয়াদ শেষে ভালো লাভে শেয়ারটি বিক্রি হয়ে যাবে।',
+    impact: '৪ মাস মেয়াদ · মেয়াদ শেষে ভালো দামে বিক্রি',
+  },
+  opp_land_flip: {
+    title: 'জমি কেনা ও বিক্রি',
+    description: 'উন্নয়নশীল এলাকার একটি আকর্ষণীয় প্লট। এটি না কেনা পর্যন্ত তালিকায় থাকবে—কিনে ১২ মাস রাখলে মেয়াদ শেষে অনেক ভালো দামে বিক্রি হবে।',
+    impact: 'না কেনা পর্যন্ত থাকবে · ১২ মাস পর ভালো দামে বিক্রি',
+  },
+  // Teacher (শিক্ষক)
+  opp_tea_coaching_center: {
+    title: 'নিজস্ব কোচিং সেন্টার',
+    description: 'শিক্ষক হিসেবে নিজস্ব একটি কোচিং সেন্টার চালু করুন। না কেনা পর্যন্ত এই সুযোগটি থাকবে এবং চালু হলে প্রতি মাসে নিশ্চিত প্যাসিভ আয় দেবে।',
+    impact: 'না কেনা পর্যন্ত থাকবে · স্থায়ী মাসিক প্যাসিভ আয়',
+  },
+  opp_tea_batch_guides: {
+    title: 'বিশেষ গাইড বই ও মডেল টেস্ট ব্যাচ',
+    description: 'পরীক্ষার্থীদের জন্য গাইড নোট ও মডেল টেস্ট ব্যাচ চালু করুন। ৩ মাস মেয়াদ শেষে ভালো মুনাফা ঘরে তুলুন।',
+    impact: '৩ মাস মেয়াদ · মৌসুম শেষে ভালো লাভ',
+  },
+  opp_tea_school_seminar: {
+    title: 'শিক্ষক প্রশিক্ষণ সেমিনার',
+    description: 'জাতীয় শিক্ষা সেমিনারে বক্তৃতা দিন। যাতায়াত খরচ আগে পরিশোধ করতে হবে, বিনিময়ে ভালো সম্মাননা পাবেন।',
+    impact: 'ভ্রমণ খরচ বাদে বক্তার পারিশ্রমিক',
+  },
   // Office Clerk (চাকুরীজীবি)
   opp_clk_copy_center: {
     title: 'অফিস ডকুমেন্ট ফরম্যাটিং কাজ',
-    description: 'পাশের একটি অফিসের জরুরি ফাইলিং, টাইপিং ও প্রেজেন্টেশন সাজানোর সাপ্তাহিক কাজ এসেছে।',
-    impact: 'তাৎক্ষণিক অতিরিক্ত নগদ আয়',
+    description: 'পাশের একটি অফিসের জরুরি ফাইলিং, টাইপিং ও প্রেজেন্টেশন সাজানোর সাপ্তাহিক কাজ এসেছে। প্রিন্টিং, যাতায়াত ও উপকরণ খরচ নিজেকে দিতে হবে।',
+    impact: 'যাতায়াত ও উপকরণ খরচ বাদে অতিরিক্ত আয়',
   },
   opp_clk_tiffin_batch: {
     title: 'অফিস টিফিন সরবরাহ উদ্যোগ',
@@ -321,10 +353,15 @@ const EVENT_BN: Record<
     impact: 'স্থায়ী মাসিক রয়্যালটি আয়',
   },
   // Doctor (ডাক্তার)
+  opp_doc_chamber: {
+    title: 'ডাক্তারের প্রাইভেট চেম্বার',
+    description: 'নিজস্ব সন্ধ্যাকালীন প্রাইভেট চেম্বার সেটআপ করুন। না কেনা পর্যন্ত এই সুযোগটি থাকবে এবং চালু হলে প্রতি মাসে বড় অঙ্কের প্যাসিভ আয় দেবে।',
+    impact: 'না কেনা পর্যন্ত থাকবে · স্থায়ী মাসিক চেম্বার আয়',
+  },
   opp_doc_telemed: {
     title: 'সন্ধ্যাকালীন টেলিমেডিসিন ডিউটি',
-    description: 'অনলাইন ক্লিনিক নেটওয়ার্কে সন্ধ্যাকালীন ভিডিও পরামর্শ স্লটে দায়িত্ব পালন করে অতিরিক্ত ফি নিন।',
-    impact: 'তাৎক্ষণিক কনসাল্টেশন ফি',
+    description: 'অনলাইন ক্লিনিক নেটওয়ার্কে সন্ধ্যাকালীন ভিডিও পরামর্শ স্লটে দায়িত্ব পালন করুন। প্ল্যাটফর্ম রেজিস্ট্রেশন ও সেটআপ ফি আগে দিতে হবে।',
+    impact: 'সেটআপ ফি বাদে কনসাল্টেশন আয়',
   },
   opp_doc_lab_share: {
     title: 'ডায়াগনস্টিক স্ক্রিনিং ব্যাচ',
@@ -336,11 +373,26 @@ const EVENT_BN: Record<
     description: 'আঞ্চলিক চিকিৎসাসেবা সম্মেলনে বক্তৃতা দিয়ে যাতায়াত খরচ বাদে ভালো পারিশ্রমিক অর্জন করুন।',
     impact: 'বক্তার পারিশ্রমিক ও ভ্রমণ খরচ',
   },
-  // Actor (অভিনেতা)
+  // Actress (অভিনেত্রী)
+  opp_act_indie_film: {
+    title: 'ইন্ডি ফিল্ম প্রোডাকশন',
+    description: 'একটি স্বাধীন চলচ্চিত্র উৎসবের জন্য প্রাথমিক অর্থায়ন করুন। চলচ্চিত্রটি কোনো বড় স্ট্রিমিং পরিষেবা কিনে নিলে একটি বড় অঙ্কের অর্থ সংগ্রহ করুন।',
+    impact: 'না কেনা পর্যন্ত থাকবে · আয় $10k–$50k · উচ্চ ঝুঁকি',
+  },
+  opp_act_movie_release: {
+    title: 'নতুন ছবি রিলিজ',
+    description: 'আপনার অভিনীত চলচ্চিত্রটির প্রচারণা ও হল রিলিজে যৌথ বিনিয়োগ করুন। ৪ মাসের প্রদর্শনী শেষে বক্স অফিস থেকে বড় আয় আসতে পারে।',
+    impact: '৪ মাস মেয়াদ · ছবি রিলিজ থেকে বড় আয়ের সুযোগ',
+  },
+  opp_act_ott_sale: {
+    title: 'ওটিটি প্ল্যাটফর্মে ছবি বিক্রি',
+    description: 'এডিটিং, সাবটাইটেল ও লাইসেন্সিং খরচ দিয়ে ছবির স্বত্ব ওটিটি প্ল্যাটফর্মে বিক্রি করুন। ২ মাস মেয়াদ শেষে ভালো মূল্যে অর্থ জমা হবে।',
+    impact: '২ মাস মেয়াদ · ওটিটি বিক্রয় থেকে ভালো মুনাফা',
+  },
   opp_act_dubbing: {
     title: 'বিজ্ঞাপনী ভয়েসওভার ও ডাবিং',
-    description: 'জাতীয় রেডিও ও ডিজিটাল বিজ্ঞাপনের জন্য সাপ্তাহিক স্টুডিও ডাবিং সেশন সম্পন্ন করুন।',
-    impact: 'তাৎক্ষণিক স্টুডিও পারিশ্রমিক',
+    description: 'জাতীয় রেডিও ও ডিজিটাল বিজ্ঞাপনের জন্য সাপ্তাহিক স্টুডিও ডাবিং সেশন। স্টুডিও যাতায়াত ও প্রস্তুতি খরচ আগে নিজেকে বহন করতে হবে।',
+    impact: 'যাতায়াত ও প্রস্তুতি খরচ বাদে স্টুডিও পারিশ্রমিক',
   },
   opp_act_shortfilm: {
     title: 'স্বল্পদৈর্ঘ্য চলচ্চিত্র প্রযোজনা',
@@ -353,10 +405,15 @@ const EVENT_BN: Record<
     impact: 'স্থায়ী মাসিক রয়্যালটি আয়',
   },
   // Software Engineer (সফটওয়্যার ইন্জিনিয়ার)
+  opp_dev_innovation: {
+    title: 'নতুন প্রযুক্তি উদ্ভাবন',
+    description: 'আপনার মৌলিক সফটওয়্যার বা এআই উদ্ভাবনের গবেষণা ও পেটেন্টে বিনিয়োগ করুন। না কেনা পর্যন্ত এই সুযোগটি থাকবে এবং প্রতি মাসে স্থায়ী রয়্যালটি আয় দেবে।',
+    impact: 'না কেনা পর্যন্ত থাকবে · স্থায়ী মাসিক রয়্যালটি আয়',
+  },
   opp_dev_bug_bounty: {
     title: 'সিকিউরিটি বাগ বাউন্টি স্প্রিন্ট',
-    description: 'সপ্তাহান্তে একটি ফিনটেক এপিআই পরীক্ষা করে নিরাপত্তা ত্রুটি চিহ্নিত করলে বাউন্টি পুরস্কার পাবেন।',
-    impact: 'তাৎক্ষণিক বাউন্টি নগদ আয়',
+    description: 'সপ্তাহান্তে একটি ফিনটেক এপিআই পরীক্ষা করে নিরাপত্তা ত্রুটি চিহ্নিত করুন। টেস্টিং সার্ভার ও টুলিং খরচ নিজেকে বহন করতে হবে।',
+    impact: 'টুলিং খরচ বাদে বাউন্টি আয়',
   },
   opp_dev_saas_plugin: {
     title: 'মাইক্রো প্লাগইন মার্কেটপ্লেস লঞ্চ',
@@ -541,7 +598,7 @@ export function localizeLoanName(loan: LoanRecord, lang: LanguageCode): string {
   if (loan.name.startsWith('Emergency Credit Line')) {
     const match = loan.name.match(/Y(\d+)\s+M(\d+)/);
     return match
-      ? `জরুরি ওভারড্রাফট ঋণ (ব${match[1]} মা${match[2]})`
+      ? `জরুরি ওভারড্রাফট ঋণ (ব${toBnDigits(match[1])} মা${toBnDigits(match[2])})`
       : 'জরুরি ওভারড্রাফট ঋণ';
   }
   if (loan.name.startsWith('Emergency Loan (')) {
@@ -631,10 +688,14 @@ function localizeEventChoice(
   }
 
   if (choice.id === 'accept_gig') {
+    const isNew = choice.effectType === 'side_hustle_opportunity' && choice.secondaryAmount !== undefined;
+    const rawAmt = choice.amount ?? 0;
+    const expenseCost = isNew ? rawAmt : Math.max(100, Math.round((rawAmt * 0.16) / 10) * 10);
+    const payout = isNew ? (choice.secondaryAmount ?? rawAmt) : Math.max(expenseCost + 200, rawAmt);
     return {
       ...choice,
-      label: `চুক্তি গ্রহণ করুন (+${formatCurrency(choice.amount ?? 0)})`,
-      description: 'পরামর্শ কাজটি সম্পন্ন করে হাতে নগদ অর্থ যোগ করুন।',
+      label: `গ্রহণ করুন (${formatCurrency(expenseCost)} খরচ → ${formatCurrency(payout)} আয়)`,
+      description: `${formatCurrency(expenseCost)} যাতায়াত ও প্রস্তুতি খরচ দিয়ে ${formatCurrency(payout)} আয় করুন।`,
     };
   }
 
@@ -647,9 +708,22 @@ function localizeEventChoice(
   }
 
   if (choice.id === 'fund_venture') {
+    const cost = choice.amount ?? 0;
+    const term = choice.termMonths;
+    if (term && term > 0) {
+      const minRet = choice.minReturnPct ?? 25;
+      const maxRet = choice.maxReturnPct ?? 60;
+      const minPay = Math.round((cost * (1 + minRet / 100)) / 50) * 50;
+      const maxPay = Math.max(minPay + 100, Math.round((cost * (1 + maxRet / 100)) / 50) * 50);
+      return {
+        ...choice,
+        label: `${formatCurrency(cost)} বিনিয়োগ (${term} মাস মেয়াদ)`,
+        description: `${term} মাস মেয়াদ শেষে আনুমানিক ${formatCurrency(minPay)}–${formatCurrency(maxPay)} মূল্যে বিক্রি হবে।`,
+      };
+    }
     return {
       ...choice,
-      label: `${formatCurrency(choice.amount ?? 0)} বিনিয়োগ করুন`,
+      label: `${formatCurrency(cost)} বিনিয়োগ করুন`,
       description: 'বিনিয়োগের ফলাফল (লাভ বা সামান্য ক্ষতি) সাথে সাথেই মূল ব্যালেন্সে যুক্ত হবে।',
     };
   }
@@ -831,8 +905,12 @@ export function localizeEventCard(evt: GameEventCard, lang: LanguageCode): GameE
       impact = `খরচ ${formatCurrency(bt.purchasePrice)} · প্যাসিভ আয় ${formatCurrency(bt.monthlyRevenue)}/মাস · পরিচালনা ব্যয় ${formatCurrency(bt.monthlyOperatingExpenses)}/মাস`;
     }
   } else if (evt.templateId === 'opp_side_consulting' || evt.choices.some((ch) => ch.id === 'accept_gig')) {
-    const bonus = evt.choices.find((c) => c.id === 'accept_gig')?.amount ?? 0;
-    impact = `তাৎক্ষণিক নগদ +${formatCurrency(bonus)} আয় (ঐচ্ছিক কাজ)`;
+    const c = evt.choices.find((ch) => ch.id === 'accept_gig');
+    const isNew = c?.effectType === 'side_hustle_opportunity' && c?.secondaryAmount !== undefined;
+    const rawAmt = c?.amount ?? 0;
+    const cost = isNew ? rawAmt : Math.max(100, Math.round((rawAmt * 0.16) / 10) * 10);
+    const payout = isNew ? (c?.secondaryAmount ?? rawAmt) : Math.max(cost + 200, rawAmt);
+    impact = `খরচ / যাতায়াত: ${formatCurrency(cost)} · সম্ভাব্য আয়: ${formatCurrency(payout)}`;
   } else if (evt.templateId === 'opp_royalty_license' || evt.choices.some((ch) => ch.id === 'fund_license')) {
     const c = evt.choices.find((ch) => ch.id === 'fund_license');
     const cost = c?.amount ?? 0;
@@ -846,13 +924,21 @@ export function localizeEventCard(evt: GameEventCard, lang: LanguageCode): GameE
   } else if (evt.templateId === 'opp_board_game_publish' || evt.choices.some((ch) => ch.id === 'fund_venture')) {
     const c = evt.choices.find((ch) => ch.id === 'fund_venture');
     const cost = c?.amount ?? 800;
-    const maxPay = c?.secondaryAmount ?? 2000;
+    const term = c?.termMonths;
+    const minRet = c?.minReturnPct ?? 28;
+    const maxRet = c?.maxReturnPct ?? 72;
+    const minPay = Math.round((cost * (1 + minRet / 100)) / 50) * 50;
+    const maxPay = c?.secondaryAmount ?? Math.round((cost * (1 + maxRet / 100)) / 50) * 50;
     if (bn?.description) {
-      description = `${bn.description} (বিনিয়োগ ${formatCurrency(cost)} · সফল হলে সর্বোচ্চ ${formatCurrency(maxPay)} পর্যন্ত আয়!)`;
+      description = term
+        ? `${bn.description} (বিনিয়োগ ${formatCurrency(cost)} · মেয়াদ ${term} মাস · সম্ভাব্য বিক্রয়মূল্য ${formatCurrency(minPay)}–${formatCurrency(maxPay)})`
+        : `${bn.description} (বিনিয়োগ ${formatCurrency(cost)} · সফল হলে সর্বোচ্চ ${formatCurrency(maxPay)} পর্যন্ত আয়!)`;
     } else {
       description = `বিনিয়োগ ${formatCurrency(cost)}। সফল হলে সর্বোচ্চ ${formatCurrency(maxPay)} পর্যন্ত আয় হতে পারে!`;
     }
-    impact = `বিনিয়োগ ${formatCurrency(cost)} · সম্ভাব্য আয় ${formatCurrency(maxPay)}`;
+    impact = term
+      ? `বিনিয়োগ ${formatCurrency(cost)} · মেয়াদ ${term} মাস · সম্ভাব্য বিক্রয়মূল্য ${formatCurrency(minPay)}–${formatCurrency(maxPay)}`
+      : `বিনিয়োগ ${formatCurrency(cost)} · সম্ভাব্য আয় ${formatCurrency(maxPay)}`;
   } else if (evt.templateId === 'opp_medical_conference' || evt.choices.some((ch) => ch.id === 'accept_conference')) {
     const c = evt.choices.find((ch) => ch.id === 'accept_conference');
     const travel = c?.amount ?? 900;
@@ -1165,6 +1251,32 @@ export function localizeTransactionText(text: string, lang: LanguageCode): strin
     const bnTitle = matchedTpl && EVENT_BN[matchedTpl.id] ? EVENT_BN[matchedTpl.id].title : rawTitle;
     return `ভ্রমণ খরচ: ${bnTitle}`;
   }
+  if (text.startsWith('Travel & Prep Expense: ')) {
+    const rawTitle = text.slice('Travel & Prep Expense: '.length).trim();
+    const matchedTpl = EVENT_POOL.find((tpl) => tpl.title === rawTitle);
+    const bnTitle = matchedTpl && EVENT_BN[matchedTpl.id] ? EVENT_BN[matchedTpl.id].title : rawTitle;
+    return `যাতায়াত ও প্রস্তুতি খরচ: ${bnTitle}`;
+  }
+  if (text.startsWith('Contract Fee Credited: ')) {
+    const amt = text.match(/\+?\$[\d,.]+/)?.[0] ?? '';
+    const titlePart = text
+      .slice('Contract Fee Credited: '.length)
+      .replace(/\s*\(\+?\$[\d,.]+\)\s*$/, '')
+      .trim();
+    const matchedTpl = EVENT_POOL.find((tpl) => tpl.title === titlePart);
+    const bnTitle = matchedTpl && EVENT_BN[matchedTpl.id] ? EVENT_BN[matchedTpl.id].title : titlePart;
+    return amt ? `চুক্তির আয় জমা: ${bnTitle} (${amt})` : `চুক্তির আয় জমা: ${bnTitle}`;
+  }
+  if (text.startsWith('Speaker Fee Credited: ')) {
+    const amt = text.match(/\+?\$[\d,.]+/)?.[0] ?? '';
+    const titlePart = text
+      .slice('Speaker Fee Credited: '.length)
+      .replace(/\s*\(\+?\$[\d,.]+\)\s*$/, '')
+      .trim();
+    const matchedTpl = EVENT_POOL.find((tpl) => tpl.title === titlePart);
+    const bnTitle = matchedTpl && EVENT_BN[matchedTpl.id] ? EVENT_BN[matchedTpl.id].title : titlePart;
+    return amt ? `বক্তার পারিশ্রমিক জমা: ${bnTitle} (${amt})` : `বক্তার পারিশ্রমিক জমা: ${bnTitle}`;
+  }
 
   // Fallback for Event logs containing English template title
   for (const tpl of EVENT_POOL) {
@@ -1256,9 +1368,5 @@ export function localizeTurnNote(note: string, lang: LanguageCode): string {
 
 export function localizeTransactionDate(tx: TransactionRecord, lang: LanguageCode): string {
   if (lang !== 'bn') return tx.dateLabel;
-  const MONTHS_BN = [
-    'জানু', 'ফেব্রু', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
-    'জুলাই', 'আগস্ট', 'সেপ্টে', 'অক্টো', 'নভে', 'ডিসে',
-  ];
-  return `ব${tx.year} ${MONTHS_BN[(tx.month - 1) % 12] ?? 'জানু'}`;
+  return `ব${toBnDigits(tx.year)} ${getMonthName(tx.month, 'bn', 'short')}`;
 }

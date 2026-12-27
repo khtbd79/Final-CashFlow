@@ -104,9 +104,18 @@ export function formatPercent(ratio: number, showSign = false): string {
   return `${pct}%`;
 }
 
+export function toBnDigits(value: string | number): string {
+  return String(value).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
+}
+
 const MONTH_NAMES = [
   'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+];
+
+const MONTH_NAMES_FULL = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
 ];
 
 const MONTH_NAMES_BN = [
@@ -114,23 +123,40 @@ const MONTH_NAMES_BN = [
   'জুলাই', 'আগস্ট', 'সেপ্টে', 'অক্টো', 'নভে', 'ডিসে',
 ];
 
-export function formatYearMonth(year: number, month: number, lang: LanguageCode = 'en'): string {
-  const idx = (month - 1) % 12;
+const MONTH_NAMES_FULL_BN = [
+  'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
+  'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর',
+];
+
+export function getMonthName(
+  month: number,
+  lang: LanguageCode = 'en',
+  style: 'short' | 'full' = 'short'
+): string {
+  const idx = ((Math.max(1, Math.floor(month)) - 1) % 12 + 12) % 12;
   if (lang === 'bn') {
-    const mName = MONTH_NAMES_BN[idx] ?? 'জানু';
-    return `বছর ${year} · ${mName}`;
+    return style === 'full'
+      ? (MONTH_NAMES_FULL_BN[idx] ?? 'জানুয়ারি')
+      : (MONTH_NAMES_BN[idx] ?? 'জানু');
   }
-  const mName = MONTH_NAMES[idx] ?? 'Jan';
+  return style === 'full'
+    ? (MONTH_NAMES_FULL[idx] ?? 'January')
+    : (MONTH_NAMES[idx] ?? 'Jan');
+}
+
+export function formatYearMonth(year: number, month: number, lang: LanguageCode = 'en'): string {
+  const mName = getMonthName(month, lang, 'short');
+  if (lang === 'bn') {
+    return `বছর ${toBnDigits(year)} · ${mName}`;
+  }
   return `Year ${year} · ${mName}`;
 }
 
 export function formatShortLabel(year: number, month: number, lang: LanguageCode = 'en'): string {
-  const idx = (month - 1) % 12;
+  const mName = getMonthName(month, lang, 'short');
   if (lang === 'bn') {
-    const mName = MONTH_NAMES_BN[idx] ?? 'জানু';
-    return `ব${year} ${mName}`;
+    return `ব${toBnDigits(year)} ${mName}`;
   }
-  const mName = MONTH_NAMES[idx] ?? 'Jan';
   return `Y${year} ${mName}`;
 }
 

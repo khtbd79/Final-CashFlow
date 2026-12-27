@@ -6,19 +6,19 @@ import { ProfessionProfile } from '../types/game';
  */
 export const PROFESSIONS: ProfessionProfile[] = [
   {
-    id: 'office_clerk',
-    name: 'Employee',
-    title: 'Corporate Salaried Employee',
-    description: 'Lean starter salary and $7,500 allocated capital built for disciplined compounding.',
-    monthlySalary: 3200,
+    id: 'teacher',
+    name: 'Teacher',
+    title: 'High School Teacher',
+    description: 'Steady salary and $11,000 allocated capital—ideal for small investments and starting a coaching center.',
+    monthlySalary: 3800,
     expenses: {
-      housing: 980,
-      food: 390,
-      transportation: 280,
-      utilities: 180,
-      education: 80,
-      entertainment: 150,
-      other: 200,
+      housing: 1120,
+      food: 440,
+      transportation: 310,
+      utilities: 210,
+      education: 110,
+      entertainment: 190,
+      other: 220,
     },
     bankLoan: 0,
     bankLoanRate: 0.08,
@@ -29,7 +29,7 @@ export const PROFESSIONS: ProfessionProfile[] = [
     otherLiabilities: 0,
     otherLiabilityRate: 0.068,
     otherLiabilityTermMonths: 48,
-    initialCash: 7500,
+    initialCash: 11000,
   },
   {
     id: 'doctor',
@@ -59,8 +59,8 @@ export const PROFESSIONS: ProfessionProfile[] = [
   },
   {
     id: 'actor',
-    name: 'Actor',
-    title: 'Film & Stage Actor',
+    name: 'Actress',
+    title: 'Film & Stage Actress',
     description: 'Strong media income and $20,000 starting funds for building lasting passive wealth.',
     monthlySalary: 9200,
     expenses: {

@@ -291,11 +291,11 @@ export default defineConfig(() => {
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,webp,woff,woff2}'],
-          globIgnores: ['**/CASHFLOW-Offline.html'],
+          globIgnores: ['**/CASHFLOW-Offline.html', '**/assets/aistudio/**', '**/src/assets/**'],
           maximumFileSizeToCacheInBytes: 15 * 1024 * 1024,
         },
         devOptions: {
-          enabled: true,
+          enabled: false,
           type: 'module',
         },
       }),
@@ -390,6 +390,9 @@ export default defineConfig(() => {
         };
       })(),
     ],
+    build: {
+      assetsInlineLimit: 65536,
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

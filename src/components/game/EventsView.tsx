@@ -52,6 +52,12 @@ function getChoiceCashCost(
       isInsured: true,
     };
   }
+  if (choice.effectType === 'cash_delta' && choice.id === 'accept_gig' && (choice.amount ?? 0) > 0) {
+    return {
+      requiredCash: Math.max(100, Math.round(((choice.amount ?? 0) * 0.16) / 10) * 10),
+      isInsured: false,
+    };
+  }
   return {
     requiredCash: choice.amount !== undefined ? Math.abs(choice.amount) : 0,
     isInsured: false,
@@ -129,21 +135,25 @@ function buildEventMetricRows(
     }
   }
 
-  if (evt.templateId === 'opp_side_consulting') {
-    const bonus = evt.choices.find((c) => c.id === 'accept_gig')?.amount ?? 0;
+  if (evt.templateId === 'opp_side_consulting' || evt.choices.some((ch) => ch.id === 'accept_gig')) {
+    const c = evt.choices.find((ch) => ch.id === 'accept_gig');
+    const isNew = c?.effectType === 'side_hustle_opportunity' && c?.secondaryAmount !== undefined;
+    const rawAmt = c?.amount ?? 0;
+    const expenseCost = isNew ? rawAmt : Math.max(100, Math.round((rawAmt * 0.16) / 10) * 10);
+    const payout = isNew ? (c?.secondaryAmount ?? rawAmt) : Math.max(expenseCost + 200, rawAmt);
     return [
       {
         label: isBn ? 'সম্ভাব্য আয়' : 'Potential Income',
-        value: `+${formatCurrency(bonus)}`,
+        value: `+${formatCurrency(payout)}`,
       },
       {
-        label: isBn ? 'খরচ' : 'Cost',
-        value: formatCurrency(0),
+        label: isBn ? 'খরচ / যাতায়াত' : 'Travel & Prep Cost',
+        value: formatCurrency(expenseCost),
       },
     ];
   }
 
-  if (evt.templateId === 'opp_royalty_license') {
+  if (evt.templateId === 'opp_royalty_license' || evt.choices.some((ch) => ch.id === 'fund_license')) {
     const c = evt.choices.find((ch) => ch.id === 'fund_license');
     const cost = c?.amount ?? 0;
     const gain = c?.secondaryAmount ?? 0;
@@ -159,23 +169,40 @@ function buildEventMetricRows(
     ];
   }
 
-  if (evt.templateId === 'opp_board_game_publish') {
+  if (evt.templateId === 'opp_act_indie_film') {
+    return [];
+  }
+
+  if (evt.templateId === 'opp_board_game_publish' || evt.choices.some((ch) => ch.id === 'fund_venture')) {
     const c = evt.choices.find((ch) => ch.id === 'fund_venture');
     const cost = c?.amount ?? 1400;
-    const maxPay = c?.secondaryAmount ?? 3600;
-    return [
+    const term = c?.termMonths;
+    const minRet = c?.minReturnPct ?? 28;
+    const maxRet = c?.maxReturnPct ?? 72;
+    const minPay = Math.round((cost * (1 + minRet / 100)) / 50) * 50;
+    const maxPay = c?.secondaryAmount ?? Math.round((cost * (1 + maxRet / 100)) / 50) * 50;
+    const rows: EventMetricRow[] = [
       {
         label: isBn ? 'বিনিয়োগ' : 'Investment',
         value: formatCurrency(cost),
       },
       {
-        label: isBn ? 'সম্ভাব্য আয়' : 'Potential Payout',
-        value: formatCurrency(maxPay),
+        label: term
+          ? isBn ? 'সম্ভাব্য বিক্রয়মূল্য' : 'Est. Resale Value'
+          : isBn ? 'সম্ভাব্য আয়' : 'Potential Payout',
+        value: term ? `${formatCurrency(minPay)} – ${formatCurrency(maxPay)}` : formatCurrency(maxPay),
       },
     ];
+    if (term) {
+      rows.push({
+        label: isBn ? 'মেয়াদ' : 'Hold Term',
+        value: isBn ? `${term} মাস পর বিক্রি` : `Sells after ${term} mo`,
+      });
+    }
+    return rows;
   }
 
-  if (evt.templateId === 'opp_medical_conference') {
+  if (evt.templateId === 'opp_medical_conference' || evt.choices.some((ch) => ch.id === 'accept_conference')) {
     const c = evt.choices.find((ch) => ch.id === 'accept_conference');
     const travel = c?.amount ?? 1200;
     const fee = c?.secondaryAmount ?? 2600;
@@ -391,7 +418,10 @@ export const EventsView: React.FC<EventsViewProps> = ({
                     (primaryChoice.propertyTemplate?.loanAmount ?? 0) >
                       summary.remainingBorrowingCapacity;
                   needsCash =
-                    (Boolean(primaryChoice.requiresCashCheck) &&
+                    ((Boolean(primaryChoice.requiresCashCheck) ||
+                      (primaryChoice.id === 'accept_gig' &&
+                        primaryChoice.effectType === 'cash_delta' &&
+                        (primaryChoice.amount ?? 0) > 0)) &&
                       summary.cashAsset < requiredCash) ||
                     exceedsBorrowing;
                 }
@@ -400,19 +430,24 @@ export const EventsView: React.FC<EventsViewProps> = ({
                 const isSignature =
                   Boolean(evt.isCharacterSignature) || evt.templateId.startsWith('char_opp_');
                 const isAnnual = evt.durationType === 'annual';
+                const isPersistent = evt.durationType === 'persistent';
                 const monthsLeft = Math.max(1, evt.remainingMonths ?? (isAnnual ? 12 : 1));
                 const durationLabel = isSignature
                   ? isBn
-                    ? 'স্থায়ী নিজস্ব সুযোগ (স্বল্প পুঁজি · সামান্য ঝুঁকি)'
-                    : 'Permanent Signature Opportunity (Low Cost · Slight Risk)'
+                    ? 'মাসিক নিজস্ব সুযোগ · এই মাসেই শেষ'
+                    : 'Monthly Signature · Ends this month'
                   : evt.category === 'opportunity'
-                    ? isAnnual
+                    ? isPersistent
                       ? isBn
-                        ? `বার্ষিক সুযোগ · ${monthsLeft} মাস বাকি`
-                        : `Annual Opportunity · ${monthsLeft} mo left`
-                      : isBn
-                        ? 'চরিত্রভিত্তিক বিশেষ সুযোগ'
-                        : 'Character Opportunity'
+                        ? 'স্থায়ী সুযোগ · না কেনা পর্যন্ত থাকবে'
+                        : 'Persistent · Stays until bought'
+                      : isAnnual
+                        ? isBn
+                          ? `বার্ষিক সুযোগ · ${monthsLeft} মাস বাকি`
+                          : `Annual Opportunity · ${monthsLeft} mo left`
+                        : isBn
+                          ? 'মাসিক সুযোগ · এই মাসেই শেষ'
+                          : 'Monthly · Ends this month'
                     : categoryLabel;
 
                 return (
@@ -448,14 +483,62 @@ export const EventsView: React.FC<EventsViewProps> = ({
                       <div className="border-t border-[#C9C1B2]" />
 
                       {/* Clean Key-Value Financial Rows */}
-                      <div className="space-y-1.5 text-sm sm:text-base text-[#3B332E] tabular-nums">
-                        {metricRows.map((row, idx) => (
-                          <div key={idx} className="flex flex-wrap items-baseline gap-1.5">
-                            <span className="text-[#535F5B]">{row.label}:</span>
-                            <span className="font-bold text-[#1F2A28]">{row.value}</span>
-                          </div>
-                        ))}
-                      </div>
+                      {evt.templateId === 'opp_act_indie_film' ? (
+                        (() => {
+                          const indieCost =
+                            evt.choices.find((ch) => ch.id === 'fund_venture')?.amount ?? 1000;
+                          const minPay = indieCost * 10;
+                          const maxPay =
+                            evt.choices.find((ch) => ch.id === 'fund_venture')?.secondaryAmount ??
+                            indieCost * 50;
+                          const shortK = (val: number) =>
+                            val % 1000 === 0
+                              ? `$${val / 1000}k`
+                              : `$${(val / 1000).toFixed(1)}k`;
+                          return (
+                            <div className="grid grid-cols-3 gap-2.5 pt-0.5">
+                              <div className="rounded-xl bg-[#E3DBD0] px-3 py-2.5">
+                                <div className="text-xs font-medium text-[#535F5B]">
+                                  {isBn ? 'আয়' : 'Payout'}
+                                </div>
+                                <div className="mt-1 font-mono text-sm sm:text-base font-extrabold text-[#2F6F5E] tabular-nums whitespace-nowrap">
+                                  {`${shortK(minPay)}–${shortK(maxPay)}`}
+                                </div>
+                              </div>
+                              <div className="rounded-xl bg-[#E3DBD0] px-3 py-2.5">
+                                <div className="text-xs font-medium text-[#535F5B]">
+                                  {isBn ? 'ঝুঁকি' : 'Risk'}
+                                </div>
+                                <div
+                                  className="mt-2.5 flex items-center gap-1"
+                                  aria-label={isBn ? 'উচ্চ ঝুঁকি' : 'High risk'}
+                                >
+                                  <span className="h-2 flex-1 rounded-full bg-[#1F2A28]" />
+                                  <span className="h-2 flex-1 rounded-full bg-[#1F2A28]" />
+                                  <span className="h-2 flex-1 rounded-full bg-[#1F2A28]" />
+                                </div>
+                              </div>
+                              <div className="rounded-xl bg-[#E3DBD0] px-3 py-2.5">
+                                <div className="text-xs font-medium text-[#535F5B]">
+                                  {isBn ? 'খরচ' : 'Cost'}
+                                </div>
+                                <div className="mt-1 font-mono text-sm sm:text-base font-extrabold text-[#1F2A28] tabular-nums whitespace-nowrap">
+                                  {formatCurrency(indieCost)}
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })()
+                      ) : (
+                        <div className="space-y-1.5 text-sm sm:text-base text-[#3B332E] tabular-nums">
+                          {metricRows.map((row, idx) => (
+                            <div key={idx} className="flex flex-wrap items-baseline gap-1.5">
+                              <span className="text-[#535F5B]">{row.label}:</span>
+                              <span className="font-bold text-[#1F2A28]">{row.value}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
 
                     {/* Action Footer: Coral X & Gold + Squircle Buttons */}
@@ -507,18 +590,45 @@ export const EventsView: React.FC<EventsViewProps> = ({
         </section>
       )}
 
-      {(game.pendingOpportunityDeals ?? []).length > 0 && (
+      {((game.pendingOpportunityDeals ?? []).length > 0 ||
+        (game.pendingVentureDeals ?? []).length > 0) && (
         <section className="space-y-3 pt-1">
           <div className="text-xs sm:text-sm font-semibold text-[#D4DFDA]">
             {language === 'bn'
-              ? 'সক্রিয় সুযোগ বিনিয়োগ (মাস শেষে ফলাফল দেখা যাবে)'
-              : 'Active Opportunity Investments (Results at Month Close)'}
+              ? 'সক্রিয় মেয়াদি বিনিয়োগ (মেয়াদ শেষে বিক্রি ও লাভ জমা হবে)'
+              : 'Active Timed Investments (Sells automatically at maturity)'}
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+            {(game.pendingVentureDeals ?? []).map((deal) => {
+              const monthsRemaining =
+                deal.settlesAtTurn !== undefined
+                  ? Math.max(1, deal.settlesAtTurn - game.currentTurn)
+                  : 1;
+              return (
+                <div
+                  key={deal.id}
+                  className="rounded-2xl border border-[#C9C1B2] bg-[#EDE7DC] p-4 sm:p-5 text-[#1F2A28] shadow-[0_10px_24px_rgba(18,28,26,0.24)] flex items-center justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <div className="font-display text-base sm:text-lg font-bold text-[#1F2A28] leading-snug">
+                      {language === 'bn' ? deal.titleBn : deal.titleEn}
+                    </div>
+                    <div className="mt-1 text-xs sm:text-sm text-[#535F5B] tabular-nums">
+                      {language === 'bn'
+                        ? `বিনিয়োগ: ${formatCurrency(deal.cost)} · সম্ভাব্য বিক্রয়: ${formatCurrency(deal.payoutMin)}–${formatCurrency(deal.payoutMax)}`
+                        : `Invested: ${formatCurrency(deal.cost)} · Est. sale: ${formatCurrency(deal.payoutMin)}–${formatCurrency(deal.payoutMax)}`}
+                    </div>
+                  </div>
+                  <span className="shrink-0 rounded-xl bg-[#2F6F5E] px-3 py-1.5 text-xs font-bold text-[#F5F1E8] tabular-nums">
+                    {language === 'bn' ? `${monthsRemaining} মাস বাকি` : `${monthsRemaining} mo left`}
+                  </span>
+                </div>
+              );
+            })}
             {(game.pendingOpportunityDeals ?? []).map((deal) => (
               <div
                 key={deal.id}
-                className="rounded-2xl border border-[#C9C1B2] bg-[#EDE7DC] shadow-[0_12px_28px_rgba(18,28,26,0.26)] p-4 sm:p-5 text-[#1F2A28] shadow-[0_10px_24px_rgba(18,28,26,0.24)] flex items-center justify-between gap-3"
+                className="rounded-2xl border border-[#C9C1B2] bg-[#EDE7DC] p-4 sm:p-5 text-[#1F2A28] shadow-[0_10px_24px_rgba(18,28,26,0.24)] flex items-center justify-between gap-3"
               >
                 <div className="min-w-0">
                   <div className="font-display text-base sm:text-lg font-bold text-[#1F2A28] leading-snug">

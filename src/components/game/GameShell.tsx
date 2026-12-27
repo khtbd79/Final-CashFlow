@@ -21,7 +21,7 @@ import {
 import { getT } from '../../data/i18n';
 import { localizeProfession } from '../../data/localization';
 import { InvestmentSheetCategory } from '../../engine/gameEngine';
-import { formatCurrency } from '../../engine/prng';
+import { formatCurrency, getMonthName, toBnDigits } from '../../engine/prng';
 import {
   BusinessListing,
   CreditCardId,
@@ -34,8 +34,8 @@ import {
   PersonalAssetId,
   PropertyListing,
 } from '../../types/game';
-import menuWealthHeroImg from '../../assets/images/menu_wealth_hero_1795324461170.webp';
-import victoryFreedomEmblemImg from '../../assets/images/victory_freedom_emblem_1795324460380.webp';
+import menuWealthHeroImg from '../../assets/images/iso_menu_wealth_hero.webp?inline';
+import victoryFreedomEmblemImg from '../../assets/images/iso_victory_emblem.webp?inline';
 import { CashflowLogo } from '../common/CashflowLogo';
 import { CrimsonAmbientBg } from '../common/CrimsonAmbientBg';
 import { preloadCreditCardImages } from '../../data/creditCards';
@@ -347,34 +347,22 @@ export const GameShell: React.FC<GameShellProps> = ({
 
                 <span className="hidden lg:inline font-display text-sm font-bold text-[#F5F1E8] truncate">
                   {translatedProfessionName} · {t.yearLabel}{' '}
-                  {lang === 'bn'
-                    ? String(game.year).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)])
-                    : game.year}{' '}
+                  {lang === 'bn' ? toBnDigits(game.year) : game.year}{' '}
                   <span className="text-xs font-medium text-[#9ED5BE]">
-                    ({t.monthLabel}{' '}
-                    {lang === 'bn'
-                      ? String(game.month).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)])
-                      : game.month}
-                    )
+                    ({getMonthName(game.month, lang, 'full')})
                   </span>
                 </span>
               </div>
 
-              {/* Center: Prominent Year X (Month Y) Header on Mobile */}
+              {/* Center: Prominent Year X (Month Name) Header on Mobile */}
               <div className="lg:hidden text-center">
-                <div className="font-year-heading text-[28px] sm:text-[32px] leading-none font-bold text-[#F5F1E8] whitespace-nowrap drop-shadow-[0_2px_8px_rgba(0,0,0,0.28)]">
+                <div className="font-year-heading text-[26px] sm:text-[32px] leading-none font-bold text-[#F5F1E8] whitespace-nowrap drop-shadow-[0_2px_8px_rgba(0,0,0,0.28)]">
                   <span>{t.yearLabel}</span>{' '}
                   <span className="text-[#9ED5BE]">
-                    {lang === 'bn'
-                      ? String(game.year).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)])
-                      : game.year}
+                    {lang === 'bn' ? toBnDigits(game.year) : game.year}
                   </span>{' '}
                   <span className="text-[13px] sm:text-[14px] font-normal text-[#A8C9BA] align-middle">
-                    ({t.monthLabel}{' '}
-                    {lang === 'bn'
-                      ? String(game.month).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)])
-                      : game.month}
-                    )
+                    ({getMonthName(game.month, lang, 'full')})
                   </span>
                 </div>
               </div>
@@ -404,29 +392,15 @@ export const GameShell: React.FC<GameShellProps> = ({
                   <PWAInstallButton language={lang} />
                 </div>
 
-                {activeSection === 'dashboard' ? (
-                  <>
-                    <div className="w-10 sm:hidden" aria-hidden="true" />
-                    <button
-                      type="button"
-                      onClick={handleNextMonthClick}
-                      className="hidden sm:inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#2F6F5E] hover:bg-[#3A8470] px-3.5 sm:px-4 py-1.5 text-xs font-bold text-[#F8F5EF] shadow-[0_4px_14px_rgba(18,28,26,0.35)] transition-colors whitespace-nowrap shrink-0"
-                    >
-                      <CalendarPlus className="h-3.5 w-3.5" />
-                      <span>{t.nextMonth}</span>
-                    </button>
-                  </>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={handleNextMonthClick}
-                    className="min-h-[38px] inline-flex items-center gap-1.5 rounded-xl bg-[#2F6F5E] hover:bg-[#3A8470] px-3 sm:px-4 py-1.5 text-xs font-bold text-[#F8F5EF] shadow-[0_4px_14px_rgba(18,28,26,0.35)] transition-colors whitespace-nowrap shrink-0"
-                  >
-                    <CalendarPlus className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">{t.nextMonth}</span>
-                    <span className="sm:hidden">{t.nextMonthShort}</span>
-                  </button>
-                )}
+                <div className="w-10 sm:hidden" aria-hidden="true" />
+                <button
+                  type="button"
+                  onClick={handleNextMonthClick}
+                  className="hidden sm:inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#2F6F5E] hover:bg-[#3A8470] px-3.5 sm:px-4 py-1.5 text-xs font-bold text-[#F8F5EF] shadow-[0_4px_14px_rgba(18,28,26,0.35)] transition-colors whitespace-nowrap shrink-0"
+                >
+                  <CalendarPlus className="h-3.5 w-3.5" />
+                  <span>{t.nextMonth}</span>
+                </button>
               </div>
             </div>
           </header>
@@ -559,7 +533,6 @@ export const GameShell: React.FC<GameShellProps> = ({
               onWithdrawCategory={onWithdrawCategory}
               onBuyProperty={onBuyProperty}
               onSellProperty={onSellProperty}
-              onNavigate={onChangeSection}
               onSheetOpenChange={setInvestmentSheetOpen}
             />
           )}

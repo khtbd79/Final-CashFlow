@@ -126,7 +126,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   // Build sequential 5-card Happiness & Marriage deck inside the central card (strictly 6 total steps: 1 expense + 5 cards)
   const handledSet = new Set(game.handledHappinessIdsThisTurn ?? []);
-  const includeMarriageCard = maritalStatus !== 'married' || handledSet.has('__marry__');
+  const hasMarriedOnce =
+    (game.marriageCount ?? 0) >= 1 ||
+    maritalStatus === 'married' ||
+    maritalStatus === 'divorced';
+  const includeMarriageCard = !hasMarriedOnce || handledSet.has('__marry__');
   const candidatePool = [
     ...(game.activeHappinessItems ?? []),
     ...getHappinessItemsForProfession(game.professionId),
@@ -430,8 +434,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   </div>
                 </div>
 
-                <div className="my-2.5 flex h-24 w-full items-center justify-center">
-                  <EducationIllustration tier={course.tier} className="w-28 h-24" />
+                <div className="my-2.5 flex h-28 w-full items-center justify-center">
+                  <EducationIllustration tier={course.tier} className="w-28 h-28" />
                 </div>
 
                 <div className="w-full space-y-2.5">
@@ -507,8 +511,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   </div>
                 </div>
 
-                <div className="my-3 flex h-24 w-full items-center justify-center">
-                  <InsuranceHealthIllustration className="w-24 h-24" />
+                <div className="my-3 flex h-28 w-full items-center justify-center">
+                  <InsuranceHealthIllustration className="w-28 h-28" />
                 </div>
 
                 <div className="w-full space-y-2.5">
@@ -572,8 +576,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   </div>
                 </div>
 
-                <div className="my-3 flex h-24 w-full items-center justify-center">
-                  <PersonalAssetIllustration assetId={ownedAsset.id} className="w-28 h-24" />
+                <div className="my-3 flex h-28 w-full items-center justify-center">
+                  <PersonalAssetIllustration assetId={ownedAsset.id} className="w-28 h-28" />
                 </div>
 
                 <div className="w-full space-y-2.5">
@@ -648,8 +652,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   </div>
                 </div>
 
-                <div className="my-2.5 flex h-24 w-full items-center justify-center">
-                  <PersonalAssetIllustration assetId={item.id} className="w-28 h-24" />
+                <div className="my-2.5 flex h-28 w-full items-center justify-center">
+                  <PersonalAssetIllustration assetId={item.id} className="w-28 h-28" />
                 </div>
 
                 {owned ? (

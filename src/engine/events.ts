@@ -21,6 +21,52 @@ export interface TurnEventContext {
   assetsCount: number;
   propertiesCount: number;
   activeAnnualTemplateIds?: string[];
+  childrenCount?: number;
+  divorceCount?: number;
+}
+
+/**
+ * Computes time- and inflation-scaled terms for the Actress's persistent
+ * Indie Film Production opportunity (starts at $1,000 cost, $10k–$50k payout,
+ * growing ~12.7%/yr compounded with inflation while keeping the 10x–50x ratio).
+ */
+export function computeIndieFilmTerms(turn: number, inflationMultiplier = 1) {
+  const timeFactor = Math.pow(1.01, Math.max(0, turn - 1));
+  const scale = Math.max(1, timeFactor * inflationMultiplier);
+  const cost = Math.max(1000, Math.round((1000 * scale) / 50) * 50);
+  const minPayout = cost * 10;
+  const maxPayout = cost * 50;
+  const shortK = (val: number) =>
+    val % 1000 === 0 ? `$${val / 1000}k` : `$${(val / 1000).toFixed(1)}k`;
+  return {
+    cost,
+    minPayout,
+    maxPayout,
+    payoutLabel: `${shortK(minPayout)}–${shortK(maxPayout)}`,
+    winChance: 0.22,
+  };
+}
+
+/**
+ * Computes time- and inflation-scaled terms for the Actress's persistent
+ * Indie Film Production opportunity (starts at $1,000 cost, $10k–$50k payout,
+ * growing ~12.7%/yr compounded with inflation while keeping the 10x–50x ratio).
+ */
+export function computeIndieFilmTerms(turn: number, inflationMultiplier = 1) {
+  const timeFactor = Math.pow(1.01, Math.max(0, turn - 1));
+  const scale = Math.max(1, timeFactor * inflationMultiplier);
+  const cost = Math.max(1000, Math.round((1000 * scale) / 50) * 50);
+  const minPayout = cost * 10;
+  const maxPayout = cost * 50;
+  const shortK = (val: number) =>
+    val % 1000 === 0 ? `$${val / 1000}k` : `$${(val / 1000).toFixed(1)}k`;
+  return {
+    cost,
+    minPayout,
+    maxPayout,
+    payoutLabel: `${shortK(minPayout)}–${shortK(maxPayout)}`,
+    winChance: 0.22,
+  };
 }
 
 function isTemplateEligible(
@@ -46,10 +92,20 @@ function isTemplateEligible(
     : turn >= 6;
 
   if (t.kind === 'new_baby') {
-    return maritalStatus === 'married' && turn >= 5 && hasSolvency;
+    return (
+      maritalStatus === 'married' &&
+      (ctx?.childrenCount ?? 0) === 0 &&
+      turn >= 5 &&
+      hasSolvency
+    );
   }
   if (t.kind === 'divorce') {
-    return maritalStatus === 'married' && turn >= 6 && (hasSolvency || turn >= 9);
+    return (
+      maritalStatus === 'married' &&
+      (ctx?.divorceCount ?? 0) === 0 &&
+      turn >= 6 &&
+      (hasSolvency || turn >= 9)
+    );
   }
   if (t.kind === 'market_crash') {
     return false;
@@ -87,7 +143,7 @@ function pickWeightedTemplate(
   turn: number,
   maritalStatus: MaritalStatus = 'single',
   ctx?: TurnEventContext,
-  durationFilter?: 'monthly' | 'annual'
+  durationFilter?: 'monthly' | 'annual' | 'persistent'
 ): EventTemplate | null {
   const baseEligible = EVENT_POOL.filter((t) => {
     if (!isTemplateEligible(t, turn, maritalStatus, ctx)) return false;
@@ -298,14 +354,26 @@ function buildEventCardFromTemplate(
     }
 
     case 'side_hustle': {
-      const bonus = randomInt(13, 49) * 50; // $650 - $2,450
-      impact = `Earn +${formatCurrency(bonus)} cash immediately (optional engagement)`;
+      const basePayout = tpl.cashAmount ?? 1200;
+      const baseExpense = tpl.secondaryAmount ?? Math.max(120, Math.round(basePayout * 0.18));
+      const expenseCost = Math.max(
+        100,
+        Math.round((baseExpense * randomRange(0.85, 1.2) * inflationMultiplier) / 10) * 10
+      );
+      const payout = Math.max(
+        expenseCost + 250,
+        Math.round((basePayout * randomRange(0.88, 1.22) * inflationMultiplier) / 50) * 50
+      );
+      description = `${tpl.description} (Cost ${formatCurrency(expenseCost)} · Payout ${formatCurrency(payout)})`;
+      impact = `Cost ${formatCurrency(expenseCost)} · Payout ${formatCurrency(payout)}`;
       choices.push({
         id: 'accept_gig',
-        label: `Accept Contract (+${formatCurrency(bonus)})`,
-        description: 'Complete the advisory sprint and add earnings to cash.',
-        effectType: 'cash_delta',
-        amount: bonus,
+        label: `Accept (${formatCurrency(expenseCost)} cost → ${formatCurrency(payout)})`,
+        description: `Cover ${formatCurrency(expenseCost)} travel & prep expenses to earn ${formatCurrency(payout)}.`,
+        effectType: 'side_hustle_opportunity',
+        amount: expenseCost,
+        secondaryAmount: payout,
+        requiresCashCheck: true,
         tone: 'positive',
       });
       choices.push({
@@ -319,14 +387,22 @@ function buildEventCardFromTemplate(
     }
 
     case 'other_passive_income': {
-      const cost = randomInt(20, 56) * 100; // $2,000 - $5,600
-      const monthlyGain = Math.max(120, Math.round((cost * randomRange(0.052, 0.078)) / 10) * 10);
-      description = `Invest ${formatCurrency(cost)} to package and license a niche industry toolkit that pays recurring monthly royalties.`;
+      const baseCost = tpl.cashAmount ?? 3200;
+      const baseGain = tpl.secondaryAmount ?? Math.max(180, Math.round(baseCost * 0.085));
+      const cost = Math.max(
+        500,
+        Math.round((baseCost * randomRange(0.9, 1.15) * inflationMultiplier) / 100) * 100
+      );
+      const monthlyGain = Math.max(
+        80,
+        Math.round((baseGain * (cost / baseCost) * randomRange(0.92, 1.12)) / 10) * 10
+      );
+      description = `${tpl.description} (Invest ${formatCurrency(cost)} · +${formatCurrency(monthlyGain)}/mo passive income).`;
       impact = `Invest ${formatCurrency(cost)} · Gain +${formatCurrency(monthlyGain)}/mo Other Passive Income`;
       choices.push({
         id: 'fund_license',
         label: `Invest ${formatCurrency(cost)} (+${formatCurrency(monthlyGain)}/mo)`,
-        description: `Pay ${formatCurrency(cost)} to add +${formatCurrency(monthlyGain)}/mo permanent passive royalty income.`,
+        description: `Pay ${formatCurrency(cost)} to add +${formatCurrency(monthlyGain)}/mo permanent passive income.`,
         effectType: 'other_passive_income',
         amount: cost,
         secondaryAmount: monthlyGain,
@@ -336,7 +412,7 @@ function buildEventCardFromTemplate(
       choices.push({
         id: 'decline',
         label: 'Pass',
-        description: 'Decline the licensing deal.',
+        description: 'Decline this opportunity.',
         effectType: 'dismiss',
         tone: 'neutral',
       });
@@ -344,21 +420,54 @@ function buildEventCardFromTemplate(
     }
 
     case 'venture_opportunity': {
+      const isIndieFilm = tpl.id === 'opp_act_indie_film';
+      const indieTerms = isIndieFilm
+        ? computeIndieFilmTerms(turn, inflationMultiplier)
+        : null;
       const baseCost = tpl.cashAmount ?? 900;
-      const investCost = Math.max(
-        350,
-        Math.round((baseCost * randomRange(0.85, 1.2) * inflationMultiplier) / 50) * 50
-      );
-      const maxPayout = Math.round((investCost * randomRange(1.9, 2.7)) / 50) * 50;
-      description = `${tpl.description} (Invest ${formatCurrency(investCost)} · Up to ${formatCurrency(maxPayout)} payout).`;
-      impact = `Invest ${formatCurrency(investCost)} · Up to +${formatCurrency(maxPayout)} payout`;
+      const investCost = indieTerms
+        ? indieTerms.cost
+        : Math.max(
+            350,
+            Math.round((baseCost * randomRange(0.88, 1.18) * inflationMultiplier) / 50) * 50
+          );
+      const minRet = tpl.minReturnPct ?? 28;
+      const maxRet = tpl.maxReturnPct ?? 72;
+      const minPayout = indieTerms
+        ? indieTerms.minPayout
+        : Math.round((investCost * (1 + minRet / 100)) / 50) * 50;
+      const maxPayout = indieTerms
+        ? indieTerms.maxPayout
+        : Math.max(
+            minPayout + 100,
+            Math.round((investCost * (1 + maxRet / 100)) / 50) * 50
+          );
+      const termMonths = tpl.termMonths;
+      const winChance = indieTerms ? indieTerms.winChance : (tpl.winChance ?? 0.82);
+      const termNote = termMonths ? ` · Holds ${termMonths} mo` : '';
+      description = isIndieFilm
+        ? tpl.description
+        : `${tpl.description} (Invest ${formatCurrency(investCost)} · Expected ${formatCurrency(minPayout)}–${formatCurrency(maxPayout)}${termNote}).`;
+      impact = indieTerms
+        ? `Stays until funded · Cost ${formatCurrency(investCost)} · Payout ${indieTerms.payoutLabel} · High risk`
+        : termMonths
+          ? `Invest ${formatCurrency(investCost)} · Term ${termMonths} mo · Est. ${formatCurrency(minPayout)}–${formatCurrency(maxPayout)}`
+          : `Invest ${formatCurrency(investCost)} · Up to ${formatCurrency(maxPayout)} payout`;
       choices.push({
         id: 'fund_venture',
-        label: `Invest ${formatCurrency(investCost)}`,
-        description: 'Pay upfront cost — instant profit or loss result credited to cash.',
+        label: termMonths
+          ? `Invest ${formatCurrency(investCost)} (${termMonths} mo term)`
+          : `Invest ${formatCurrency(investCost)}`,
+        description: termMonths
+          ? `Hold for ${termMonths} months, then automatically resell for ${formatCurrency(minPayout)}–${formatCurrency(maxPayout)}.`
+          : 'Pay upfront cost — instant profit or loss result credited to cash.',
         effectType: 'venture_opportunity',
         amount: investCost,
         secondaryAmount: maxPayout,
+        termMonths,
+        minReturnPct: minRet,
+        maxReturnPct: maxRet,
+        winChance,
         requiresCashCheck: true,
         tone: 'gold',
       });
@@ -544,8 +653,10 @@ function buildEventCardFromTemplate(
     }
   }
 
-  const durationType: 'monthly' | 'annual' = tpl.durationType ?? 'monthly';
-  const remainingMonths = durationType === 'annual' ? 12 : 1;
+  const durationType: 'monthly' | 'annual' | 'persistent' = tpl.durationType ?? 'monthly';
+  const remainingMonths = durationType === 'annual' ? 12 : durationType === 'persistent' ? undefined : 1;
+  const expiresAtTurn =
+    durationType === 'annual' ? turn + 11 : durationType === 'persistent' ? undefined : turn;
 
   return {
     id,
@@ -554,7 +665,7 @@ function buildEventCardFromTemplate(
     category: tpl.category,
     durationType,
     remainingMonths,
-    expiresAtTurn: durationType === 'annual' ? turn + 11 : turn,
+    expiresAtTurn,
     title,
     description,
     financialImpactSummary: impact,
@@ -562,6 +673,8 @@ function buildEventCardFromTemplate(
     resolved: false,
   };
 }
+
+const UNIVERSAL_TIMED_OPP_IDS = ['opp_restaurant_share', 'opp_shop_share', 'opp_land_flip'];
 
 export function generateTurnEvents(
   turn: number,
@@ -572,12 +685,13 @@ export function generateTurnEvents(
   inflationMultiplier = 1,
   ctx?: TurnEventContext
 ): GameEventCard[] {
-  const professionId = ctx?.professionId ?? 'office_clerk';
-  const activeAnnualIds = new Set(ctx?.activeAnnualTemplateIds ?? []);
-  const exclude = new Set([...recentTemplateIds.slice(-3), ...activeAnnualIds]);
+  const rawProfId = ctx?.professionId ?? 'teacher';
+  const professionId = rawProfId === 'office_clerk' ? 'teacher' : rawProfId;
+  const activeCarriedIds = new Set(ctx?.activeAnnualTemplateIds ?? []);
+  const exclude = new Set([...recentTemplateIds.slice(-3), ...activeCarriedIds]);
   const events: GameEventCard[] = [];
 
-  // 1. Always generate the character's permanent low-cost signature opportunity (with slight risk)
+  // 1. Monthly low-cost character signature opportunity (appears monthly, expires at month end)
   events.push(
     buildCharacterSignatureOpportunityCard(
       professionId,
@@ -588,7 +702,7 @@ export function generateTurnEvents(
     )
   );
 
-  // 2. Draw strictly from this character's own unique opportunity pool (never shared identical pools)
+  // 2. Character-specific opportunities (mix of persistent flagship, annual, and monthly)
   const charOpps = EVENT_POOL.filter(
     (t) =>
       t.category === 'opportunity' &&
@@ -596,36 +710,43 @@ export function generateTurnEvents(
       t.professionIds.includes(professionId)
   );
 
-  if (charOpps.length > 0) {
-    const pickOrder = [...charOpps].sort(() => randomFloat() - 0.5);
-    const chosenOpps: EventTemplate[] = [];
-    for (const tpl of pickOrder) {
-      if (activeAnnualIds.has(tpl.id)) continue;
-      if (!exclude.has(tpl.id)) {
-        chosenOpps.push(tpl);
-        exclude.add(tpl.id);
-      }
-      if (chosenOpps.length >= 2) break;
-    }
-    if (chosenOpps.length < 2) {
-      for (const tpl of pickOrder) {
-        if (activeAnnualIds.has(tpl.id)) continue;
-        if (chosenOpps.some((c) => c.id === tpl.id)) continue;
-        chosenOpps.push(tpl);
-        if (chosenOpps.length >= 2) break;
-      }
-    }
-    for (const tpl of chosenOpps) {
-      events.push(buildEventCardFromTemplate(tpl, turn, market, inflationMultiplier));
-    }
-  } else {
-    const fallbackOpp = pickWeightedTemplate(exclude, turn, maritalStatus, ctx, 'monthly');
-    if (fallbackOpp && fallbackOpp.category === 'opportunity') {
-      events.push(buildEventCardFromTemplate(fallbackOpp, turn, market, inflationMultiplier));
+  // Ensure persistent flagship opportunity (e.g. Coaching Center, Chamber, Innovation, Fan Merch)
+  // surfaces promptly when not already active
+  const charPersistent = charOpps.filter((t) => t.durationType === 'persistent');
+  for (const pTpl of charPersistent) {
+    if (!activeCarriedIds.has(pTpl.id) && !exclude.has(pTpl.id)) {
+      events.push(buildEventCardFromTemplate(pTpl, turn, market, inflationMultiplier));
+      exclude.add(pTpl.id);
+      break;
     }
   }
 
-  // 3. Occasional non-opportunity expense or life event starting from turn 3
+  // Pick 1 additional monthly/annual character-exclusive opportunity (e.g. Movie Release, OTT Sale, Seminar)
+  const charTimedPool = charOpps.filter(
+    (t) => t.durationType !== 'persistent' && !activeCarriedIds.has(t.id)
+  );
+  if (charTimedPool.length > 0) {
+    const freshTimed = charTimedPool.filter((t) => !exclude.has(t.id));
+    const pickPool = freshTimed.length > 0 ? freshTimed : charTimedPool;
+    const picked = pickWeightedFromPool(pickPool);
+    events.push(buildEventCardFromTemplate(picked, turn, market, inflationMultiplier));
+    exclude.add(picked.id);
+  }
+
+  // 3. Rotate 1 universal timed resale deal (Restaurant Share [annual], Shop Share [monthly], or Land Flip [persistent])
+  const timedUniversalPool = EVENT_POOL.filter(
+    (t) => UNIVERSAL_TIMED_OPP_IDS.includes(t.id) && !activeCarriedIds.has(t.id)
+  );
+  if (timedUniversalPool.length > 0) {
+    // Prefer land_flip early if not active yet, otherwise rotate weighted
+    const freshUniversal = timedUniversalPool.filter((t) => !exclude.has(t.id));
+    const uPool = freshUniversal.length > 0 ? freshUniversal : timedUniversalPool;
+    const pickedUniversal = pickWeightedFromPool(uPool);
+    events.push(buildEventCardFromTemplate(pickedUniversal, turn, market, inflationMultiplier));
+    exclude.add(pickedUniversal.id);
+  }
+
+  // 4. Occasional non-opportunity expense or life event starting from turn 3
   if (turn >= 3 && randomFloat() < 0.42) {
     const nonOppPool = EVENT_POOL.filter(
       (t) =>

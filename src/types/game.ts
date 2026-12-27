@@ -242,6 +242,7 @@ export type EventEffectType =
   | 'other_passive_income'
   | 'venture_opportunity'
   | 'speaking_opportunity'
+  | 'side_hustle_opportunity'
   | 'take_emergency_loan'
   | 'new_baby'
   | 'divorce'
@@ -259,6 +260,10 @@ export interface EventChoice {
   propertyTemplate?: PropertyListing;
   businessTemplate?: BusinessListing;
   requiresCashCheck?: boolean;
+  termMonths?: number;
+  minReturnPct?: number;
+  maxReturnPct?: number;
+  winChance?: number;
   tone?: 'positive' | 'negative' | 'neutral' | 'gold';
 }
 
@@ -267,7 +272,7 @@ export interface GameEventCard {
   templateId: string;
   turnGenerated: number;
   category: EventCategory;
-  durationType?: 'monthly' | 'annual';
+  durationType?: 'monthly' | 'annual' | 'persistent';
   remainingMonths?: number;
   expiresAtTurn?: number;
   isCharacterSignature?: boolean;
@@ -570,6 +575,8 @@ export interface PendingVentureDeal {
   payoutMax: number;
   safeReturnOnMiss?: boolean;
   turnPurchased: number;
+  termMonths?: number;
+  settlesAtTurn?: number;
 }
 
 export interface GameState {

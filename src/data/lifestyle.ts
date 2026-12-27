@@ -12,8 +12,28 @@ import {
   PersonalAssetId,
   PropertyType,
 } from '../types/game';
-import { getProfessionById } from './professions';
+import { getProfessionById, PROFESSIONS } from './professions';
 export type { HappinessItem };
+
+export function getPlayableLifestyleCount(): number {
+  const profHappiness = PROFESSIONS.reduce(
+    (sum, p) => sum + (PROFESSION_HAPPINESS_ITEMS[p.id]?.length ?? 0),
+    0
+  );
+  const profEducation = PROFESSIONS.reduce(
+    (sum, p) => sum + (PROFESSION_EDUCATION_COURSES[p.id]?.length ?? 0),
+    0
+  );
+  return (
+    profHappiness +
+    UNIVERSAL_HAPPINESS_ITEMS.length +
+    PILGRIMAGE_HAPPINESS_ITEMS.length +
+    PERSONAL_ASSETS.length +
+    LOTTERY_TICKETS.length +
+    INSURANCE_PLANS.length +
+    profEducation
+  );
+}
 
 export const MIN_HAPPINESS_PURCHASE_GAIN = 2;
 export const MAX_HAPPINESS_PURCHASE_GAIN = 10;

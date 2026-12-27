@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { CalendarCheck, Search } from 'lucide-react';
 import { getT } from '../../data/i18n';
 import { localizeTransactionDate, localizeTransactionText } from '../../data/localization';
-import { formatCurrency, formatShortLabel } from '../../engine/prng';
+import { formatCurrency, formatShortLabel, toBnDigits } from '../../engine/prng';
 import { FinancialSummary, GameState, LanguageCode, TransactionCategory } from '../../types/game';
 import { FinancialChart } from '../charts/FinancialChart';
 
@@ -129,7 +129,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
             {game.currentTurn}
           </div>
           <div className="text-xs text-[#535F5B] mt-1 truncate">
-            {t.yearLabel} {game.year}
+            {t.yearLabel} {language === 'bn' ? toBnDigits(game.year) : game.year}
           </div>
         </div>
 

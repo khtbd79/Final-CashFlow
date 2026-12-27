@@ -4,7 +4,7 @@ import { getT } from '../../data/i18n';
 import { localizeProfession } from '../../data/localization';
 import { formatCurrency } from '../../engine/prng';
 import { FinancialSummary, GameState, LanguageCode } from '../../types/game';
-import victoryFreedomEmblemImg from '../../assets/images/victory_freedom_emblem_1795324460380.webp';
+import victoryFreedomEmblemImg from '../../assets/images/iso_victory_emblem.webp?inline';
 
 interface VictoryModalProps {
   open: boolean;
@@ -41,7 +41,7 @@ export const VictoryModal: React.FC<VictoryModalProps> = ({
       aria-modal="true"
     >
       <div className="w-full max-w-2xl rounded-3xl bg-[#F4EFE6] text-[#1F2A28] overflow-hidden shadow-[0_18px_42px_rgba(18,28,26,0.28)] my-auto">
-        <div className="relative h-48 sm:h-56 w-full bg-[#F4EFE6]">
+        <div className="relative h-52 sm:h-60 w-full bg-[#EAE0D4] flex items-center justify-center overflow-hidden">
           {!imgError ? (
             <img
               src={victoryFreedomEmblemImg}
@@ -50,14 +50,14 @@ export const VictoryModal: React.FC<VictoryModalProps> = ({
               decoding="sync"
               referrerPolicy="no-referrer"
               onError={() => setImgError(true)}
-              className="h-full w-full object-cover [filter:saturate(0.85)_contrast(0.96)_sepia(0.1)_brightness(0.95)]"
+              className="h-full w-auto max-w-full object-contain py-2 select-none pointer-events-none"
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center">
               <Award className="h-16 w-16 text-[#1F2A28]" />
             </div>
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#F4EFE6] via-[#F4EFE6]/45 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#F4EFE6] via-[#F4EFE6]/60 to-transparent" />
           <div className="absolute bottom-4 left-6 right-6">
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#1F2A28]">
               {t.victory.title}

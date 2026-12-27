@@ -12,7 +12,9 @@ import { SettingsScreen } from './components/screens/SettingsScreen';
 import { preloadAllIllustrations } from './components/common/LifestyleIllustrations';
 import { preloadProfessionPortraits } from './components/common/ProfessionAvatar';
 import { scrollToTopInstant } from './utils/scroll';
+import { preloadCreditCardImages } from './data/creditCards';
 import { getT } from './data/i18n';
+import { localizeProfession } from './data/localization';
 import {
   buildCharacterSignatureOpportunityCard,
   generateTurnEvents,
@@ -137,16 +139,13 @@ export default function App() {
     sound.setEnabled(settings.soundEnabled);
   }, [settings.soundEnabled]);
 
-  // Preload and decode all lightweight WebP portraits & clay illustrations once after boot
-  // so every screen switch and swipe renders instantaneously with zero lag.
+  // Preload and decode all lightweight portraits, credit cards & illustrations immediately
+  // at app startup so every screen, card, and tab opens instantaneously with zero lag.
   useEffect(() => {
-    if (!bootLoaded) return;
-    const timer = window.setTimeout(() => {
-      preloadProfessionPortraits();
-      preloadAllIllustrations();
-    }, 80);
-    return () => window.clearTimeout(timer);
-  }, [bootLoaded]);
+    preloadCreditCardImages();
+    preloadProfessionPortraits();
+    preloadAllIllustrations();
+  }, []);
 
   // Restore saved game & active page/section from storage on startup
   useEffect(() => {
@@ -350,6 +349,9 @@ export default function App() {
     }
 
     commitState(res.state);
+    if (res.state.lastTurnSummary) {
+      setTurnSummaryModal(res.state.lastTurnSummary);
+    }
     scrollToTopInstant();
   };
 
@@ -361,8 +363,8 @@ export default function App() {
 
   if (!bootLoaded) {
     return (
-      <div className="min-h-screen bg-[#293A37] flex items-center justify-center text-[#F5F1E8]/80 text-sm">
-        {t.common.loadingDb}
+      <div className="min-h-[100dvh] bg-[#182522] flex items-center justify-center">
+        <div className="h-8 w-8 rounded-full border-2 border-[#4A8B75]/35 border-t-[#8CC7B0] animate-spin" />
       </div>
     );
   }
@@ -605,6 +607,7 @@ export default function App() {
       <TurnSummaryModal
         summary={turnSummaryModal}
         language={lang}
+        professionName={localizeProfession(game.professionId, lang).name}
         onClose={() => {
           setTurnSummaryModal(null);
           scrollToTopInstant();
