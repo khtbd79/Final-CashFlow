@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Award, ChevronDown, Landmark, PiggyBank, Settings, TrendingUp } from 'lucide-react';
+import { Award, Briefcase, ChevronDown, Landmark, Settings, TrendingUp } from 'lucide-react';
 import { getT } from '../../data/i18n';
 import { getPlayableLifestyleCount } from '../../data/lifestyle';
 import { localizeProfession } from '../../data/localization';
@@ -74,32 +74,16 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({
         </div>
       </header>
 
-      {/* Split Hero Card: Aligned neatly below the top navbar */}
-      <main className="relative z-10 flex-1 flex flex-col items-center justify-start px-4 pt-4 pb-8 sm:px-6 sm:pt-7 sm:pb-10">
+      {/* Split Hero Card: Slightly above vertical center for balanced framing */}
+      <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 pt-4 pb-20 sm:px-6 sm:pt-6 sm:pb-24">
         <div className="w-full max-w-md space-y-4">
           {/* Split Hero Card */}
           <div className="overflow-hidden rounded-2xl border border-white/12 shadow-[0_24px_60px_rgba(18,28,26,0.45)]">
             {/* Matte Deep Eucalyptus-Teal Gradient Banner */}
             <div className="cf-crimson-hero px-5 pt-7 pb-6 sm:px-7 sm:pt-8 sm:pb-7 space-y-5">
-              <div>
-                <div
-                  className={
-                    isBn
-                      ? 'text-xs font-semibold text-[#CFE0D9]'
-                      : 'text-[11px] font-bold uppercase tracking-[0.18em] text-[#CFE0D9]'
-                  }
-                >
-                  {isBn ? 'ফিন্যান্সিয়াল সিমুলেশন' : 'FINANCIAL STRATEGY'}
-                </div>
-                <h1 className="mt-1.5 font-display text-[36px] sm:text-[42px] font-bold tracking-tight text-[#F5F1E8] leading-[1.12]">
-                  {isBn ? 'ক্যাশফ্লো' : 'CASHFLOW'}
-                </h1>
-                <p className="mt-2.5 text-[14px] sm:text-[15px] font-normal text-[#E4ECE8]/92 leading-[1.6]">
-                  {isBn
-                    ? 'বিনিয়োগ, ব্যবসা, রিয়েল এস্টেট ও সুখের ভারসাম্য রেখে আর্থিক স্বাধীনতা অর্জন করুন।'
-                    : 'Build passive income across stocks, real estate, and businesses to escape the Rat Race.'}
-                </p>
-              </div>
+              <h1 className="text-center font-display text-[36px] sm:text-[42px] font-bold tracking-tight text-[#F5F1E8] leading-[1.15]">
+                {isBn ? 'ক্যাশফ্লো' : 'CASHFLOW'}
+              </h1>
 
               <div className="space-y-2.5">
                 <button
@@ -156,7 +140,7 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({
             <div className="bg-[#F4EFE6] grid grid-cols-3 divide-x divide-[#D3CAB9] text-center">
               <div className="px-2 py-4">
                 <div className="flex items-center justify-center gap-1 font-mono text-lg sm:text-xl font-bold text-[#1F2A28]">
-                  <PiggyBank className="h-4 w-4 text-[#1F2A28]" />
+                  <Briefcase className="h-4 w-4 text-[#1F2A28]" />
                   <span>{isBn ? toBnDigits(careerCount) : careerCount}</span>
                 </div>
                 <div className="mt-0.5 text-xs font-medium text-[#4D5B57]">

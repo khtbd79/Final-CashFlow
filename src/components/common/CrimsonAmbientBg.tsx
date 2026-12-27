@@ -5,6 +5,48 @@ import React from 'react';
  */
 export const CrimsonAmbientBg: React.FC = () => (
   <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden cf-obsidian-canvas">
+    {/* Upper ambient watermark so empty top space matches the lower backdrop */}
+    <svg
+      viewBox="0 0 420 520"
+      preserveAspectRatio="xMinYMin slice"
+      className="absolute top-0 left-0 h-[55%] w-full max-w-[680px] opacity-55"
+    >
+      <defs>
+        <linearGradient id="cfBarGradTop" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0%" stopColor="#8CC7B0" stopOpacity="0.18" />
+          <stop offset="100%" stopColor="#2F5A4E" stopOpacity="0.02" />
+        </linearGradient>
+        <linearGradient id="cfLineGradTop" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#EDE7DC" stopOpacity="0.52" />
+          <stop offset="50%" stopColor="#C9A46B" stopOpacity="0.38" />
+          <stop offset="100%" stopColor="#8CC7B0" stopOpacity="0.1" />
+        </linearGradient>
+      </defs>
+
+      {/* Subtle upper circular rings */}
+      <circle cx="96" cy="115" r="185" fill="none" stroke="#9FC4B5" strokeOpacity="0.14" strokeWidth="1.5" />
+      <circle cx="96" cy="115" r="115" fill="none" stroke="#C9A46B" strokeOpacity="0.14" strokeWidth="1.5" />
+
+      {/* Subtle descending-from-top chart bars */}
+      <rect x="14" y="0" width="32" height="295" rx="4" fill="url(#cfBarGradTop)" />
+      <rect x="59" y="0" width="30" height="250" rx="4" fill="url(#cfBarGradTop)" />
+      <rect x="103" y="0" width="28" height="205" rx="4" fill="url(#cfBarGradTop)" />
+      <rect x="146" y="0" width="28" height="165" rx="4" fill="url(#cfBarGradTop)" />
+      <rect x="189" y="0" width="28" height="128" rx="4" fill="url(#cfBarGradTop)" />
+      <rect x="232" y="0" width="28" height="96" rx="4" fill="url(#cfBarGradTop)" />
+      <rect x="275" y="0" width="26" height="68" rx="4" fill="url(#cfBarGradTop)" />
+
+      {/* Matching smooth trend curve */}
+      <path
+        d="M8 290 Q 125 185, 215 128 T 385 30"
+        fill="none"
+        stroke="url(#cfLineGradTop)"
+        strokeWidth="2.1"
+      />
+      <circle cx="118" cy="196" r="5" fill="#293A37" stroke="#8CC7B0" strokeOpacity="0.7" strokeWidth="2" />
+      <circle cx="242" cy="110" r="5.5" fill="#293A37" stroke="#C9A46B" strokeOpacity="0.78" strokeWidth="2" />
+    </svg>
+
     <svg
       viewBox="0 0 420 760"
       preserveAspectRatio="xMaxYMax slice"

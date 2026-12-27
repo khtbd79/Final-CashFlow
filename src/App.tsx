@@ -82,34 +82,6 @@ import {
   TurnSummary,
 } from './types/game';
 
-const SESSION_NAV_KEY = 'cashflow_session_nav_v1';
-const VALID_SECTIONS: NavSection[] = [
-  'dashboard',
-  'investments',
-  'properties',
-  'businesses',
-  'loans',
-  'take_loan',
-  'credit_card',
-  'events',
-  'reports',
-];
-
-function loadSavedNavSession(): { screen?: GameScreen; activeSection?: NavSection } {
-  try {
-    const raw = localStorage.getItem(SESSION_NAV_KEY);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw) as { screen?: string; activeSection?: string };
-    const section = VALID_SECTIONS.includes(parsed.activeSection as NavSection)
-      ? (parsed.activeSection as NavSection)
-      : undefined;
-    const scr = parsed.screen as GameScreen | undefined;
-    return { screen: scr, activeSection: section };
-  } catch {
-    return {};
-  }
-}
-
 export default function App() {
   const [bootLoaded, setBootLoaded] = useState(false);
   const [screen, setScreen] = useState<GameScreen>('MENU');
@@ -147,10 +119,9 @@ export default function App() {
     preloadAllIllustrations();
   }, []);
 
-  // Restore saved game & active page/section from storage on startup
+  // Restore saved game from storage on startup (always start on Main Menu)
   useEffect(() => {
     let active = true;
-    const savedNav = loadSavedNavSession();
     loadGameFromIndexedDB().then((saved) => {
       if (!active) return;
       if (saved) {
@@ -207,50 +178,15 @@ export default function App() {
           saveGameToIndexedDB(hydrated);
         }
         setGame(hydrated);
-        if (savedNav.activeSection) {
-          setActiveSection(savedNav.activeSection);
-        }
-        if (savedNav.screen === 'SETTINGS') {
-          setReturnScreen('PLAYING');
-          setScreen('SETTINGS');
-        } else if (
-          savedNav.screen === 'HOW_TO_PLAY' ||
-          savedNav.screen === 'ABOUT' ||
-          savedNav.screen === 'PROFESSION_SELECT'
-        ) {
-          setScreen(savedNav.screen);
-        } else if (savedNav.screen === 'MENU') {
-          setScreen('MENU');
-        } else {
-          setScreen('PLAYING');
-        }
-      } else if (
-        savedNav.screen === 'SETTINGS' ||
-        savedNav.screen === 'HOW_TO_PLAY' ||
-        savedNav.screen === 'ABOUT' ||
-        savedNav.screen === 'PROFESSION_SELECT'
-      ) {
-        setScreen(savedNav.screen);
       }
+      setScreen('MENU');
+      setActiveSection('dashboard');
       setBootLoaded(true);
     });
     return () => {
       active = false;
     };
   }, []);
-
-  // Persist active screen & section so browser refresh resumes the exact same page
-  useEffect(() => {
-    if (!bootLoaded) return;
-    try {
-      localStorage.setItem(
-        SESSION_NAV_KEY,
-        JSON.stringify({ screen, activeSection })
-      );
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [bootLoaded, screen, activeSection]);
 
   const summary = useMemo(
     () => (game ? computeFinancialSummary(game) : null),

@@ -332,9 +332,20 @@ export function computeFinancialSummary(state: GameState): FinancialSummary {
   const totalInvestmentPnL = roundMoney(state.realizedInvestmentPnL + unrealizedInvestmentPnL);
 
   // 5. Borrowing Capacity & Eligibility
-  // Based on annual income capacity + 60% of tangible non-cash assets, capped reasonably
+  // Starts realistically at $5,000–$10,000 and grows step-by-step with tenure, invested assets, and passive income
+  const nonCashAssets = Math.max(0, totalAssets - cashAsset);
+  const startBaseLimit = Math.min(
+    10000,
+    Math.max(5000, Math.round((totalIncome * 2) / 500) * 500)
+  );
+  const tenureGrowth = Math.min(
+    30000,
+    Math.floor(Math.max(0, (state.currentTurn ?? 1) - 1) / 3) * 2500
+  );
+  const assetGrowth = Math.round((nonCashAssets * 0.35) / 500) * 500;
+  const passiveGrowth = Math.round((passiveIncome * 4) / 500) * 500;
   const maxLoanEligibility = roundMoney(
-    Math.max(10000, totalIncome * 18 + (totalAssets - cashAsset) * 0.5)
+    startBaseLimit + tenureGrowth + assetGrowth + passiveGrowth
   );
   const remainingBorrowingCapacity = roundMoney(
     Math.max(0, maxLoanEligibility - totalLiabilities)

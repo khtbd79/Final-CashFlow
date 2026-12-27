@@ -12,10 +12,10 @@ import {
   Home,
   Meh,
   Menu,
-  PiggyBank,
   Rocket,
   Settings,
   Smile,
+  TrendingUp,
   X,
 } from 'lucide-react';
 import { getT } from '../../data/i18n';
@@ -204,7 +204,7 @@ export const GameShell: React.FC<GameShellProps> = ({
     icon: React.ComponentType<{ className?: string }>;
   }[] = [
     { id: 'dashboard', label: t.nav.dashboard, icon: Gem },
-    { id: 'investments', label: t.nav.investments, icon: PiggyBank },
+    { id: 'investments', label: t.nav.investments, icon: TrendingUp },
     { id: 'properties', label: t.nav.properties, icon: Building2 },
     { id: 'businesses', label: t.nav.businesses, icon: Briefcase },
     { id: 'loans', label: t.nav.loans, icon: CreditCard },
@@ -414,7 +414,7 @@ export const GameShell: React.FC<GameShellProps> = ({
                   className="min-w-0 px-2 py-2.5 sm:px-4 sm:py-3 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2.5 text-center sm:text-left hover:bg-[#EBE4D8] transition-colors"
                 >
                   <span className="inline-flex h-6 w-6 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-lg bg-[#E3DBD0] text-[#1F2A28]">
-                    <PiggyBank className="h-4 w-4 sm:h-5 sm:w-5" />
+                    <TrendingUp className="h-4 w-4 sm:h-5 sm:w-5" />
                   </span>
                   <div className="min-w-0">
                     <div className="font-mono text-[15px] sm:text-lg font-bold text-[#1F2A28] tabular-nums whitespace-nowrap leading-tight">
@@ -606,7 +606,7 @@ export const GameShell: React.FC<GameShellProps> = ({
         >
         {[
           { id: 'dashboard' as NavSection, label: t.nav.dashboard, icon: Gem },
-          { id: 'investments' as NavSection, label: t.nav.investments, icon: PiggyBank },
+          { id: 'investments' as NavSection, label: t.nav.investments, icon: TrendingUp },
           { id: 'events' as NavSection, label: t.nav.events, icon: Flame },
         ].map((tab) => {
           const Icon = tab.icon;

@@ -921,17 +921,30 @@ export function advanceMonth(
       );
       notes.push(`Opportunity Settled (${venture.titleEn}): Earned ${formatCurrency(payout)}.`);
 
-      settledOpportunityCards.push({
-        id: `ven_settle_${venture.id}`,
-        kind: 'venture_win',
-        templateId: venture.templateId,
-        titleEn: venture.titleEn,
-        titleBn: venture.titleBn,
-        descriptionEn: '',
-        descriptionBn: '',
-        amountDisplay: netProfit > 0 ? netProfit : payout,
-        tone: 'positive',
-      });
+      settledOpportunityCards.push(
+        netProfit > 0
+          ? {
+              id: `ven_settle_${venture.id}`,
+              kind: 'venture_win',
+              templateId: venture.templateId,
+              titleEn: venture.titleEn,
+              titleBn: venture.titleBn,
+              descriptionEn: '',
+              descriptionBn: '',
+              amountDisplay: netProfit,
+              tone: 'positive',
+            }
+          : {
+              id: `ven_settle_${venture.id}`,
+              kind: 'venture_loss',
+              templateId: venture.templateId,
+              titleEn: venture.titleEn,
+              titleBn: venture.titleBn,
+              descriptionEn: '',
+              descriptionBn: '',
+              tone: 'negative',
+            }
+      );
     } else if (venture.safeReturnOnMiss) {
       const refund = roundMoney(venture.cost);
       runningCash = roundMoney(runningCash + refund);
@@ -949,14 +962,13 @@ export function advanceMonth(
 
       settledOpportunityCards.push({
         id: `ven_settle_${venture.id}`,
-        kind: 'venture_win',
+        kind: 'venture_loss',
         templateId: venture.templateId,
         titleEn: venture.titleEn,
         titleBn: venture.titleBn,
         descriptionEn: '',
         descriptionBn: '',
-        amountDisplay: 0,
-        tone: 'neutral',
+        tone: 'negative',
       });
     } else {
       realizedGainFromOpps = roundMoney(realizedGainFromOpps - venture.cost);
@@ -1724,17 +1736,16 @@ export function advanceMonth(
     }
   }
 
-  if (nextMonth === 1) {
-    const ownedSet = new Set(ownedPersonalAssets.map((o) => o.id));
-    for (const tpl of PERSONAL_ASSETS) {
-      if (!ownedSet.has(tpl.id) && tpl.yearlyHappinessPenalty > 0) {
-        desireImpacts.push({
-          id: `missing_${tpl.id}`,
-          labelEn: tpl.nameEn,
-          labelBn: tpl.nameBn,
-          delta: -tpl.yearlyHappinessPenalty,
-        });
-      }
+  // Always list unowned luxury personal assets in the Turn Summary until purchased
+  const ownedSet = new Set(ownedPersonalAssets.map((o) => o.id));
+  for (const tpl of PERSONAL_ASSETS) {
+    if (!ownedSet.has(tpl.id) && tpl.yearlyHappinessPenalty > 0) {
+      desireImpacts.push({
+        id: `missing_${tpl.id}`,
+        labelEn: tpl.nameEn,
+        labelBn: tpl.nameBn,
+        delta: -tpl.yearlyHappinessPenalty,
+      });
     }
   }
 
@@ -1856,11 +1867,75 @@ export function advanceMonth(
     });
   }
 
-  // Build Event Summary Cards for the turn
-  const eventSummaryCards: TurnEventSummaryCard[] = [
-    ...(state.turnActivityCards ?? []),
-    ...settledOpportunityCards,
+  // Build Event Summary Cards for the turn (regular events first, lottery cards right after)
+  const rawActivityCards = state.turnActivityCards ?? [];
+  const nonLotteryActivityCards = rawActivityCards.filter(
+    (c) => c.kind !== 'lottery_win' && c.kind !== 'lottery_loss'
+  );
+  const nonLotterySettledCards = settledOpportunityCards.filter(
+    (c) => c.kind !== 'lottery_win' && c.kind !== 'lottery_loss'
+  );
+  const lotterySummaryCards: TurnEventSummaryCard[] = [
+    ...rawActivityCards.filter((c) => c.kind === 'lottery_win' || c.kind === 'lottery_loss'),
+    ...settledOpportunityCards.filter((c) => c.kind === 'lottery_win' || c.kind === 'lottery_loss'),
   ];
+
+  // Fallback for lottery tickets bought before turnActivityCards tracking existed
+  const existingLotteryCardIds = new Set(lotterySummaryCards.map((c) => c.id));
+  for (const ticketId of state.playedLotteryIdsThisTurn ?? []) {
+    const actId = `lot_act_${state.currentTurn}_${ticketId}`;
+    if (
+      existingLotteryCardIds.has(actId) ||
+      lotterySummaryCards.some((c) => c.id.includes(`_${ticketId}`))
+    ) {
+      continue;
+    }
+    const ticket = getLotteryTicketById(ticketId as LotteryTicketId);
+    const winTx = state.transactions.find(
+      (tx) =>
+        tx.turn === state.currentTurn &&
+        (tx.description === `Lottery Win: ${ticket.nameEn}` ||
+          tx.description === `Lottery Jackpot: ${ticket.nameEn}`)
+    );
+    const prize = winTx ? roundMoney(Math.max(0, winTx.amount)) : 0;
+    lotterySummaryCards.push(
+      prize > 0
+        ? {
+            id: actId,
+            kind: 'lottery_win',
+            templateId: 'lottery',
+            titleEn: ticket.nameEn,
+            titleBn: ticket.nameBn,
+            descriptionEn: '',
+            descriptionBn: '',
+            amountDisplay: prize,
+            tone: 'positive',
+          }
+        : {
+            id: actId,
+            kind: 'lottery_loss',
+            templateId: 'lottery',
+            titleEn: ticket.nameEn,
+            titleBn: ticket.nameBn,
+            descriptionEn: '',
+            descriptionBn: '',
+            tone: 'negative',
+          }
+    );
+    existingLotteryCardIds.add(actId);
+  }
+
+  const eventSummaryCards: TurnEventSummaryCard[] = [
+    ...nonLotteryActivityCards,
+    ...nonLotterySettledCards,
+  ];
+
+  const activityEventIds = new Set(
+    (state.turnActivityCards ?? [])
+      .map((c) => (c.id.startsWith('evt_act_') ? c.id.slice('evt_act_'.length) : null))
+      .filter((x): x is string => Boolean(x))
+  );
+  const pendingDealEventIds = new Set(carriedVentureDeals.map((d) => d.eventId));
 
   const resolvedThisTurn = state.eventHistory.filter(
     (evt) =>
@@ -1869,7 +1944,10 @@ export function advanceMonth(
       evt.resolutionNote !== 'Ignored' &&
       evt.resolutionNote !== 'Passed / Declined' &&
       evt.resolutionNote !== 'Pending month-end settlement' &&
-      !settledEventIds.has(evt.id)
+      !(evt.resolutionNote && evt.resolutionNote.includes('mo term')) &&
+      !settledEventIds.has(evt.id) &&
+      !activityEventIds.has(evt.id) &&
+      !pendingDealEventIds.has(evt.id)
   );
   for (const evt of resolvedThisTurn) {
     const enCard = localizeEventCard(evt, 'en');
@@ -1897,23 +1975,104 @@ export function advanceMonth(
     const isPositiveCash = chosenChoice?.effectType === 'cash_delta' && rawCashDelta > 0;
     const isNegativeCash = chosenChoice?.effectType === 'cash_delta' && rawCashDelta < 0;
 
-    eventSummaryCards.push({
-      id: evt.id,
-      kind: 'resolved_event',
-      templateId: evt.templateId,
-      titleEn: enCard.title,
-      titleBn: bnCard.title,
-      descriptionEn: '',
-      descriptionBn: '',
-      amountDisplay: isPositiveCash ? paidAmt : isNegativeCash ? -paidAmt : undefined,
-      resultLabelEn: insuredCovered
-        ? `Insurance covered 85% (Paid: ${formatCurrency(paidAmt)})`
-        : undefined,
-      resultLabelBn: insuredCovered
-        ? `বীমা ৮৫% কভার করেছে (পরিশোধ: ${formatCurrency(paidAmt)})`
-        : undefined,
-      tone: insuredCovered || isPositiveCash ? 'positive' : isNegativeCash ? 'negative' : 'neutral',
-    });
+    // Fallback parsing for legacy opportunity events resolved before turnActivityCards tracking
+    const note = evt.resolutionNote ?? '';
+    let derivedProfit: number | undefined;
+    let derivedLoss = false;
+    let derivedLabelEn: string | undefined;
+    let derivedLabelBn: string | undefined;
+
+    if (!isPositiveCash && !isNegativeCash && chosenChoice) {
+      if (
+        chosenChoice.effectType === 'speaking_opportunity' ||
+        chosenChoice.effectType === 'side_hustle_opportunity'
+      ) {
+        const cost = Math.max(100, roundMoney(chosenChoice.amount ?? 0));
+        const payout = Math.max(cost, roundMoney(chosenChoice.secondaryAmount ?? cost));
+        derivedProfit = Math.max(0, roundMoney(payout - cost));
+      } else if (chosenChoice.effectType === 'other_passive_income') {
+        const gain = chosenChoice.secondaryAmount ?? 0;
+        if (gain > 0) {
+          derivedLabelEn = `+${formatCurrency(gain)}/mo`;
+          derivedLabelBn = `+${formatCurrency(gain)}/মাস`;
+        } else {
+          derivedLoss = true;
+        }
+      } else if (
+        chosenChoice.effectType === 'venture_opportunity' ||
+        chosenChoice.effectType === 'stock_opportunity'
+      ) {
+        const payoutMatch = note.match(/(?:Instant payout|Sold for)[:\s]+\$([0-9,]+(?:\.\d+)?)/i);
+        if (payoutMatch) {
+          const payoutVal = Number(payoutMatch[1].replace(/,/g, '')) || 0;
+          const cost =
+            chosenChoice.effectType === 'stock_opportunity'
+              ? roundMoney((chosenChoice.amount ?? 0) * Math.max(1, Math.round(chosenChoice.shares ?? 1)))
+              : Math.max(0, roundMoney(chosenChoice.amount ?? 0));
+          const net = roundMoney(payoutVal - cost);
+          if (net > 0) derivedProfit = net;
+          else derivedLoss = true;
+        } else if (
+          note.toLowerCase().includes('unsuccessful') ||
+          note.toLowerCase().includes('no streaming buyout')
+        ) {
+          derivedLoss = true;
+        }
+      } else if (chosenChoice.effectType === 'salary_delta' && (chosenChoice.amount ?? 0) > 0) {
+        derivedProfit = chosenChoice.amount ?? 0;
+      } else if (chosenChoice.effectType === 'property_boom') {
+        const pct = Math.round(((chosenChoice.secondaryAmount ?? 1.12) - 1) * 100);
+        derivedLabelEn = `+${pct}%`;
+        derivedLabelBn = `+${pct}%`;
+      }
+    }
+
+    if (derivedLoss) {
+      eventSummaryCards.push({
+        id: evt.id,
+        kind: 'venture_loss',
+        templateId: evt.templateId,
+        titleEn: enCard.title,
+        titleBn: bnCard.title,
+        descriptionEn: '',
+        descriptionBn: '',
+        tone: 'negative',
+      });
+    } else if (derivedProfit !== undefined && derivedProfit > 0) {
+      eventSummaryCards.push({
+        id: evt.id,
+        kind: 'venture_win',
+        templateId: evt.templateId,
+        titleEn: enCard.title,
+        titleBn: bnCard.title,
+        descriptionEn: '',
+        descriptionBn: '',
+        amountDisplay: derivedProfit,
+        tone: 'positive',
+      });
+    } else {
+      eventSummaryCards.push({
+        id: evt.id,
+        kind: 'resolved_event',
+        templateId: evt.templateId,
+        titleEn: enCard.title,
+        titleBn: bnCard.title,
+        descriptionEn: '',
+        descriptionBn: '',
+        amountDisplay: isPositiveCash ? paidAmt : isNegativeCash ? -paidAmt : undefined,
+        resultLabelEn: insuredCovered
+          ? `Insurance covered 85%`
+          : derivedLabelEn,
+        resultLabelBn: insuredCovered
+          ? `বীমা ৮৫% কভার করেছে`
+          : derivedLabelBn,
+        tone: insuredCovered || isPositiveCash || derivedLabelEn ? 'positive' : isNegativeCash ? 'negative' : 'neutral',
+      });
+    }
+  }
+
+  if (lotterySummaryCards.length > 0) {
+    eventSummaryCards.push(...lotterySummaryCards);
   }
 
   if (blackSwanTriggered) {
@@ -3572,6 +3731,33 @@ export function resolveEventChoice(
         nextCash
       );
       workingState.transactions = nextTxs;
+      {
+        const bnCard = localizeEventCard(eventCard, 'bn');
+        const stockActCard: TurnEventSummaryCard =
+          profit > 0
+            ? {
+                id: `evt_act_${eventCard.id}`,
+                kind: 'venture_win',
+                templateId: eventCard.templateId,
+                titleEn: enCard.title,
+                titleBn: bnCard.title,
+                descriptionEn: '',
+                descriptionBn: '',
+                amountDisplay: profit,
+                tone: 'positive',
+              }
+            : {
+                id: `evt_act_${eventCard.id}`,
+                kind: 'venture_loss',
+                templateId: eventCard.templateId,
+                titleEn: enCard.title,
+                titleBn: bnCard.title,
+                descriptionEn: '',
+                descriptionBn: '',
+                tone: 'negative',
+              };
+        workingState.turnActivityCards = [...(workingState.turnActivityCards ?? []), stockActCard];
+      }
       resolutionNote = `Instant payout: ${formatCurrency(payout)}`;
       toastNote =
         lang === 'bn'
@@ -3629,6 +3815,36 @@ export function resolveEventChoice(
         -cost,
         nextCash
       );
+      {
+        const enCard = localizeEventCard(eventCard, 'en');
+        const bnCard = localizeEventCard(eventCard, 'bn');
+        workingState.turnActivityCards = [
+          ...(workingState.turnActivityCards ?? []),
+          monthlyGain > 0
+            ? {
+                id: `evt_act_${eventCard.id}`,
+                kind: 'resolved_event',
+                templateId: eventCard.templateId,
+                titleEn: enCard.title,
+                titleBn: bnCard.title,
+                descriptionEn: '',
+                descriptionBn: '',
+                resultLabelEn: `+${formatCurrency(monthlyGain)}/mo`,
+                resultLabelBn: `+${formatCurrency(monthlyGain)}/মাস`,
+                tone: 'positive',
+              }
+            : {
+                id: `evt_act_${eventCard.id}`,
+                kind: 'venture_loss',
+                templateId: eventCard.templateId,
+                titleEn: enCard.title,
+                titleBn: bnCard.title,
+                descriptionEn: '',
+                descriptionBn: '',
+                tone: 'negative',
+              },
+        ];
+      }
       toastNote =
         lang === 'bn'
           ? `+${formatCurrency(monthlyGain)}/মাস প্যাসিভ আয় যুক্ত হয়েছে`
@@ -3749,6 +3965,32 @@ export function resolveEventChoice(
         );
       }
       workingState.transactions = nextTxs;
+      {
+        const venActCard: TurnEventSummaryCard =
+          netProfit > 0
+            ? {
+                id: `evt_act_${eventCard.id}`,
+                kind: 'venture_win',
+                templateId: eventCard.templateId,
+                titleEn: enCard.title,
+                titleBn: bnCard.title,
+                descriptionEn: '',
+                descriptionBn: '',
+                amountDisplay: netProfit,
+                tone: 'positive',
+              }
+            : {
+                id: `evt_act_${eventCard.id}`,
+                kind: 'venture_loss',
+                templateId: eventCard.templateId,
+                titleEn: enCard.title,
+                titleBn: bnCard.title,
+                descriptionEn: '',
+                descriptionBn: '',
+                tone: 'negative',
+              };
+        workingState.turnActivityCards = [...(workingState.turnActivityCards ?? []), venActCard];
+      }
       resolutionNote = isIndieFilm
         ? payout > 0
           ? `Streaming deal closed! Sold for ${formatCurrency(payout)}`
@@ -3810,6 +4052,23 @@ export function resolveEventChoice(
         nextCash
       );
       workingState.transactions = nextTxs;
+      {
+        const bnCard = localizeEventCard(eventCard, 'bn');
+        workingState.turnActivityCards = [
+          ...(workingState.turnActivityCards ?? []),
+          {
+            id: `evt_act_${eventCard.id}`,
+            kind: 'venture_win',
+            templateId: eventCard.templateId,
+            titleEn: enCard.title,
+            titleBn: bnCard.title,
+            descriptionEn: '',
+            descriptionBn: '',
+            amountDisplay: netProfit,
+            tone: 'positive',
+          },
+        ];
+      }
       resolutionNote = `Instant fee: ${formatCurrency(honorarium)}`;
       toastNote =
         lang === 'bn'
@@ -3862,6 +4121,23 @@ export function resolveEventChoice(
         nextCash
       );
       workingState.transactions = nextTxs;
+      {
+        const bnCard = localizeEventCard(eventCard, 'bn');
+        workingState.turnActivityCards = [
+          ...(workingState.turnActivityCards ?? []),
+          {
+            id: `evt_act_${eventCard.id}`,
+            kind: 'venture_win',
+            templateId: eventCard.templateId,
+            titleEn: enCard.title,
+            titleBn: bnCard.title,
+            descriptionEn: '',
+            descriptionBn: '',
+            amountDisplay: netProfit,
+            tone: 'positive',
+          },
+        ];
+      }
       resolutionNote = `Paid ${formatCurrency(expenseCost)} · Earned ${formatCurrency(payout)}`;
       toastNote =
         lang === 'bn'
@@ -4683,6 +4959,30 @@ export function playLottery(
     );
   }
 
+  const lotteryActivityCard: TurnEventSummaryCard =
+    grossPrize > 0
+      ? {
+          id: `lot_act_${state.currentTurn}_${ticketId}`,
+          kind: 'lottery_win',
+          templateId: 'lottery',
+          titleEn: ticket.nameEn,
+          titleBn: ticket.nameBn,
+          descriptionEn: '',
+          descriptionBn: '',
+          amountDisplay: grossPrize,
+          tone: 'positive',
+        }
+      : {
+          id: `lot_act_${state.currentTurn}_${ticketId}`,
+          kind: 'lottery_loss',
+          templateId: 'lottery',
+          titleEn: ticket.nameEn,
+          titleBn: ticket.nameBn,
+          descriptionEn: '',
+          descriptionBn: '',
+          tone: 'negative',
+        };
+
   const nextState = checkVictory({
     ...state,
     cash: nextCash,
@@ -4692,6 +4992,7 @@ export function playLottery(
       ...(state.pendingLotteryCosts ?? {}),
       [ticketId]: ticketCost,
     },
+    turnActivityCards: [...(state.turnActivityCards ?? []), lotteryActivityCard],
     transactions: txs,
   });
 
